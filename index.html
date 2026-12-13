@@ -186,6 +186,9 @@ main{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-ri
 .car::before,.car::after{content:"";position:absolute;bottom:-8px;width:18px;height:18px;border-radius:50%;background:#37474f;border:3px solid #cfd8dc}
 .car::before{left:14px}.car::after{right:14px}
 .car .em{font-size:48px;line-height:1.1}
+.train.wait .car{filter:grayscale(.75);opacity:.55}
+.train.wait .car::after{content:"🔒";position:absolute;top:4px;right:6px;width:auto;height:auto;bottom:auto;left:auto;background:none;border:0;border-radius:0;font-size:18px}
+.train.wait .car::before{display:none}
 .car .lb{font-family:var(--read);font-size:16px;font-weight:700}
 .badge{position:absolute;top:-12px;left:-8px;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font-family:var(--title);font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #fff}
 .badge.ans{background:var(--good)}
@@ -257,6 +260,13 @@ main{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-ri
 .lvl span{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fe07a,#ffd23f);transition:width .08s}
 .heard{font-family:var(--read);font-size:18px;color:var(--soft);margin:4px 0}
 .ears .row{margin-top:4px}
+.readalong{background:var(--tray);border-radius:18px;padding:12px;margin:10px 0;box-shadow:inset 0 0 0 2px var(--line);text-align:center}
+.readalong.on{box-shadow:inset 0 0 0 3px var(--good)}
+.ra-words{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;margin:4px 0 10px}
+.raw{border:0;background:var(--card);color:var(--ink);font-family:var(--read);font-size:clamp(26px,5vw,36px);padding:4px 12px;border-radius:12px;box-shadow:inset 0 0 0 2px var(--line);min-height:56px}
+.raw.cur{background:#fff4d6;color:#2b2100;box-shadow:0 0 0 4px var(--yellow);transform:scale(1.08)}
+.raw.ok{background:#dff5e8;color:#0d5e33;box-shadow:inset 0 0 0 2px #7fd1a3}
+:root[data-theme=dark] .raw.ok{background:#16402b;color:#bff0d2}
 .btn.gu{font-size:15px;opacity:.85}
 .btn.holding{background:var(--yellow);color:#3a2a00}
 .stars.robotonly .star{cursor:default}
@@ -524,7 +534,7 @@ const SFX = {
 };
 
 /* speech */
-let VOICE=null, talkId=0, synthOK = 'speechSynthesis' in window;
+let botTalk=0, VOICE=null, talkId=0, synthOK = 'speechSynthesis' in window;
 function pickVoice(){
   if(!synthOK) return;
   const vs = speechSynthesis.getVoices()||[];
@@ -548,7 +558,7 @@ function sayOne(text,rate){
 }
 // talk(['text', ['slow text', 0.5], ...]) speaks in order. A new talk() stops the old one.
 function talk(list){
-  const id = ++talkId;
+  const id = ++talkId; botTalk=id;
   if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} }
   const items = (Array.isArray(list)?list:[list]).filter(Boolean);
   const bot = $('.bot'); if(bot) bot.classList.add('talking');
@@ -558,10 +568,10 @@ function talk(list){
     if(i===0) p = new Promise(res=>setTimeout(res,40)).then(()=> id===talkId ? sayOne(t, r?r*S.rate/0.9:null) : null);
     else p = p.then(()=> id===talkId ? sayOne(t, r?r*S.rate/0.9:null) : null);
   });
-  return p.then(()=>{ if(id===talkId){ const b=$('.bot'); if(b) b.classList.remove('talking'); } return id===talkId; });
+  return p.then(()=>{ if(botTalk===id) botTalk=0; if(id===talkId){ const b=$('.bot'); if(b) b.classList.remove('talking'); } return id===talkId; });
 }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) hush(); });
-function hush(){ try{ stopEars(); }catch(e){} talkId++; if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} } }
+function hush(){ try{ stopEars(); }catch(e){} botTalk=0; talkId++; if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} } }
 let unlocked=false;
 document.addEventListener('pointerdown',()=>{ ac(); if(!unlocked&&synthOK){ unlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} } },{passive:true});
 
@@ -739,7 +749,7 @@ const SRC = window.SpeechRecognition||window.webkitSpeechRecognition;
 let micStream=null, earsId=0, micBlocked=false, curRec=null;
 function earsOn(){ return (S.ears||'listen')!=='off' && !micBlocked && !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia); }
 function stopEars(){ earsId++; if(micStream){ try{ micStream.getTracks().forEach(t=>t.stop()); }catch(e){} micStream=null; } if(curRec){ try{ curRec.abort(); }catch(e){} curRec=null; } }
-function whenQuiet(cb){ const g0=G; let n=0; setTimeout(()=>{ const t=setInterval(()=>{ n++; if(G!==g0){ clearInterval(t); return; } const busy=synthOK&&(speechSynthesis.speaking||speechSynthesis.pending); if(!busy||n>75){ clearInterval(t); setTimeout(()=>{ if(G===g0) cb(); },250); } },200); },500); }
+function whenQuiet(cb){ const g0=G; let n=0; setTimeout(()=>{ const t=setInterval(()=>{ n++; if(G!==g0){ clearInterval(t); return; } const busy=botTalk!==0; if(!busy||n>75){ clearInterval(t); setTimeout(()=>{ if(G===g0) cb(); },250); } },200); },500); }
 function srListen(o,id){
   return new Promise((res,rej)=>{
     let r; try{ r=new SRC(); }catch(e){ rej(e); return; }
@@ -823,9 +833,79 @@ function holdBtn(btn,ms,fn){ let t=null; const label=btn.innerHTML;
   btn.addEventListener('click',e=>e.preventDefault()); }
 function talkBonus(){ if(!G||G.tb) return; G.tb=1; S.gears++; setGears(true); toast('🎤 Talking bonus! +1 ⚙️'); save(); }
 function setSaid(v,t){ const r=G&&(G.rec||G.lastRec); if(!r) return; if(r.x.said!==1) r.x.said=v; if(t) r.x.heard=(r.x.heard?r.x.heard+' | ':'')+t; save(); }
+function readBonus(sentence){ const st=$('#stage'); if(!st) return; const h=document.createElement('div'); h.id='saybonus'; st.appendChild(h);
+  const ra=readAlong(h,sentence,{onDone:(how,t)=>{ talkBonus(); setSaid(how==='gu'?'gu':1,t); }}); setSaid(0); whenQuiet(()=>ra.start()); }
 function sayBonus(prompt,target){ const st=$('#stage'); if(!st) return; const h=document.createElement('div'); h.id='saybonus'; st.appendChild(h);
   const bx=earsBox(h,{say:prompt,target,onHeard:t=>{ talkBonus(); setSaid(1,t); },onSkip:()=>{ talkBonus(); setSaid('gu'); }});
   setSaid(0); whenQuiet(()=>bx.start()); }
+
+/* ================= READ-ALONG (word-by-word reading with the mic) ================= */
+// Each word lights up in turn. When the robot hears him say it, the word turns green and the next one lights up.
+// Listen mode: each short burst of voice followed by a pause moves to the next word.
+// Words mode: speech recognition matches the words he says in order.
+function readAlong(host,sentence,o){
+  o=o||{};
+  const words=sentence.split(/\s+/).filter(Boolean), n=words.length, tw=words.map(w=>normW(w)[0]||'');
+  host.innerHTML=`<div class="readalong">
+    <div class="ra-words">${words.map((w,i)=>`<button class="raw" data-i="${i}" aria-label="${esc(w)}">${esc(w)}</button>`).join(' ')}</div>
+    <div class="earsrow"><span class="earic" aria-hidden="true">🎤</span><span class="earmsg"></span></div>
+    <div class="lvl" aria-hidden="true"><span></span></div>
+    <div class="row"><button class="btn small blue" data-e="go" hidden>🎤 Start reading</button><button class="btn small gu" data-e="skip">👪 Grown-up: hold if he read it</button></div></div>`;
+  const box=host.querySelector('.readalong'), wb=[...box.querySelectorAll('.raw')], msg=t=>box.querySelector('.earmsg').textContent=t, bar=box.querySelector('.lvl span'), go=box.querySelector('[data-e=go]'), skip=box.querySelector('[data-e=skip]');
+  let idx=0, done=false, helps=0, t0=0, lastAdv=0, quietUntil=0, heard='', myId=0, helpT=null, stream=null, rec=null;
+  const paint=()=>wb.forEach((b,i)=>{ b.classList.toggle('ok',i<idx); b.classList.toggle('cur',i===idx); });
+  const stopAll=()=>{ myId=++earsId; clearInterval(helpT); helpT=null; if(stream){ try{ stream.getTracks().forEach(t=>t.stop()); }catch(e){} stream=null; } if(rec){ try{ rec.abort(); }catch(e){} rec=null; } box.classList.remove('on'); bar.style.width='0%'; };
+  const finish=how=>{ if(done) return; done=true; stopAll(); paint(); skip.hidden=true; go.hidden=true;
+    const r=G&&(G.rec||G.lastRec); if(r){ r.x.read={n,helps,mode:how,sec:Math.round((Date.now()-t0)/1000)}; save(); }
+    if(how==='gu'){ msg('Thanks, grown-up! ✓'); }
+    else { msg(helps?'You read the whole sentence! ✓':'You read it all by yourself! ✓'); SFX.ok(); }
+    o.onDone&&o.onDone(how,heard); };
+  const advance=()=>{ if(done) return; idx++; lastAdv=Date.now(); lastTouch=Date.now(); tone(520+idx*40,.08,'triangle',0,.08); paint(); if(idx>=n) finish('mic'); };
+  const help=()=>{ if(done||idx>=n) return; helps++; const w=words[idx].replace(/[^A-Za-z'-]/g,'');
+    if(rec){ try{ rec.abort(); }catch(e){} }
+    quietUntil=Date.now()+60000; talk([[w,0.75]]).then(()=>{ quietUntil=Date.now()+450; lastAdv=Date.now(); if(rec===null&&S.ears==='words'&&SRC&&!done) startSR(); }); };
+  wb.forEach((b,i)=>b.onclick=()=>{ if(done) return; const w=words[i].replace(/[^A-Za-z'-]/g,''); if(i===idx) helps++; quietUntil=Date.now()+60000; talk([[w,0.75]]).then(()=>{ quietUntil=Date.now()+450; lastAdv=Date.now(); }); });
+  const startHelpTimer=()=>{ clearInterval(helpT); helpT=setInterval(()=>{ if(done) return; if(Date.now()-lastAdv>6500 && Date.now()>quietUntil) help(); },500); };
+  function startSR(){
+    const id=myId; let r; try{ r=new SRC(); }catch(e){ return startBursts(); }
+    rec=r; r.lang='en-US'; r.interimResults=true; r.continuous=true;
+    r.onresult=e=>{ if(id!==myId||Date.now()<quietUntil) return; const hw=normW([...e.results].map(x=>x[0].transcript).join(' ')); heard=hw.join(' '); lastTouch=Date.now();
+      let p=0; for(const h of hw){ if(p<n&&h===tw[p]) p++; else if(p+1<n&&h===tw[p+1]) p+=2; }
+      bar.style.width=(60+Math.random()*40)+'%'; setTimeout(()=>bar.style.width='0%',200);
+      while(idx<Math.min(p,n)) advance(); };
+    r.onerror=e=>{ if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){ rec=null; if(!done&&id===myId) startBursts(); } };
+    r.onend=()=>{ if(rec===r) rec=null; if(!done&&id===myId&&Date.now()>=quietUntil) setTimeout(()=>{ if(!done&&id===myId&&rec===null) startSR(); },150); };
+    try{ r.start(); }catch(e){ rec=null; startBursts(); }
+  }
+  async function startBursts(){
+    const id=myId;
+    try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); }
+    catch(e){ micBlocked=true; box.classList.remove('on'); msg('The microphone is off. 👪 Grown-up: point to each word, then hold the button.'); return; }
+    if(id!==myId||done){ stream.getTracks().forEach(t=>t.stop()); stream=null; return; }
+    const ctx=ac(), src=ctx.createMediaStreamSource(stream), an=ctx.createAnalyser(); an.fftSize=1024; src.connect(an);
+    const buf=new Float32Array(an.fftSize); const s0=Date.now(); let base=0,nb=0,run=0,sil=0;
+    const iv=setInterval(()=>{
+      if(id!==myId||done){ clearInterval(iv); try{ src.disconnect(); }catch(e){} return; }
+      an.getFloatTimeDomainData(buf); let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; const rms=Math.sqrt(s/buf.length);
+      bar.style.width=Math.min(100,Math.round(rms/0.12*100))+'%';
+      const now=Date.now();
+      if(now-s0<300){ base+=rms; nb++; return; }
+      const busy=botTalk!==0;
+      if(busy||now<quietUntil){ run=0; sil=0; return; }
+      const thr=Math.max(0.012,(base/Math.max(1,nb))*2.5+0.004);
+      if(rms>thr){ run+=50; sil=0; lastTouch=now; }
+      else { sil+=50; if(run>=120 && sil>=300){ run=0; advance(); } else if(sil>=300) run=0; }
+    },50);
+  }
+  const start=()=>{ if(done) return; go.hidden=true; stopAll(); myId=++earsId; t0=t0||Date.now(); lastAdv=Date.now(); quietUntil=0; paint();
+    if(!earsOn()){ msg('👪 Grown-up: point to each word as he reads, then hold the button.'); box.querySelector('.lvl').hidden=true; return; }
+    box.classList.add('on'); msg('Read each word out loud. I will follow along!'); startHelpTimer();
+    if(S.ears==='words'&&SRC) startSR(); else startBursts(); };
+  holdBtn(skip,1500,()=>finish('gu'));
+  go.onclick=start;
+  paint();
+  return {start,stop:stopAll};
+}
 
 /* ================= GAME ENGINE ================= */
 let G=null;
@@ -1128,8 +1208,8 @@ BUILDERS.train = {
     let taps=[];
     const btns=[...st.querySelectorAll('.car')];
     const clear=()=>{ taps=[]; btns.forEach(b=>{ const x=b.querySelector('.badge'); if(x) x.remove(); }); };
-    const sayBack=()=>{ if(!earsOn()){ G.sayOk=true; return; } earsBox($('#saybox'),{say:'Say the order back!',min:600,target:order.map(o=>o[1]).join(' '),onHeard:t=>{ G.sayOk=true; coach(3); talkBonus(); setSaid(1,t); },onSkip:()=>{ G.sayOk=true; coach(3); talkBonus(); setSaid('gu'); }}).start(); };
-    const speak=()=>{ coach(1); G.sayOk=!earsOn(); if(!G.sayOk) setSaid(0); stopEars(); $('#saybox').innerHTML=''; return talk(['Listen.',dir]).then(done=>{ if(done&&!G.locked&&!taps.length){ coach(2); sayBack(); } }); };
+    const sayBack=()=>{ if(!earsOn()){ G.sayOk=true; return; } earsBox($('#saybox'),{say:`Say the ${span} things back, in order!`,min:Math.max(700,span*380),maxMs:12000,target:order.map(o=>o[1]).join(' '),onHeard:t=>{ G.sayOk=true; coach(3); $('.train').classList.remove('wait'); talkBonus(); setSaid(1,t); },onSkip:()=>{ G.sayOk=true; coach(3); $('.train').classList.remove('wait'); talkBonus(); setSaid('gu'); }}).start(); };
+    const speak=()=>{ coach(1); G.sayOk=!earsOn(); $('.train').classList.toggle('wait',!G.sayOk); if(!G.sayOk) setSaid(0); stopEars(); $('#saybox').innerHTML=''; return talk(['Listen.',dir]).then(done=>{ if(done&&!G.locked&&!taps.length){ coach(2); sayBack(); } }); };
     G.prompt=speak;
     // Hear it is the one replay.
     const hear=$('#hear'); hear.innerHTML='🔁 Hear again'; hear.disabled=false;
@@ -1162,7 +1242,7 @@ BUILDERS.train = {
               G_trainSpan=Math.max(L.min,span-1);
               roundDone([dir]);
             });
-            if(!shown){ clear(); coach(1); G.sayOk=!earsOn(); $('#saybox').innerHTML=''; whenQuiet(()=>{ if(G&&!G.locked&&!taps.length){ coach(2); sayBack(); } }); }
+            if(!shown){ clear(); coach(1); G.sayOk=!earsOn(); $('.train').classList.toggle('wait',!G.sayOk); $('#saybox').innerHTML=''; whenQuiet(()=>{ if(G&&!G.locked&&!taps.length){ coach(2); sayBack(); } }); }
           }
         },450);
       }
@@ -1214,7 +1294,7 @@ BUILDERS.factory = {
       const bad=line.findIndex((x,i)=>x.t!==target[i]);
       if(bad<0){
         badId=null; stepGood(); draw(); $('#clr').disabled=true;
-        roundDone([sent,'Now you say it!']); sayBonus('Say the whole sentence out loud!',sent);
+        roundDone([sent,'Now you say it!']); readBonus(sent);
       } else {
         recMiss({at:bad,bt:line.map(x=>x.t),b:line.map(x=>x.t).join(' ').replace(/ \./g,'.')});
         badId=line[bad].id; draw();
@@ -1223,7 +1303,7 @@ BUILDERS.factory = {
           // rebuild the line in the right order
           const used=new Set(); line=target.map(t=>{ const x=tiles.find(y=>y.t===t && !used.has(y.id)); used.add(x.id); return x; });
           badId=null; G.locked=true; draw(); $('#clr').disabled=true;
-          roundDone([sent,'Now you say it!'],{note:'Here is the sentence. Now you say it!'}); sayBonus('Say the whole sentence out loud!',sent);
+          roundDone([sent,'Now you say it!'],{note:'Here is the sentence. Now you say it!'}); readBonus(sent);
         });
       }
     };
@@ -1301,17 +1381,17 @@ BUILDERS.pairs = {
     function step3(){
       G.ctxStep=3;
       const full=`The ${p.a[1]} and the ${p.b[1]} go together because ${p.r[0]}.`;
-      bubble('Now say the whole sentence!');
+      bubble('Read the sentence out loud. I will follow along!');
       fb('');
       const s3=document.createElement('div');
-      s3.innerHTML=`<div class="frame">The <b>${esc(p.a[1])}</b> and the <b>${esc(p.b[1])}</b> go together because ${esc(p.r[0])}.</div>
-        <div class="grownup">👪 Grown-up: have him say the whole sentence. Wait 5 seconds before helping.</div>
-        <div class="row"><button class="btn" id="model">🔊 Read it to me</button></div><div id="saybox"></div>`;
+      s3.innerHTML=`<div id="saybox"></div>
+        <div class="grownup">👪 Grown-up: let the robot point. If he is stuck for a few seconds, the robot says the word for him. He can also tap a word to hear it.</div>
+        <div class="row"><button class="btn" id="model">🔊 Read it to me first</button></div>`;
       $('#step2').appendChild(s3);
-      speak=()=>talk(['Now you say it. The '+p.a[1]+' and the '+p.b[1]+' go together because...']);
+      speak=()=>talk(['Now read the whole sentence out loud. I will follow along!']);
       const finP=(v,t)=>{ if(!G||G.locked) return; setSaid(v,t); talkBonus(); roundDone(['Great talking!'],{later:true}); };
-      const bx=earsBox($('#saybox'),{say:'Say the whole sentence!',min:700,maxMs:12000,target:full,onHeard:t=>finP(1,t),onSkip:()=>finP('gu')});
-      $('#model').onclick=()=>{ stopEars(); talk([full]).then(d=>{ if(d&&G&&!G.locked) bx.start(); }); };
+      const bx=readAlong($('#saybox'),full,{onDone:(how,t)=>finP(how==='gu'?'gu':1,t)});
+      $('#model').onclick=()=>{ bx.stop(); talk([full]).then(d=>{ if(d&&G&&!G.locked) bx.start(); }); };
       setSaid(0); speak(); whenQuiet(()=>{ if(G&&!G.locked) bx.start(); });
       try{ s3.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){}
     }
@@ -1523,6 +1603,9 @@ function buildReport(days){
         const mic=g.filter(r=>r.x.said===1).length, gu=g.filter(r=>r.x.said==='gu').length, no=g.length-mic-gu;
         const cl=g.filter(r=>r.x.clar!=null).map(r=>r.x.clar); const cs=cl.length?` Clear-speaking match (words recognized): ${Math.round(100*cl.reduce((a,b)=>a+b,0)/cl.length)}% average over ${cl.length} rounds.`:'';
         P(`- ${m.name}: asked to talk in ${g.length} rounds. Robot heard him ${mic}, grown-up confirmed ${gu}, no talking ${no}.${cs}`); });
+      const ra=L.filter(r=>r.x&&r.x.read);
+      if(ra.length){ const mic=ra.filter(r=>r.x.read.mode==='mic'); const words=mic.reduce((a,r)=>a+r.x.read.n,0), helps=mic.reduce((a,r)=>a+r.x.read.helps,0), secs=mic.reduce((a,r)=>a+r.x.read.sec,0);
+        P(`- Read-along sentences: ${ra.length} (${mic.length} followed by the mic, ${ra.length-mic.length} finished by a grown-up). ${words?`Words read: ${words}; robot helped with ${helps} (${pct(helps,words)}). About ${(secs/Math.max(1,words)).toFixed(1)} seconds per word.`:''}`); }
       const hw=asked.filter(r=>r.x.heard);
       if(hw.length){ P('What the robot heard (speech recognition, often imperfect with children):'); hw.slice(-15).forEach(r=>P(`- ${MBYID[r.m].name}: "${r.it}" heard as "${r.x.heard}"`)); } } }
   P(''); P('Paste this whole report to Claude and ask: How is Ajay doing, and what should we adjust?');
