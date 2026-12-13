@@ -721,7 +721,8 @@ if(synthOK){ pickVoices(); try{ speechSynthesis.addEventListener('voiceschanged'
 function sayOne(text, opt){
   opt = opt||{};
   return new Promise(res=>{
-    if(!text){ res(); return; }
+    text = String(text||'').replace(/^[\s.,!?;:]+/, '');
+    if(!/[A-Za-z0-9]/.test(text)){ res(); return; }   // a lone '!' or '?' would be read as "exclamation point"
     let done=false; const fin=()=>{ if(!done){ done=true; res(); } };
     const rate = Math.max(0.3, Math.min(1.2, (opt.r||1) * S.set.rate));
     if(!synthOK){ setTimeout(fin, T(400 + text.length*70/rate)); return; }
@@ -1220,7 +1221,7 @@ ACTS.slow = { name:'Bunny\'s Slow Talk', e:'🐌', cat:'read',
       R.stage.innerHTML = `<div class="row">${bunnyHTML('idle')}<div class="card target" style="font-size:clamp(60px,9vmin,96px)">🐌</div></div>
         <div class="row" id="ch">${opts.map(o=>card(o.w, o.e)).join('')}</div>`;
       const els = cardsIn($('#ch'));
-      const parts = slowParts(spec, lvl), gap = lvl===1 ? 500 : 650;
+      const parts = slowParts(spec, lvl), gap = lvl===1 ? 500 : lvl===2 ? 600 : 120;
       const res = await choose(c, { els, order:[w], demo,
         prompt:['I\'m talking slowly.', {pause:250}, ...slowSay(parts, gap), {pause:300}, 'Say it fast! Which picture is it?'],
         hint:()=>['Listen again, super slowly.', ...slowSay(parts.map(x=>Object.assign({}, x, {r:0.55})), gap+250), {pause:250}, 'Now a little faster.', ...slowSay(parts, 250)],
@@ -1320,7 +1321,7 @@ async function teachSound(c, R, id){
   const both = (S.levels.letters||1) >= 2;
   R.stage.innerHTML = `<div class="row">${bunnyHTML('idle')}<div class="card big" id="tl">${letterCard(id, false, 'big')}</div>${both?`<div class="card big">${letterCard(id, true, 'big')}</div>`:''}</div>`;
   const tl = $('#tl');
-  await c.say(['A new letter sound!', {t:`This is ${L.name}.`, r:0.85}, {t:`${L.name} says`, r:0.85}, SND(id), {pause:250}, SND(id), {t:`like ${L.w}!`, r:0.85}]);
+  await c.say(['A new letter sound!', {t:`This is ${L.name}.`, r:0.85}, {t:`${L.name} says`, r:0.85}, SND(id), {pause:200}, {t:`like ${L.w}!`, r:0.85}]);
   tl.classList.add('pop');
   if(both) await c.say(['Here is the big one, and here is the little one. They both say', SND(id)]);
   if(LMOVE[id]) await c.say([LMOVE[id], SND(id)]);
@@ -1364,7 +1365,7 @@ async function nameItem(c, R, lvl, demo){
     prompt:[`Find the ${size}letter`, {t:tgt.l.name, r:0.85}, '!'],
     hint:key=>[`That's`, {t:nameOf(key), r:0.85}, '. It says', SND(idOf(key)), '. Let\'s find', {t:tgt.l.name, r:0.85}],
     reveal:()=>[`Here it is!`, {t:tgt.l.name, r:0.85}],
-    onStep:async()=>{ await c.say([{t:tgt.l.name, r:0.85}, '!', {t:tgt.l.name, r:0.85}, 'says', SND(idOf(tgt.l.ch)), {pause:150}, SND(idOf(tgt.l.ch)), {t:tgt.l.w, r:0.85}, '!']); } });
+    onStep:async()=>{ await c.say([{t:tgt.l.name, r:0.85}, '!', {t:tgt.l.name, r:0.85}, 'says', SND(idOf(tgt.l.ch)), {pause:150}, {t:tgt.l.w + '!', r:0.85}]); } });
   return {res, key:'letter:'+chOf(tgt), word:tgt.l};
 }
 ACTS.letters = { name:'Letter Butterflies', e:'🦋', cat:'read',
@@ -1959,7 +1960,7 @@ function listenOnce(c, entry, ui){
 const CONT = ['m','s','f','l','r','n','v','z','sh','th'];
 function stretchItems(e, r){
   const w = e.w.toLowerCase(), snd = e.sound || w[0];
-  if(w.startsWith(snd) && SOUND_LIST.some(x=>x[0]===snd)) return [SND(snd,{r}), {pause:150}, SND(snd,{r}), {pause:200}, {t:w, r}];
+  if(w.startsWith(snd) && SOUND_LIST.some(x=>x[0]===snd)) return [SND(snd,{r}), {t:w, r}];
   return [{t:stretchOf(e), r}];
 }
 function stretchOf(e){
@@ -1972,7 +1973,7 @@ function stretchOf(e){
       || (FIRST_SOUNDS.find(x=>x.id===snd)||{}).say || (LETTERS.find(x=>x.ch.toLowerCase()===snd)||{}).sound || snd;
     return `${say}, ${say}, ${w}`;
   }
-  return w.slice(0,i) + snd + snd + w.slice(i+snd.length);
+  return w;   // a sound in the middle of a word: just say the word slowly (a doubled letter is one sound)
 }
 const MOUTH_TYPE = { p:'lips', b:'lips', m:'lips', f:'teethlip', v:'teethlip', th:'tonguetooth', r:'round', w:'round', sh:'round', ch:'round',
   l:'tongueup', t:'tongueup', d:'tongueup', n:'tongueup', s:'smile', z:'smile', y:'smile', k:'open', g:'open', h:'open' };
