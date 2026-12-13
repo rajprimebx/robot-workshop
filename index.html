@@ -67,6 +67,16 @@ header h1{font-size:clamp(26px,5vw,38px);flex:1 1 auto}
 .charged p{font-size:20px;margin:8px 0}
 .charged .earned{color:#ffd23f;font-size:34px}
 .charged .small{font-size:16px;color:#e6eeff}
+.eck .ckbtn{display:block;width:100%;max-width:420px;margin:12px auto;padding:22px 16px;border:0;border-radius:24px;background:#ffd23f;color:#14213d;font-family:var(--title);font-size:clamp(26px,5vw,34px);line-height:1.2;box-shadow:0 6px 0 #c99700;cursor:pointer}
+.eck .ckbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #c99700}
+.eck .ckbtn.listening{background:#7ee08a;box-shadow:0 6px 0 #3c9c4a;animation:bob .5s ease-in-out infinite alternate}
+.eck .ckbtn:disabled{opacity:.85}
+.eck .cklist{list-style:none;padding:0;margin:8px auto;max-width:420px;text-align:left;font-size:19px}
+.eck .cklist li{padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.12);margin:6px 0}
+.eck .lvl{background:rgba(255,255,255,.25);box-shadow:none;max-width:420px;margin:8px auto}
+.eck .ckheard{font-size:20px;color:#ffd23f;min-height:1.3em}
+.eck .ckhelp{font-size:16px;color:#e6eeff;text-align:left;max-width:460px;margin:6px auto}
+.eck .linkbtn{background:none;border:0;color:#e6eeff;text-decoration:underline;font-size:16px;cursor:pointer;padding:8px}
 .charged .streak{font-family:var(--title);font-size:24px}
 .bigbolt{font-size:84px;line-height:1;animation:snooze 1.4s ease-in-out infinite}
 @keyframes snooze{50%{transform:scale(1.08) rotate(-4deg)}}
@@ -471,7 +481,7 @@ function fresh(){
   return {gears:0,built:[],paint:'blue',paints:['blue'],robots:0,
     levels:Object.fromEntries(IDS.map(i=>[i,1])),
     stats:Object.fromEntries(IDS.map(i=>[i,{rounds:0,first:0,shown:0,missions:0}])),
-    rate:0.9,showWords:false,sfx:true,log:[],lvlog:[],quits:[],timerMin:15,play:null,ears:'listen'};
+    rate:0.9,showWords:false,sfx:true,log:[],lvlog:[],quits:[],timerMin:15,play:null,ears:'listen',earCheck:true,checks:[]};
 }
 let S = fresh();
 function load(){
@@ -484,7 +494,7 @@ function load(){
       S.stats = Object.assign(fresh().stats, d.stats||{});
       if(!Array.isArray(S.built)) S.built=[];
       if(!Array.isArray(S.paints)) S.paints=['blue'];
-      ['log','lvlog','quits'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; });
+      ['log','lvlog','quits','checks'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; });
     }
   }catch(e){ S = fresh(); }
 }
@@ -749,6 +759,8 @@ const SRC = window.SpeechRecognition||window.webkitSpeechRecognition;
 let earsId=0, micBlocked=false, curRec=null, sharedMic=null, micReq=null;
 function micWanted(){ return (S.ears||'listen')!=='off' && !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia); }
 function earsOn(){ return micWanted() && !micBlocked; }
+let srSkip=false;
+function wordsOn(){ return S.ears==='words' && !!SRC && !srSkip; }
 // One microphone stream for the whole visit, so the iPad asks at most once each time the game is opened.
 function getMic(){
   if(sharedMic && sharedMic.getAudioTracks().some(t=>t.readyState==='live')) return Promise.resolve(sharedMic);
@@ -787,7 +799,7 @@ function srListen(o,id){
 async function listenFor(o){
   o=Object.assign({min:450,endSilence:800,maxMs:9000},o);
   const id=++earsId;
-  if(S.ears==='words' && SRC){ try{ return await srListen(o,id); }catch(e){ if(id!==earsId) return {cancel:true}; } }
+  if(wordsOn() && !o.levelOnly){ try{ return await srListen(o,id); }catch(e){ if(id!==earsId) return {cancel:true}; } }
   const stream=await getMic();
   if(id!==earsId) return {cancel:true};
   const ctx=ac(); const src=ctx.createMediaStreamSource(stream); const an=ctx.createAnalyser(); an.fftSize=1024; src.connect(an);
@@ -855,6 +867,59 @@ function sayBonus(prompt,target){ const st=$('#stage'); if(!st) return; const h=
   const bx=earsBox(h,{say:prompt,target,onHeard:t=>{ talkBonus(); setSaid(1,t); },onSkip:()=>{ talkBonus(); setSaid('gu'); }});
   setSaid(0); whenQuiet(()=>bx.start()); }
 
+/* ================= EARS CHECK (runs when the game opens) ================= */
+// The big button is the test: tap it, say "hello robot", and the robot shows what worked.
+function earsCheck(onDone){
+  if(document.getElementById('eck')) return;
+  const words=S.ears==='words', canWords=words&&!!SRC;
+  const ov=document.createElement('div'); ov.className='overlay'; ov.id='eck';
+  ov.innerHTML=`<div class="charged eck" role="dialog" aria-label="Robot ears check">
+    <div class="bigbolt" aria-hidden="true">🤖🎤</div>
+    <h2 style="font-size:clamp(28px,6vw,40px)">Robot ears check</h2>
+    <button class="ckbtn" id="ckgo">🎤 Tap me, then say<br>“Hello robot!”</button>
+    <div class="lvl" aria-hidden="true"><span></span></div>
+    <div class="ckheard" id="ckheard" aria-live="polite"></div>
+    <ul class="cklist"><li id="ckmic">🎤 Microphone: not tested yet</li>${words?`<li id="ckwords">📝 Word writing (+ Words): ${canWords?'not tested yet':'not available in this browser'}</li>`:''}</ul>
+    <p class="ckhelp" id="ckhelp">👪 Grown-up: if the iPad asks to use the microphone${canWords?' or speech recognition':''}, tap <b>Allow</b>.</p>
+    <div class="row" style="margin-top:8px"><button class="btn go" id="ckok" hidden>Let's build! ▶</button></div>
+    <button class="linkbtn" id="ckskip">Skip the check</button></div>`;
+  document.body.appendChild(ov);
+  const q=s=>ov.querySelector(s), go=q('#ckgo'), bar=q('.lvl span'), heard=q('#ckheard'), help=q('#ckhelp');
+  const res={t:Date.now(),mode:S.ears,mic:null,words:canWords?null:undefined,heard:''};
+  const setLine=(id,t)=>{ const li=q(id); if(li) li.textContent=t; };
+  const close=how=>{ res.how=how; S.checks=(S.checks||[]).concat(res).slice(-60); save(); stopEars(); ov.remove(); onDone&&onDone(); };
+  const finish=()=>{ go.disabled=false; go.classList.remove('listening'); bar.style.width='0%'; };
+  const ready=()=>{ go.hidden=true; q('.lvl').hidden=true; q('#ckok').hidden=false; q('#ckskip').hidden=true; SFX.ok();
+    if(res.words===false){ help.innerHTML='The microphone is ready ✓. Word writing is blocked, so today the robot will just listen for talking. To fix it: tap Allow next time the iPad asks for speech recognition, and check <b>Settings → General → Keyboard → Enable Dictation</b>.'; return; }
+    help.textContent='All set! Robot ears are ready.'; setTimeout(()=>{ if(document.body.contains(ov)) close('ok'); },3000); };
+  const lvl=v=>{ bar.style.width=Math.min(100,Math.round(v*100))+'%'; };
+  async function run(){
+    ac(); go.disabled=true; heard.textContent=''; 
+    try{ await getMic(); }
+    catch(e){ res.mic=false; finish(); setLine('#ckmic','🎤 Microphone: ❌ blocked');
+      go.innerHTML='🎤 Tap to try again'; help.innerHTML='The microphone is blocked. Tap the button and choose <b>Allow</b>. If the iPad does not ask: <b>Settings → Apps → Safari → Microphone → Allow</b>, then close and reopen the game.'; return; }
+    go.classList.add('listening'); go.innerHTML='👂 Listening…<br>Say “Hello robot!”';
+    if(canWords && res.words!==true){
+      let r=null; const id=++earsId;
+      try{ r=await srListen({maxMs:7000,onLevel:lvl},id); }
+      catch(e){ res.words=false; setLine('#ckwords','📝 Word writing: ❌ blocked. Using Listen today.'); srSkip=true;
+        help.innerHTML='Word writing is blocked. Tap Allow if the iPad asks for speech recognition. It may also need Dictation on: <b>Settings → General → Keyboard → Enable Dictation</b>. Today the robot will just listen for talking.'; }
+      if(r&&r.text){ res.mic=true; res.words=true; res.heard=r.text; srSkip=false; finish();
+        heard.textContent=`I heard: “${r.text}”`; setLine('#ckmic','🎤 Microphone: ✅ working'); setLine('#ckwords','📝 Word writing: ✅ working'); ready(); return; }
+      if(r&&!r.text&&res.words!==false){ finish(); go.innerHTML='🎤 I didn’t catch that.<br>Tap and say it again!'; return; }
+    }
+    // Listen check: the iPad only measures loudness here.
+    go.classList.add('listening'); go.innerHTML='👂 Listening…<br>Say “Hello robot!”';
+    let r2=null; try{ r2=await listenFor({min:350,maxMs:7000,levelOnly:true,onLevel:lvl}); }catch(e){}
+    finish();
+    if(r2&&r2.spoke){ res.mic=true; setLine('#ckmic','🎤 Microphone: ✅ working'); heard.textContent='I heard you! ✓'; ready(); }
+    else { go.innerHTML='🎤 I didn’t hear you.<br>Tap and say it louder!'; }
+  }
+  go.onclick=run;
+  q('#ckok').onclick=()=>close('ok');
+  q('#ckskip').onclick=()=>close('skip');
+}
+
 /* ================= READ-ALONG (word-by-word reading with the mic) ================= */
 // Each word lights up in turn. When the robot hears him say it, the word turns green and the next one lights up.
 // Listen mode: each short burst of voice followed by a pause moves to the next word.
@@ -879,7 +944,7 @@ function readAlong(host,sentence,o){
   const advance=()=>{ if(done) return; idx++; wordHelps=0; lastAdv=Date.now(); lastTouch=Date.now(); tone(520+idx*40,.08,'triangle',0,.08); paint(); if(idx>=n) finish('mic'); };
   const help=()=>{ if(done||idx>=n) return; helps++; const w=words[idx].replace(/[^A-Za-z'-]/g,'');
     if(rec){ try{ rec.abort(); }catch(e){} }
-    quietUntil=Date.now()+60000; talk([[w,0.75]]).then(()=>{ quietUntil=Date.now()+450; lastAdv=Date.now(); if(rec===null&&S.ears==='words'&&SRC&&!done) startSR(); }); };
+    quietUntil=Date.now()+60000; talk([[w,0.75]]).then(()=>{ quietUntil=Date.now()+450; lastAdv=Date.now(); if(rec===null&&wordsOn()&&!done) startSR(); }); };
   wb.forEach((b,i)=>b.onclick=()=>{ if(done) return; const w=words[i].replace(/[^A-Za-z'-]/g,''); if(i===idx) helps++; quietUntil=Date.now()+60000; talk([[w,0.75]]).then(()=>{ quietUntil=Date.now()+450; lastAdv=Date.now(); }); });
   const startHelpTimer=()=>{ clearInterval(helpT); helpT=setInterval(()=>{ if(done) return; if(wordHelps<2 && Date.now()-lastAdv>6500 && Date.now()>quietUntil){ wordHelps++; help(); } },500); };
   function startSR(){
@@ -916,7 +981,7 @@ function readAlong(host,sentence,o){
   const start=()=>{ if(done) return; go.hidden=true; stopAll(); myId=++earsId; t0=t0||Date.now(); lastAdv=Date.now(); quietUntil=0; paint();
     if(!earsOn()){ msg('👪 Grown-up: point to each word as he reads, then hold the button.'); box.querySelector('.lvl').hidden=true; micRetry(box,()=>{ box.querySelector('.lvl').hidden=false; start(); }); return; }
     box.classList.add('on'); msg('Read each word out loud. I will follow along!'); startHelpTimer();
-    if(S.ears==='words'&&SRC) startSR(); else startBursts(); };
+    if(wordsOn()) startSR(); else startBursts(); };
   holdBtn(skip,1500,()=>finish('gu'));
   go.onclick=()=>{ ac(); start(); };
   paint();
@@ -1625,6 +1690,10 @@ function buildReport(days){
         P(`- Read-along sentences: ${ra.length} (${mic.length} followed by the mic, ${ra.length-mic.length} finished by a grown-up). ${words?`Words read: ${words}; robot helped with ${helps} (${pct(helps,words)}). About ${(secs/Math.max(1,words)).toFixed(1)} seconds per word.`:''}`); }
       const hw=asked.filter(r=>r.x.heard);
       if(hw.length){ P('What the robot heard (speech recognition, often imperfect with children):'); hw.slice(-15).forEach(r=>P(`- ${MBYID[r.m].name}: "${r.it}" heard as "${r.x.heard}"`)); } } }
+  { const C=(S.checks||[]).filter(c=>c.t>=from); if(C.length){ P(''); P('EARS CHECK (when the game opened)');
+      const ok=C.filter(c=>c.mic===true).length, bad=C.filter(c=>c.mic===false).length, sk=C.filter(c=>c.how==='skip').length, W=C.filter(c=>c.words!==undefined);
+      P(`- Checks: ${C.length}. Microphone worked ${ok}, blocked ${bad}, skipped ${sk}.${W.length?` Word writing worked ${W.filter(c=>c.words===true).length} of ${W.length}.`:''}`);
+      const hh=C.filter(c=>c.heard).slice(-5); if(hh.length) P(`- "Hello robot" heard as: ${hh.map(c=>`"${c.heard}"`).join(', ')}`); } }
   P(''); P('Paste this whole report to Claude and ask: How is Ajay doing, and what should we adjust?');
   return out.join('\n');
 }
@@ -1662,6 +1731,7 @@ function grownups(){
     <div class="setting"><label>🎤 Robot ears (microphone): <b>${{off:'Off',listen:'Listen for talking',words:'Listen + write down words'}[S.ears||'listen']}</b><br><span class="hint">Listen: the iPad only checks that he is talking. Nothing is recorded or sent anywhere. Listen + words: uses the iPad's speech recognition (Apple may process the audio), and the words it heard go into the progress report on this iPad. Recognition of children's speech is often wrong, so treat the words as a rough guide.</span></label><div class="lvpick">${[['off','Off'],['listen','Listen'],['words','+ Words']].map(([k,l])=>`<button class="btn small ${(S.ears||'listen')===k?'on':''}" data-ears="${k}">${l}</button>`).join('')}</div></div>
     <p class="hint">🎤 The iPad may ask “Allow microphone?” once each time the game is opened. That is Apple’s rule for Home Screen web apps. The game asks when a mission starts, so be nearby to tap <b>Allow</b>. If he taps Don’t Allow, tap <b>🎤 Turn on robot ears</b> in the game. To skip the extra speech-recognition question, keep this on <b>Listen</b>.</p>
     ${micBlocked?`<p class="hint" style="color:var(--warm)">⚠️ The microphone is blocked, so talking checks are paused. On the iPad: in Safari tap <b>aA</b> (or the page menu) → <b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>, then reload. If you open the game from the Home Screen icon (no address bar), use iPad <b>Settings → Apps → Safari → Microphone → Allow</b>.</p>`:''}
+    <div class="setting"><label>Ears check each time the game opens<br><span class="hint">A big button asks him to say “Hello robot!” and shows whether the microphone${S.ears==='words'?' and word writing are':' is'} working.</span></label><button class="btn small toggle ${S.earCheck!==false?'on':''}" id="tck">${S.earCheck!==false?'On':'Off'}</button></div>
     <div class="setting"><label>Test the microphone (have him say “hello robot”)</label><div id="mictest" style="flex:1 1 260px"></div></div>
     <div class="setting"><label>Sound effects</label><button class="btn small toggle ${S.sfx?'on':''}" id="ts">${S.sfx?'On':'Off'}</button></div>
     <p class="hint">${synthOK?'Voice: '+esc(VOICE?VOICE.name:'device default')+'. If the robot is silent, check that the iPad’s ring switch is not on silent and the volume is up.':'This browser has no built-in speech, so prompts show as text only.'}</p>
@@ -1697,6 +1767,7 @@ function grownups(){
   $('#trate').onclick=()=>talk(['Hello builder! This is how fast I talk.']);
   $('#tw').onclick=()=>{ S.showWords=!S.showWords; save(); grownups(); };
   $('#ts').onclick=()=>{ S.sfx=!S.sfx; save(); grownups(); };
+  $('#tck').onclick=()=>{ S.earCheck=S.earCheck===false; save(); grownups(); };
   app.querySelectorAll('[data-ears]').forEach(b=>b.onclick=()=>{ S.ears=b.dataset.ears; micBlocked=false; if(S.ears==='off') releaseMic(); save(); grownups(); });
   { const mt=$('#mictest'); if(mt){ const bx=earsBox(mt,{say:'Say “hello robot!”',skipLabel:'Skip'}); const go=document.createElement('button'); go.className='btn small blue'; go.textContent='🎤 Start test'; go.onclick=()=>{ ac(); go.remove(); getMic().then(()=>bx.start(),()=>bx.start()); }; mt.prepend(go); } }
   app.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{ S.timerMin=+b.dataset.tm; save(); updBatt(); grownups(); });
@@ -1715,7 +1786,8 @@ function grownups(){
 /* ================= START ================= */
 load();
 home();
-window.__RW = {earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
+if(S.earCheck!==false && micWanted()) earsCheck();
+window.__RW = {earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
 }
 </script>
 
