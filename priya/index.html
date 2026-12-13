@@ -45,6 +45,23 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 .dots{flex:1;display:flex;justify-content:center;gap:12px}
 .dots i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.7);border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .dots i.on{background:var(--gold);border-color:#ffefb0}
+.can{position:relative;flex:0 1 300px;min-width:150px;height:46px;border-radius:30px;background:rgba(255,255,255,.75);box-shadow:var(--shadow);overflow:hidden}
+.can .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7fd3ff,#3aa0f0);border-radius:30px;transition:width 1s linear}
+.can .mk{position:absolute;top:6px;font-size:26px;transform:translateX(-50%);opacity:.55}
+.can .mk.on{opacity:1}
+.can .end{position:absolute;right:6px;top:4px;font-size:32px}
+.can .ic{position:absolute;left:8px;top:5px;font-size:30px}
+.can.full{animation:glow 1.3s ease-in-out infinite}
+.can.bump{animation:pop .5s}
+.petals{flex:1;display:flex;justify-content:center;gap:10px;font-size:clamp(40px,6vmin,60px)}
+.petals span{opacity:.35;filter:grayscale(1);transition:all .5s}
+.petals span.on{opacity:1;filter:none;animation:pop .6s}
+.storytext.findmode span{display:inline-block;padding:10px 8px;margin:4px 2px;border-radius:16px;background:rgba(0,0,0,.04);min-height:64px;line-height:44px}
+.storytext span.glowword{background:#ffe066;box-shadow:0 0 0 6px #ffd23f;animation:glow 1.3s ease-in-out infinite}
+.storytext span.found{background:#bdf0bd;box-shadow:0 0 0 5px #8ee28e}
+#bloom{background:radial-gradient(circle,#fff6fb,#ffd6ea 60%,#c8f2c0);z-index:70}
+#bloom .giant{font-size:clamp(120px,40vmin,360px);animation:grow 2.4s ease-out forwards;transform:scale(.1)}
+@keyframes grow{0%{transform:scale(.1) rotate(-90deg)}70%{transform:scale(1.15) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
 .seedct{font-size:clamp(34px,5vmin,48px);font-weight:800;background:var(--card);border-radius:60px;padding:8px 22px;box-shadow:var(--shadow);white-space:nowrap}
 .gear{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;
   background:rgba(255,255,255,.55);font-size:30px;display:flex;align-items:center;justify-content:center;opacity:.75;z-index:30}
@@ -542,7 +559,7 @@ function fresh(){
     levels:perAct(1), stats:perAct(()=>({rounds:0,items:0,first:0,hand:0,hist:[]})), strong:perAct(0), rough:perAct(0),
     items:{}, days:{}, lastDay:null, streak:0, unlocked:START_UNLOCKED.slice(), demoSeen:{}, lastPlayed:{},
     roundsTotal:0, lockDay:null, unlockDay:null, partyDay:null, pathIdx:0, nextAct:'rhyme', sinceBreath:0,
-    coachLog:[], rot:{}, storyIdx:0,
+    coachLog:[], rot:{}, storyIdx:0, sight:{}, storyDay:null, canMarks:{},
     set:{ goal:15, rate:0.85, spanish:false, coachOn:true, tries:4, match:'normal', sfx:true } };
 }
 let S = fresh(), storageOK = true;
@@ -560,7 +577,7 @@ function load(){
     const st = perAct(()=>({rounds:0,items:0,first:0,hand:0,hist:[]}));
     for(const id of ACT_IDS) st[id] = Object.assign(st[id], (d.stats||{})[id]||{});
     S.stats = st;
-    ['items','days','owned','wearing','demoSeen','lastPlayed','rot'].forEach(k=>{ if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k])) S[k]={}; });
+    ['items','days','owned','wearing','demoSeen','lastPlayed','rot','sight','canMarks'].forEach(k=>{ if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k])) S[k]={}; });
     ['friends','coachLog','unlocked'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; });
     if(!S.unlocked.length) S.unlocked = START_UNLOCKED.slice();
     if(!ACT_IDS.includes(S.nextAct)) S.nextAct='rhyme';
@@ -816,11 +833,28 @@ function show(name, html){
   APP.innerHTML = `<div class="screen" id="scr-${name}">${html}</div>`;
   return APP.firstElementChild;
 }
+function canHTML(){
+  const p = Math.min(1, secsToday()/Math.max(1,goalSecs()));
+  return `<div class="can ${p>=1?'full':''}" aria-label="Watering can"><div class="fill" style="width:${(p*100).toFixed(1)}%"></div>
+    <span class="ic">💧</span><span class="mk ${p>=1/3?'on':''}" style="left:33.3%">⭐</span><span class="mk ${p>=2/3?'on':''}" style="left:66.6%">⭐</span><span class="end">🌸</span></div>`;
+}
+function updateCan(){
+  const el = $('.can'); if(!el || S.set.goal<=0) return;
+  const p = Math.min(1, secsToday()/goalSecs());
+  $('.fill',el).style.width = (p*100).toFixed(1)+'%';
+  const mks = $$('.mk',el);
+  const d = today(), got = S.canMarks[d]||0;
+  const reached = p>=2/3 ? 2 : p>=1/3 ? 1 : 0;
+  mks.forEach((m,i)=>m.classList.toggle('on', i<reached));
+  if(reached>got){ S.canMarks = {[d]:reached}; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); addSeeds(1, el); SFX.chime(); }
+  if(p>=1 && !el.classList.contains('full')){ el.classList.add('full'); SFX.magic(); }
+}
 function topbar(o){
   o = o||{};
   return `<div class="topbar">
     ${o.home===false?'':'<button class="round" data-nav="home" aria-label="Home">🏡</button>'}
     ${o.mid||'<div class="dots"></div>'}
+    ${(o.can!==false && S.set.goal>0) ? canHTML() : ''}
     ${o.seeds?`<div class="seedct">🌱 <span class="sc">${S.seeds}</span></div>`:''}
     ${o.repeat===false?'':'<button class="round" data-nav="repeat" aria-label="Say it again">🔊</button>'}
   </div>`;
@@ -1923,7 +1957,9 @@ const ERRORS = [];
 function goalSecs(){ return S.set.goal*60; }
 function secsToday(){ return S.days[today()]||0; }
 function isLocked(){ return S.set.goal>0 && S.lockDay===today() && S.unlockDay!==today(); }
-function goalMet(){ return S.set.goal>0 && secsToday() >= goalSecs() && S.partyDay!==today() && S.unlockDay!==today(); }
+function canFull(){ return S.set.goal>0 && secsToday() >= goalSecs() && S.partyDay!==today() && S.unlockDay!==today(); }
+function needStory(){ return canFull() && S.storyDay!==today(); }     // watering can full, flower story not read yet
+function goalMet(){ return canFull() && S.storyDay===today(); }       // story read: time for the Garden Party
 function introOf(id){ const i = ACTS[id].intro; return typeof i==='function' ? i() : i; }
 
 /* daily goal clock: counts only while an activity is open and she tapped or spoke in the last 60 s */
@@ -1931,6 +1967,7 @@ setInterval(()=>{
   if(S.lastDay && S.lastDay!==today() && SCREEN==='act') dayStart();
   if(SCREEN==='act' && !document.hidden && performance.now()-lastActive < 60000){
     const d = today(); S.days[d] = (S.days[d]||0) + 1;
+    updateCan();
     if(S.days[d]%10===0) save();
   }
 }, 1000);
@@ -1966,6 +2003,7 @@ function go(name, arg){
   if(['home','act','end','shop','tree','breathe'].includes(name)){
     if(isLocked()) name='sleep';
     else if(goalMet() && name!=='end') name='party';
+    else if(needStory() && name==='act') name='flower';
   }
   const fn = ROUTES[name] || ROUTES.home;
   Promise.resolve().then(()=>fn(c, arg)).catch(e=>{
@@ -2074,6 +2112,7 @@ function gardenBedHTML(){
 let greeted = false;
 async function homeScreen(c){
   if(!S.nextAct || !S.unlocked.includes(S.nextAct)) S.nextAct = pickNext(null);
+  const story = needStory();
   const next = S.nextAct;
   const spots = ACT_IDS.map(id=>{
     const lockd = !S.unlocked.includes(id);
@@ -2083,7 +2122,7 @@ async function homeScreen(c){
     <div class="home-wrap">
       <div class="home-side">
         ${bunnyHTML('idle')}
-        <button class="gobtn" id="go">▶️<span style="font-size:.7em">${ACTS[next].e}</span></button>
+        <button class="gobtn" id="go">${story?'📚<span style="font-size:.7em">🌸</span>':`▶️<span style="font-size:.7em">${ACTS[next].e}</span>`}</button>
         <div class="row" style="gap:14px">
           <button class="round" id="shop" aria-label="Shop">🛍️</button>
           <button class="round" id="tree" aria-label="Friend tree">🌳</button>
@@ -2097,10 +2136,11 @@ async function homeScreen(c){
     if(!S.unlocked.includes(id)){ hush(); b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble'); talk([`That place opens soon! Let's play ${ACTS[next].name}!`]); pointAt($('#go')); return; }
     go('act', id);
   });
-  $('#go').onclick = ()=>{ if(guard()) go('act', next); };
+  $('#go').onclick = ()=>{ if(guard()) go(story ? 'flower' : 'act', next); };
   $('#shop').onclick = ()=>{ if(guard()) go('shop'); };
   $('#tree').onclick = ()=>{ if(guard()) go('tree'); };
-  const line = [`Let's go to ${ACTS[next].name}! Tap the glowing button.`];
+  const line = story ? ['Your watering can is full! Let\'s read the magic flower story. Tap the glowing book!']
+                     : [`Let's go to ${ACTS[next].name}! Tap the glowing button.`];
   c.repeat = ()=>{ hush(); talk(line); };
   const first = !greeted; greeted = true;
   await c.say([first ? rnd([`Hi Priya! It's me, ${petName()}!`, `Hello, Priya! ${petName()} is so happy to see you!`, `Yay, Priya is here!`]) : rnd(['Welcome back to the garden!','Here we are in the garden!']), ...line]);
@@ -2172,6 +2212,10 @@ async function endScreen(c, info){
   if(info.earned){ addSeeds(info.earned, $('.bigmsg')); }
   if(info.streakBonus){ S.seeds += info.streakBonus; save(); refreshSeeds(); }
   if(goalMet()){ await c.say([info.earned ? `Hooray, Priya! You earned ${info.earned} seeds!` : 'Hooray, Priya!']); go('party'); return; }
+  if(needStory()){
+    await c.say([info.earned ? `Hooray, Priya! You earned ${info.earned} seeds!` : 'Hooray, Priya!', 'And look! Your watering can is full!']);
+    go('flower'); return;
+  }
   const lines = [rnd([`Hooray, Priya! You finished ${info.id?ACTS[info.id].name:'that'}!`, 'You did it, Priya! Great work!', `${petName()} is doing a happy dance for you!`]),
   ];
   if(info.earned) lines.push(`You earned ${info.earned} seeds!`);
@@ -2323,7 +2367,118 @@ async function sleepScreen(c){
   await c.say(msg.map(t=>({t, r:0.85})));
 }
 
-const ROUTES = { start:startScreen, setup:setupScreen, name:nameScreen, home:homeScreen, act:runActivity, end:endScreen,
+/* =====================================================================
+   MAGIC FLOWER STORY: the last step each day, once the watering can is full.
+   Real early reading, at her level, inside a read-along story:
+     Level 1: find her name / a glowing word (print awareness, her name)
+     Level 2: find a word with no glow (sight words: up, in, the, a, said...)
+     Level 3: find two words, then read a short word OUT LOUD (Word Coach)
+   Each reading moment opens a petal. All petals open = Garden Party.
+   ===================================================================== */
+const FIND_L1 = ['a','i','up','in','my','is','it','the'];
+const FIND_L2 = ['up','in','the','a','and','said','it','is','my','down','big','not','here','you','on','by','went'];
+const SAY_L3  = ['up','in','on','big','not','sun','got','hug','put','down','here','you','went','by'];
+const tok = w=>w.toLowerCase().replace(/[^a-z]/g,'');
+function sightStat(w, first){ const x = S.sight[w] || (S.sight[w]={seen:0,first:0}); x.seen++; if(first) x.first++; }
+function sightKnown(w){ const x=S.sight[w]; return x && x.first>=2 && x.first/x.seen>=0.7; }
+function pickMoments(pages, lvl){
+  const name = tok(NAME), pet = tok(petName());
+  const cand = pages.map((text,pi)=>{
+    const t = text.split(/\s+/).filter(Boolean).map(tok);
+    const find = (list, glow, kind)=>{ for(const w of list){ const i=t.indexOf(w); if(i>=0) return {page:pi, idx:i, word:w, glow, kind}; } return null; };
+    const names = (t.indexOf(name)>=0) ? {page:pi, idx:t.indexOf(name), word:name, glow:lvl===1, kind:'find'}
+                : (t.indexOf(pet)>=0) ? {page:pi, idx:t.indexOf(pet), word:pet, glow:lvl===1, kind:'find'} : null;
+    const l2 = find(shuffle(FIND_L2.filter(w=>!sightKnown(w))).concat(shuffle(FIND_L2)), false, 'find');
+    const me = t.indexOf(name)>=0 ? {page:pi, idx:t.indexOf(name), word:name, glow:lvl===1, kind:'find'} : null;
+    return { me, names, l1:find(FIND_L1, true, 'find'), l2, say:find(shuffle(SAY_L3), true, 'say') };
+  });
+  const out = [], used = new Set();
+  const take = (k)=>{ for(let pi=0;pi<cand.length;pi++){ if(used.has(pi)) continue; const m=cand[pi][k]; if(m){ used.add(pi); out.push(m); return true; } } return false; };
+  if(lvl===1){ take('me') || take('names'); take('l1'); take('names') || take('l1'); }
+  else if(lvl===2){ take('l2'); take('me') || take('names') || take('l2'); take('l2'); }
+  else { take('l2'); take('l2') || take('names'); take('say') || take('l2'); }
+  return out.sort((a,b)=>a.page-b.page).slice(0,3);
+}
+function petalsHTML(n){ return `<div class="petals" id="petals">${Array.from({length:n},()=>'<span>🌸</span>').join('')}</div>`; }
+function openPetal(){ const p=$('#petals span:not(.on)'); if(p){ p.classList.add('on'); SFX.magic(); } }
+async function readMoment(c, spans, words, m, lvl, R){
+  const box = $('.storytext'); box.classList.add('findmode');
+  const target = spans[m.idx], shown = words[m.idx].replace(/[^A-Za-z']/g,'');
+  if(m.kind==='say'){
+    target.classList.add('glowword');
+    await c.say(['Your turn to read, Priya! This word is short. Look at the glowing word.']);
+    const r = await coachWord(c, Object.assign(wordInfo(m.word), {e:'📖'}), 'Flower Story');
+    target.classList.remove('glowword'); target.classList.add('found');
+    const first = r && (r.helped==='first go');
+    sightStat(m.word, first); R.add({first, misses:r?Math.max(0,r.tries-1):0, hand:false, revealed:false}, 'read:'+m.word);
+    box.classList.remove('findmode'); return;
+  }
+  if(m.glow) target.classList.add('glowword');
+  const els = {}; spans.forEach((sp_,i)=>els[String(i)]=sp_);
+  const isName = m.word===tok(NAME) || m.word===tok(petName());
+  const res = await choose(c, { els, order:[String(m.idx)], handLine:'Here it is!',
+    prompt: m.glow ? [`Can you find the word ${shown}? It's glowing! Tap it.`]
+                   : ['Can you find the word', {t:shown, r:0.8}, '? Tap it!'],
+    hint:key=>{ target.classList.add('glowword'); return [`That word says`, {t:words[+key].replace(/[^A-Za-z']/g,''), r:0.85}, '. Look for the glowing word!']; },
+    reveal:()=>[`Here it is! ${shown}.`],
+    onStep:async()=>{ target.classList.remove('glowword'); target.classList.add('found');
+      await c.say([isName && m.word===tok(NAME) ? 'Priya! You read your own name!' : `${shown}! You read it!`]); } });
+  sightStat(m.word, res.first); R.add(res, 'find:'+m.word);
+  box.classList.remove('findmode');
+}
+async function flowerScreen(c){
+  if(!needStory()){ go('home'); return; }
+  const lvl = S.levels.story;
+  const story = STORIES[S.storyIdx % STORIES.length]; S.storyIdx++; save();
+  const pages = story.pages.map(([art,raw])=>[art, sp(raw)]);
+  const plan = pickMoments(pages.map(x=>x[1]), lvl);
+  const root = show('act', topbar({can:false, mid:petalsHTML(plan.length+1)}) + `<div class="stage" id="stage"></div>`);
+  root.dataset.act='flower'; wireTopbar(root); markActive();
+  const R = { results:[], add(res,key){ R.results.push(res); if(key) itemStat(key, res.first); } };
+  const stage = $('#stage');
+  stage.innerHTML = `<div class="row">${bunnyHTML('idle')}<div class="card big">🌷</div></div>`;
+  c.repeat = ()=>{ hush(); talk(['Every time you help me read, the magic flower opens a petal!']); };
+  await c.say([`Your watering can is full! The magic flower is ready to bloom. Let's read a story together, Priya.`,
+               'Every time you help me read a word, the flower opens a petal!', sp(story.title)]);
+  for(let p=0; p<pages.length; p++){
+    const [art, text] = pages[p];
+    const words = text.split(/\s+/).filter(Boolean);
+    stage.innerHTML = `<div class="storybox"><div class="storyart">${art}</div>
+      <div class="storytext">${words.map(w=>`<span>${esc(w)}</span>`).join(' ')}</div>
+      <button class="card" id="next" style="min-height:120px">➡️</button></div>`;
+    const spans = $$('.storytext span'), nextB = $('#next');
+    nextB.style.visibility = 'hidden';
+    c.repeat = ()=>{ hush(); readHighlighted(c, text, spans, words); };
+    await readHighlighted(c, text, spans, words); c.ck();
+    const m = plan.find(x=>x.page===p);
+    if(m){ await readMoment(c, spans, words, m, lvl, R); c.ck(); openPetal(); await c.wait(500); }
+    nextB.style.visibility = 'visible';
+    let wake; const gate = new Promise(r=>wake=r);
+    nextB.onclick = ()=>{ if(!guard(400)) return; hush(); hideHand(); wake(); };
+    const id = c.later(()=>wake(), 2500); await gate; c.clear(id); c.ck();
+  }
+  // the story question opens the last petal
+  const right = story.right.split(':'), wrong = story.wrong.map(x=>x.split(':'));
+  const opts = shuffle([right, ...wrong]);
+  stage.innerHTML = `<div class="row" id="ch">${opts.map(([e,w])=>card(w, e)).join('')}</div>`;
+  const els = cardsIn($('#ch'));
+  const res = await choose(c, { els, order:[right[1]],
+    prompt:['Last petal! ' + sp(story.ask), {pause:200}, ...namesList(opts.map(o=>o[1]), opts.map(o=>els[o[1]]))],
+    hint:()=>['Hmm, let\'s think about the story.', sp(story.ask)],
+    reveal:()=>[`It was the ${right[1]}!`],
+    onStep:async()=>{ await c.say([`Yes! The ${right[1]}!`]); } });
+  R.add(res, 'story:'+story.title); openPetal();
+  S.storyDay = today(); S.stats.story.rounds++; save();
+  // the flower blooms
+  const b = el(`<div class="overlay" id="bloom"><div class="giant">🌸</div><div class="bigmsg">🌸 🌷 🌼</div></div>`);
+  document.body.appendChild(b); c.onKill(()=>b.remove());
+  SFX.magic(); confetti(36);
+  await c.say(['You did it, Priya! You read with me, and the magic flower bloomed!']);
+  await c.wait(1200);
+  b.remove(); go('party');
+}
+
+const ROUTES = { flower:flowerScreen, start:startScreen, setup:setupScreen, name:nameScreen, home:homeScreen, act:runActivity, end:endScreen,
   shop:shopScreen, tree:treeScreen, breathe:breatheScreen, party:partyScreen, sleep:sleepScreen };
 
 /* =====================================================================
@@ -2364,7 +2519,7 @@ const PARENT_NOTES = {
   clap:['Breaking words into syllables (beats).','Clap or stomp names at dinner: “Pri-ya” (2 claps). Count beats in favorite foods: “ba-na-na.”'],
   sounds:['Hearing the first sound in a word (phonemic awareness), starting with m, s, f and the sounds in her name.','Say “m-m-moon” stretching the first sound. Play “I’m thinking of something that starts with sss…”.'],
   letters:['Letter names and sounds, starting with P, R, I, Y, A, uppercase before lowercase. Level 3 builds PRIYA.','Point out letters from her name on signs and cereal boxes. Make letters with playdough. Trace letters in sand or on a foggy window.'],
-  story:['Listening to a story, answering who/what questions, and putting events in order. Words light up as they are read.','Read together daily and ask “What happened first? Then what?” Let her retell a story with toys.'],
+  story:['Listening to a story, answering who/what questions, and putting events in order. Words light up as they are read. Each day ends with the Magic Flower Story, where she finds her name and real words on the page and, at Level 3, reads short words out loud.','Read together daily and ask “What happened first? Then what?” Let her retell a story with toys.'],
   carrots:['One-to-one counting, seeing small amounts at a glance (subitizing), comparing more/less, numbers 1–10 at level 3.','Count stairs, snacks and toys, touching each one. Roll a die and say the number without counting. Ask “Who has more grapes?”'],
   shapes:['Shapes, AB and ABB patterns, sorting by color and size.','Hunt for circles and triangles on walks. Make patterns with blocks or snacks (cracker, cheese, cracker…). Sort laundry by color.'],
   listen:['Following one- and two-step directions; working memory.','Give fun two-step tasks: “Touch your nose, then jump.” Play Simon Says.'],
@@ -2456,6 +2611,8 @@ function openAdult(back){
         <h2>Letters she knows</h2><div class="chips">${LETTERS.map(L=>{ const u=S.items['letter:'+L.ch], l=S.items['letter:'+L.ch.toLowerCase()]; const k=x=>x&&x.first>=2&&x.first/x.seen>=0.75; const m=x=>x&&x.first>=1;
             return (k(u)||k(l)||m(u)||m(l)) ? `<span class="${k(u)||k(l)?'good':'mid'}">${L.ch}${k(l)?' / '+L.ch.toLowerCase():''}</span>` : ''; }).join('') || '<span>none yet</span>'}</div>
         <p class="muted">Green = found on the first try most of the time. Yellow = getting there.</p>
+        <h2>Words she can read (Magic Flower Story)</h2><div class="chips">${Object.entries(S.sight).sort((a,b)=>b[1].first-a[1].first).map(([w,x])=>`<span class="${sightKnown(w)?'good':'mid'}">${esc(w)} ${x.first}/${x.seen}</span>`).join('')||'<span>none yet</span>'}</div>
+        <p class="muted">Green = found or read on the first try most of the time. Level 1 finds her name and glowing words, Level 2 finds words with no glow, Level 3 also reads a short word out loud. Set it with the Story Time level.</p>
         <h2>Rhymes mastered</h2><div class="chips">${mastered('rhyme:').map(x=>`<span class="good">-${esc(x)}</span>`).join('')||'<span>none yet</span>'}</div>
         <h2>First sounds mastered</h2><div class="chips">${mastered('sound:').map(x=>`<span class="good">${esc(x)}</span>`).join('')||'<span>none yet</span>'}</div>
         <h2>Still tricky</h2><div class="chips">${struggles().map(x=>`<span class="mid">${esc(x)}</span>`).join('')||'<span>nothing stands out yet</span>'}</div>
