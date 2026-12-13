@@ -267,7 +267,8 @@ main{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-ri
 .earsrow{display:flex;gap:8px;align-items:center;justify-content:center;font-family:var(--title);font-size:20px;line-height:1.2}
 .earic{font-size:30px;flex:none}
 .ears.on .earic{animation:bob .5s ease-in-out infinite alternate}
-.lvl{height:14px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden;margin:8px 0}
+.lvl{position:relative;height:14px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden;margin:8px 0}
+.lvl .thr{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#e0533d;opacity:.8}
 .lvl span{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fe07a,#ffd23f);transition:width .08s}
 .heard{font-family:var(--read);font-size:18px;color:var(--soft);margin:4px 0}
 .ears .row{margin-top:4px}
@@ -1054,6 +1055,14 @@ function srListen(o,id){
     try{ r.start(); }catch(e){ done=true; clearTimeout(to); clearInterval(ck); rej(e); }
   });
 }
+// Voice detector. The noise floor drops fast in quiet and rises slowly, so talking right away can't raise the bar.
+// The threshold has a ceiling, so a soft voice still counts. Grown-ups can pick Low / Normal / High sensitivity.
+const SENS={low:{mul:3,min:0.014,max:0.05},normal:{mul:2.2,min:0.007,max:0.035},high:{mul:1.7,min:0.004,max:0.022}};
+const METER=0.08;
+function voiceGate(){ let floor=null; return rms=>{ if(floor===null) floor=Math.min(rms,0.015);
+  if(rms<floor) floor=floor*0.6+rms*0.4; else floor+=(rms-floor)*0.004;
+  const k=SENS[S.sens]||SENS.normal; return Math.max(k.min,floor*k.mul+0.003); }; }
+function meterTick(bar,thr){ const l=bar&&bar.parentElement; if(!l) return; let t=l.querySelector('.thr'); if(!t){ t=document.createElement('i'); t.className='thr'; l.appendChild(t); } t.style.left=Math.min(98,thr/METER*100)+'%'; }
 async function listenFor(o){
   o=Object.assign({min:450,endSilence:800,maxMs:9000},o);
   const id=++earsId;
@@ -1064,16 +1073,16 @@ async function listenFor(o){
   const src=ctx.createMediaStreamSource(stream); const an=ctx.createAnalyser(); an.fftSize=1024; src.connect(an);
   const buf=new Float32Array(an.fftSize);
   return new Promise(res=>{
-    const t0=Date.now(); let base=0,nb=0,voiced=0,last=0,spoke=false;
+    const t0=Date.now(), gate=voiceGate(); let voiced=0,last=0,spoke=false;
     const end=v=>{ clearInterval(iv); try{ src.disconnect(); }catch(e){} res(v); };
     const iv=setInterval(()=>{
       if(id!==earsId){ end({cancel:true}); return; }
       const now=Date.now()-t0;
       an.getFloatTimeDomainData(buf); let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i];
       const rms=Math.sqrt(s/buf.length);
-      o.onLevel&&o.onLevel(rms/0.12);
-      if(now<300){ base+=rms; nb++; return; }
-      const thr=Math.max(0.012,(base/Math.max(1,nb))*2.5+0.004);
+      const thr=gate(rms);
+      o.onLevel&&o.onLevel(rms/METER,thr);
+      if(now<150) return;
       if(rms>thr){ voiced+=50; last=now; lastTouch=Date.now(); }
       if(voiced>=o.min) spoke=true;
       if((spoke && now-last>=o.endSilence) || now>=o.maxMs) end({spoke,ms:voiced,text:''});
@@ -1092,7 +1101,7 @@ function earsBox(host,o){
     again.hidden=true;
     if(!earsOn()){ box.querySelector('.lvl').hidden=true; msg(o.say+' 👪 Grown-up: hold the button when he says it.'); micRetry(box,()=>{ box.querySelector('.lvl').hidden=false; start(); }); return; }
     msg('Robot ears are listening… '+o.say); box.classList.add('on');
-    listenFor({min:o.min||450,maxMs:o.maxMs||9000,onLevel:v=>{ bar.style.width=Math.min(100,Math.round(v*100))+'%'; }}).then(r=>{
+    listenFor({min:o.min||450,maxMs:o.maxMs||9000,onLevel:(v,t)=>{ bar.style.width=Math.min(100,Math.round(v*100))+'%'; if(t) meterTick(bar,t); }}).then(r=>{
       box.classList.remove('on'); bar.style.width='0%';
       if(!r||r.cancel||done) return;
       if(r.spoke){ done=true; skip.hidden=true; const sc=(o.target&&r.text)?clarity(r.text,o.target):null; recClar(sc);
@@ -1154,7 +1163,7 @@ function earsCheck(onDone){
   const ready=()=>{ go.hidden=true; q('.lvl').hidden=true; q('#ckok').hidden=false; q('#ckskip').hidden=true; SFX.ok();
     if(res.words===false){ help.innerHTML='The microphone is ready ✓. Word writing is blocked, so today the robot will just listen for talking. To fix it: tap Allow next time the iPad asks for speech recognition, and check <b>Settings → General → Keyboard → Enable Dictation</b>.'; return; }
     help.textContent='All set! Robot ears are ready.'; setTimeout(()=>{ if(document.body.contains(ov)) close('ok'); },3000); };
-  const lvl=v=>{ bar.style.width=Math.min(100,Math.round(v*100))+'%'; };
+  const lvl=(v,t)=>{ bar.style.width=Math.min(100,Math.round(v*100))+'%'; if(t) meterTick(bar,t); };
   async function run(){
     ac(); go.disabled=true; heard.textContent=''; 
     try{ await getMic(); }
@@ -1228,25 +1237,33 @@ function readAlong(host,sentence,o){
     catch(e){ box.classList.remove('on'); clearInterval(helpT); msg('The microphone is off. 👪 Grown-up: tap 🎤 to turn it on, or point to each word and hold the button.'); micRetry(box,()=>{ box.querySelector('.lvl').hidden=false; start(); }); return; }
     if(id!==myId||done){ stream=null; return; }
     const ctx=ac(), src=ctx.createMediaStreamSource(stream), an=ctx.createAnalyser(); an.fftSize=1024; src.connect(an);
-    const buf=new Float32Array(an.fftSize); const s0=Date.now(); let base=0,nb=0,run=0,sil=0;
+    const buf=new Float32Array(an.fftSize); const s0=Date.now(), gate=voiceGate(); let run=0,sil=0,env=0,peak=0,dip=0;
+    const needOf=i=>Math.min(300,Math.max(100,(tw[i]||'').length*40));
     const iv=setInterval(()=>{
       if(id!==myId||done){ clearInterval(iv); try{ src.disconnect(); }catch(e){} return; }
       an.getFloatTimeDomainData(buf); let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; const rms=Math.sqrt(s/buf.length);
-      bar.style.width=Math.min(100,Math.round(rms/0.12*100))+'%';
+      const thr=gate(rms);
+      bar.style.width=Math.min(100,Math.round(rms/METER*100))+'%'; meterTick(bar,thr);
       const now=Date.now();
-      if(now-s0<300){ base+=rms; nb++; return; }
+      if(now-s0<150) return;
       const busy=botTalk!==0;
       if(busy||now<quietUntil){ run=0; sil=0; return; }
-      const thr=Math.max(0.012,(base/Math.max(1,nb))*2.5+0.004);
       // Voice time adds up across short pieces (so sounding a word out counts as one word); a pause moves on.
-      const need=Math.min(360,Math.max(180,(tw[idx]||'').length*45));
-      if(rms>thr){ run+=50; sil=0; lastTouch=now; }
-      else { sil+=50; if(run>=need && sil>=450){ run=0; sil=0; advance(); } else if(sil>=2500) run=0; }
+      // Short words like "I" and "my" need only a quick burst. A word ends at a pause, or at a clear dip in his voice
+      // (kids often run "a green" together). One long burst on a short word like "a" or "my" counts for two words.
+      const need=needOf(idx);
+      env=env*0.6+rms*0.4; peak=Math.max(env,peak*0.985);
+      if(rms>thr){ run+=50; sil=0; lastTouch=now; } else sil+=50;
+      dip = (run>=need && env<Math.max(thr,peak*0.3)) ? dip+50 : 0;
+      if(run>=need && (sil>=350 || dip>=150)){
+        const two=(tw[idx]||'').length<=3 && idx+1<n && run>=need+needOf(idx+1)+250;
+        run=0; sil=0; dip=0; peak=env; advance(); if(two&&!done) advance(); }
+      else if(sil>=2500) run=0;
     },50);
   }
   const start=()=>{ if(done) return; go.hidden=true; stopAll(); myId=++earsId; t0=t0||Date.now(); lastAdv=Date.now(); quietUntil=0; paint();
     if(!earsOn()){ msg('👪 Grown-up: point to each word as he reads, then hold the button.'); box.querySelector('.lvl').hidden=true; micRetry(box,()=>{ box.querySelector('.lvl').hidden=false; start(); }); return; }
-    box.classList.add('on'); msg('Read each word out loud. I will follow along!'); startHelpTimer();
+    box.classList.add('on'); msg('🎤 Your turn! Read each word out loud. I will follow along!'); startHelpTimer(); tone(660,.09,'sine',0,.08); tone(990,.12,'sine',.09,.08);
     if(useSR) startSR(); else startBursts(); };
   holdBtn(skip,1500,()=>finish('gu'));
   go.onclick=()=>{ ac(); start(); };
@@ -2078,6 +2095,7 @@ function grownups(){
     <p class="hint">🎤 The iPad may ask “Allow microphone?” once each time the game is opened. That is Apple’s rule for Home Screen web apps. The game asks when a mission starts, so be nearby to tap <b>Allow</b>. If he taps Don’t Allow, tap <b>🎤 Turn on robot ears</b> in the game. To skip the extra speech-recognition question, keep this on <b>Listen</b>.</p>
     ${micBlocked?`<p class="hint" style="color:var(--warm)">⚠️ The microphone is blocked, so talking checks are paused. On the iPad: in Safari tap <b>aA</b> (or the page menu) → <b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>, then reload. If you open the game from the Home Screen icon (no address bar), use iPad <b>Settings → Apps → Safari → Microphone → Allow</b>.</p>`:''}
     <div class="setting"><label>Ears check each time the game opens<br><span class="hint">A big button asks him to say “Hello robot!” and shows whether the microphone${S.ears==='words'?' and word writing are':' is'} working.</span></label><button class="btn small toggle ${S.earCheck!==false?'on':''}" id="tck">${S.earCheck!==false?'On':'Off'}</button></div>
+    <div class="setting"><label>🎤 Mic sensitivity: <b>${{low:'Low',normal:'Normal',high:'High'}[S.sens||'normal']}</b><br><span class="hint">If the robot misses short words like “I” or “my,” choose High. If it moves on by itself in a noisy room, choose Low. The red line on the meter is how loud he needs to be.</span></label><div class="lvpick">${[['low','Low'],['normal','Normal'],['high','High']].map(([k,l])=>`<button class="btn small ${(S.sens||'normal')===k?'on':''}" data-sens="${k}">${l}</button>`).join('')}</div></div>
     <div class="setting"><label>Test the microphone (have him say “hello robot”)</label><div id="mictest" style="flex:1 1 260px"></div></div>
     <div class="setting"><label>Sound effects</label><button class="btn small toggle ${S.sfx?'on':''}" id="ts">${S.sfx?'On':'Off'}</button></div>
     <p class="hint">${synthOK?'Voice: '+esc(VOICE?VOICE.name:'device default')+'. If the robot is silent, check that the iPad’s ring switch is not on silent and the volume is up.':'This browser has no built-in speech, so prompts show as text only.'}</p>
@@ -2113,6 +2131,7 @@ function grownups(){
   $('#trate').onclick=()=>talk(['Hello builder! This is how fast I talk.']);
   $('#tw').onclick=()=>{ S.showWords=!S.showWords; save(); grownups(); };
   $('#ts').onclick=()=>{ S.sfx=!S.sfx; save(); grownups(); };
+  app.querySelectorAll('[data-sens]').forEach(b=>b.onclick=()=>{ S.sens=b.dataset.sens; save(); grownups(); });
   $('#tck').onclick=()=>{ S.earCheck=S.earCheck===false; save(); grownups(); };
   app.querySelectorAll('[data-ears]').forEach(b=>b.onclick=()=>{ S.ears=b.dataset.ears; micBlocked=false; if(S.ears==='off') releaseMic(); save(); grownups(); });
   { const mt=$('#mictest'); if(mt){ const bx=earsBox(mt,{say:'Say “hello robot!”',skipLabel:'Skip'}); const go=document.createElement('button'); go.className='btn small blue'; go.textContent='🎤 Start test'; go.onclick=()=>{ ac(); go.remove(); getMic().then(()=>bx.start(),()=>bx.start()); }; mt.prepend(go); } }
@@ -2133,7 +2152,7 @@ function grownups(){
 load();
 home();
 if(S.earCheck!==false && micWanted()) earsCheck();
-window.__RW = {newRobot, robotDone, canFly, MODELS, setParts, flightShow, storyNeeded, BOOKS, HEART, earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
+window.__RW = {readAlongTest:(h,s)=>readAlong(h,s,{}), newRobot, robotDone, canFly, MODELS, setParts, flightShow, storyNeeded, BOOKS, HEART, earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
 }
 </script>
 
