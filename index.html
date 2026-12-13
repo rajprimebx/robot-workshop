@@ -813,7 +813,7 @@ function home(){
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>build(b.dataset.part));
   app.querySelectorAll('[data-paint]').forEach(b=>b.onclick=()=>paint(b.dataset.paint));
   $('#gu').onclick=grownups;
-  { const fh=$('#flyhome'); if(fh) fh.onclick=()=>flightShow(); }
+  { const fh=$('#flyhome'); if(fh) fh.onclick=()=>flightShow(()=>{ if(canFly()&&!S.flew){ S.flew=true; save(); } if(SCREEN==='home') home(); }); }
   const nb=$('#newbot'); if(nb) nb.onclick=newRobot;
   setGears();
   window.scrollTo(0,0);
@@ -1057,10 +1057,10 @@ function srListen(o,id){
 }
 // Voice detector. The noise floor drops fast in quiet and rises slowly, so talking right away can't raise the bar.
 // The threshold has a ceiling, so a soft voice still counts. Grown-ups can pick Low / Normal / High sensitivity.
-const SENS={low:{mul:3,min:0.014,max:0.05},normal:{mul:2.2,min:0.007,max:0.035},high:{mul:1.7,min:0.004,max:0.022}};
+const SENS={low:{mul:3,min:0.014},normal:{mul:2.2,min:0.007},high:{mul:1.7,min:0.004}};
 const METER=0.08;
 function voiceGate(){ let floor=null; return rms=>{ if(floor===null) floor=Math.min(rms,0.015);
-  if(rms<floor) floor=floor*0.6+rms*0.4; else floor+=(rms-floor)*0.004;
+  if(rms<floor) floor=floor*0.6+rms*0.4; else floor+=(rms-floor)*0.006;
   const k=SENS[S.sens]||SENS.normal; return Math.max(k.min,floor*k.mul+0.003); }; }
 function meterTick(bar,thr){ const l=bar&&bar.parentElement; if(!l) return; let t=l.querySelector('.thr'); if(!t){ t=document.createElement('i'); t.className='thr'; l.appendChild(t); } t.style.left=Math.min(98,thr/METER*100)+'%'; }
 async function listenFor(o){
@@ -1109,7 +1109,7 @@ function earsBox(host,o){
         else msg('I heard you! ✓');
         if(r.text){ const h=box.querySelector('.heard'); h.hidden=false; h.textContent=`I heard: “${r.text}”`; }
         if(sc!=null && sc<0.6 && !o.noRetry){ again.hidden=false; again.innerHTML='🎤 Say it extra clear'; again.onclick=()=>{ again.hidden=true; msg('Say it slow and clear…'); box.classList.add('on');
-            listenFor({min:o.min||450,maxMs:o.maxMs||9000,onLevel:v=>{ bar.style.width=Math.min(100,Math.round(v*100))+'%'; }}).then(r2=>{ box.classList.remove('on'); bar.style.width='0%'; if(!r2||r2.cancel) return; const s2=r2.text?clarity(r2.text,o.target):null; recClar(s2);
+            listenFor({min:o.min||450,maxMs:o.maxMs||9000,onLevel:(v,t)=>{ bar.style.width=Math.min(100,Math.round(v*100))+'%'; if(t) meterTick(bar,t); }}).then(r2=>{ box.classList.remove('on'); bar.style.width='0%'; if(!r2||r2.cancel) return; const s2=r2.text?clarity(r2.text,o.target):null; recClar(s2);
               msg(s2!=null&&s2>=0.6?'Super clear! ✓':'Good try! ✓'); if(r2.text){ const h=box.querySelector('.heard'); h.hidden=false; h.textContent=`I heard: “${r2.text}”`; } if(s2!=null&&s2>=0.6) SFX.ok(); }).catch(()=>{}); }; }
         SFX.ok(); o.onHeard&&o.onHeard(r.text||''); }
       else { msg("I didn't hear you yet. Tap 🎤 and say it nice and loud!"); again.hidden=false; o.onMiss&&o.onMiss(); }
@@ -1245,7 +1245,7 @@ function readAlong(host,sentence,o){
       const thr=gate(rms);
       bar.style.width=Math.min(100,Math.round(rms/METER*100))+'%'; meterTick(bar,thr);
       const now=Date.now();
-      if(now-s0<150) return;
+      if(now-s0<300) return; // let the your-turn chime finish
       const busy=botTalk!==0;
       if(busy||now<quietUntil){ run=0; sil=0; return; }
       // Voice time adds up across short pieces (so sounding a word out counts as one word); a pause moves on.
@@ -1254,7 +1254,7 @@ function readAlong(host,sentence,o){
       const need=needOf(idx);
       env=env*0.6+rms*0.4; peak=Math.max(env,peak*0.985);
       if(rms>thr){ run+=50; sil=0; lastTouch=now; } else sil+=50;
-      dip = (run>=need && env<Math.max(thr,peak*0.3)) ? dip+50 : 0;
+      dip = (run>=need && rms>thr && env<peak*0.3) ? dip+50 : 0; // a quieter-but-still-voiced stretch between run-together words; real silence uses the pause rule
       if(run>=need && (sil>=350 || dip>=150)){
         const two=(tw[idx]||'').length<=3 && idx+1<n && run>=need+needOf(idx+1)+250;
         run=0; sil=0; dip=0; peak=env; advance(); if(two&&!done) advance(); }
@@ -1370,7 +1370,7 @@ function finish(){
   if(needStory){ $('#tostory').onclick=()=>startMission('books'); say+=' Now read a story to fill my battery!'; }
   confetti(); SFX.built();
   talk([`Mission complete! You earned ${earned} gears.`, say]);
-  if(pendingFull){ const info=pendingFull; pendingFull=null; setTimeout(()=>showCharged(info),2500); }
+  if(pendingFull){ const info=pendingFull; pendingFull=null; setTimeout(()=>{ if(!G) showCharged(info); else pendingFull=info; },2500); }
 }
 
 /* ================= MISSIONS ================= */
@@ -2142,7 +2142,7 @@ function grownups(){
     const b=$('#erase');
     if(!armed){ armed=true; b.textContent='⚠️ Tap again to erase everything'; b.classList.add('go'); armT=setTimeout(()=>{ armed=false; b.textContent='🗑️ Erase all progress'; b.classList.remove('go'); },4000); return; }
     clearTimeout(armT);
-    const keep={rate:S.rate,showWords:S.showWords,sfx:S.sfx,timerMin:S.timerMin,ears:S.ears};
+    const keep={rate:S.rate,showWords:S.showWords,sfx:S.sfx,timerMin:S.timerMin,ears:S.ears,sens:S.sens,earCheck:S.earCheck};
     S=Object.assign(fresh(),keep); save(); toast('All progress erased.'); grownups();
   };
   window.scrollTo(0,0);
