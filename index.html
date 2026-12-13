@@ -493,11 +493,76 @@ const TRAINPICS = [['⭐','star'],['🐶','dog'],['🚀','rocket'],['🍎','appl
  ['🌙','moon'],['🌳','tree'],['🦆','duck'],['🎂','cake'],['🎩','hat'],['☀️','sun'],['📚','book'],['🔔','bell'],['🔑','key'],['🐸','frog']];
 
 // Robot parts and paints
-const PARTS = [
- {id:'arms',name:'Arms',ic:'💪',cost:6},{id:'head',name:'Head',ic:'🙂',cost:6},{id:'eyes',name:'Eyes',ic:'👀',cost:8,need:'head'},
- {id:'antenna',name:'Antenna',ic:'📡',cost:8,need:'head'},{id:'light',name:'Chest light',ic:'💡',cost:10},{id:'boots',name:'Rocket boots',ic:'🥾',cost:12},
- {id:'jetpack',name:'Jet pack',ic:'🎒',cost:14},{id:'helmet',name:'Builder helmet',ic:'⛑️',cost:16,need:'head'}
-];
+// Each new robot is a different model, so building never feels the same twice.
+const FL='class="flame nogh" fill="#ffb020" stroke="#ff6a00"';
+const MODELS = {
+ classic:{name:'Builder Bot',ic:'🤖',bp:'#1d4f9c',
+  parts:[{id:'arms',name:'Arms',ic:'💪',cost:6},{id:'head',name:'Head',ic:'🙂',cost:6},{id:'eyes',name:'Eyes',ic:'👀',cost:8,need:'head'},
+   {id:'antenna',name:'Antenna',ic:'📡',cost:8,need:'head'},{id:'light',name:'Chest light',ic:'💡',cost:10},{id:'boots',name:'Rocket boots',ic:'🥾',cost:12},
+   {id:'jetpack',name:'Jet pack',ic:'🎒',cost:14},{id:'helmet',name:'Builder helmet',ic:'⛑️',cost:16,need:'head'}],
+  draw:(c,g)=>`${g('jetpack',`<rect x="80" y="112" width="30" height="96" rx="12" fill="#b0bec5"/><rect x="210" y="112" width="30" height="96" rx="12" fill="#b0bec5"/><circle cx="95" cy="114" r="9" fill="#ff5a4e"/><circle cx="225" cy="114" r="9" fill="#ff5a4e"/><path ${FL} d="M86 208 L95 236 L104 208 Z M216 208 L225 236 L234 208 Z"/>`)}
+   <rect x="125" y="262" width="28" height="48" rx="8" fill="${c}"/><rect x="167" y="262" width="28" height="48" rx="8" fill="${c}"/>
+   <rect x="100" y="152" width="120" height="116" rx="20" fill="${c}"/>
+   <rect x="122" y="232" width="76" height="14" rx="7" fill="#14213d" opacity=".25" stroke="none"/>
+   ${g('light',`<circle cx="160" cy="194" r="20" fill="#fff3a0"/><circle class="glow nogh" cx="160" cy="194" r="12" fill="#ffd23f" stroke="none"/>`)}
+   ${g('arms',`<rect x="58" y="160" width="36" height="84" rx="16" fill="${c}"/><rect x="226" y="160" width="36" height="84" rx="16" fill="${c}"/><circle cx="76" cy="252" r="14" fill="#90a4ae"/><circle cx="244" cy="252" r="14" fill="#90a4ae"/>`)}
+   ${g('boots',`<rect x="114" y="302" width="48" height="28" rx="10" fill="#37474f"/><rect x="158" y="302" width="48" height="28" rx="10" fill="#37474f"/><path ${FL} d="M124 330 L138 358 L152 330 Z M168 330 L182 358 L196 330 Z"/>`)}
+   ${g('antenna',`<path d="M160 64 V30" fill="none"/><circle cx="160" cy="24" r="10" fill="#ff5a4e"/>`)}
+   ${g('head',`<rect x="146" y="136" width="28" height="18" fill="#90a4ae"/><rect x="112" y="62" width="96" height="78" rx="18" fill="${c}"/><rect x="134" y="118" width="52" height="8" rx="4" fill="#14213d"/>`)}
+   ${g('eyes',`<circle cx="138" cy="96" r="13" fill="#fff"/><circle cx="182" cy="96" r="13" fill="#fff"/><circle cx="141" cy="98" r="6" fill="#14213d"/><circle cx="185" cy="98" r="6" fill="#14213d"/>`)}
+   ${g('helmet',`<path d="M110 70 Q160 14 210 70 Z" fill="#ffd23f"/><rect x="100" y="64" width="120" height="12" rx="6" fill="#ffc107"/><rect x="152" y="34" width="16" height="32" rx="6" fill="#ffe36e"/>`)}`},
+ train:{name:'Train Bot',ic:'🚂',bp:'#7a2f2a',
+  parts:[{id:'head',name:'Cab head',ic:'🪟',cost:6},{id:'eyes',name:'Headlight eyes',ic:'🔦',cost:8,need:'head'},{id:'stack',name:'Smokestack',ic:'💨',cost:8,need:'head'},
+   {id:'whistle',name:'Whistle',ic:'🎵',cost:6,need:'head'},{id:'arms',name:'Piston arms',ic:'🦾',cost:10},{id:'grille',name:'Cow catcher',ic:'🛡️',cost:10},
+   {id:'wheels',name:'Big wheels',ic:'🛞',cost:12},{id:'wings',name:'Rocket wings',ic:'🪽',cost:16}],
+  draw:(c,g)=>`${g('wings',`<path d="M104 175 L28 140 L40 205 L104 215 Z" fill="#cfd8dc"/><path d="M216 175 L292 140 L280 205 L216 215 Z" fill="#cfd8dc"/><path ${FL} d="M30 150 L8 160 L30 172 Z M290 150 L312 160 L290 172 Z"/>`)}
+   <rect x="112" y="262" width="96" height="22" rx="6" fill="#455a64"/>
+   <rect x="100" y="150" width="120" height="116" rx="12" fill="${c}"/>
+   <circle cx="114" cy="164" r="4" fill="#14213d" stroke="none"/><circle cx="206" cy="164" r="4" fill="#14213d" stroke="none"/><circle cx="114" cy="252" r="4" fill="#14213d" stroke="none"/><circle cx="206" cy="252" r="4" fill="#14213d" stroke="none"/>
+   ${g('grille',`<path d="M118 222 H202 L190 262 H130 Z" fill="#ffca28"/><path d="M140 224 V260 M160 224 V260 M180 224 V260" fill="none"/>`)}
+   ${g('arms',`<rect x="56" y="168" width="40" height="22" rx="10" fill="#90a4ae"/><rect x="224" y="168" width="40" height="22" rx="10" fill="#90a4ae"/><rect x="60" y="186" width="26" height="60" rx="10" fill="${c}"/><rect x="234" y="186" width="26" height="60" rx="10" fill="${c}"/><circle cx="73" cy="252" r="12" fill="#90a4ae"/><circle cx="247" cy="252" r="12" fill="#90a4ae"/>`)}
+   ${g('wheels',`<circle cx="124" cy="306" r="24" fill="#e53935"/><circle cx="196" cy="306" r="24" fill="#e53935"/><circle cx="124" cy="306" r="8" fill="#ffd23f"/><circle cx="196" cy="306" r="8" fill="#ffd23f"/><rect x="118" y="300" width="84" height="10" rx="5" fill="#b0bec5"/>`)}
+   ${g('stack',`<rect x="124" y="34" width="24" height="34" fill="#37474f"/><rect x="118" y="26" width="36" height="12" rx="4" fill="#546e7a"/><circle class="nogh glow" cx="128" cy="12" r="9" fill="#eceff1" stroke="none"/><circle class="nogh glow" cx="146" cy="4" r="7" fill="#eceff1" stroke="none"/>`)}
+   ${g('whistle',`<rect x="180" y="46" width="12" height="22" rx="3" fill="#ffca28"/><rect x="176" y="40" width="20" height="8" rx="4" fill="#ffb300"/>`)}
+   ${g('head',`<rect x="146" y="134" width="28" height="18" fill="#90a4ae"/><rect x="112" y="64" width="96" height="74" rx="10" fill="${c}"/><rect x="104" y="58" width="112" height="14" rx="6" fill="#37474f"/><rect x="124" y="80" width="72" height="24" rx="6" fill="#b3e5fc"/>`)}
+   ${g('eyes',`<circle cx="138" cy="120" r="11" fill="#fff59d"/><circle cx="182" cy="120" r="11" fill="#fff59d"/><circle class="glow nogh" cx="138" cy="120" r="5" fill="#ffd23f" stroke="none"/><circle class="glow nogh" cx="182" cy="120" r="5" fill="#ffd23f" stroke="none"/>`)}`},
+ dino:{name:'Dino Bot',ic:'🦖',bp:'#1e6b4a',
+  parts:[{id:'head',name:'Dino head',ic:'🦖',cost:6},{id:'eyes',name:'Eyes',ic:'👀',cost:6,need:'head'},{id:'teeth',name:'Teeth',ic:'🦷',cost:8,need:'head'},
+   {id:'spikes',name:'Back spikes',ic:'🔺',cost:8},{id:'claws',name:'Claws',ic:'🦾',cost:10},{id:'tail',name:'Tail',ic:'〰️',cost:10},
+   {id:'feet',name:'Stompy feet',ic:'🦶',cost:12},{id:'rocket',name:'Rocket pack',ic:'🚀',cost:16}],
+  draw:(c,g)=>`${g('rocket',`<rect x="84" y="138" width="30" height="78" rx="14" fill="#b0bec5"/><circle cx="99" cy="142" r="8" fill="#ff5a4e"/><path ${FL} d="M88 216 L99 248 L110 216 Z"/>`)}
+   ${g('tail',`<path d="M112 236 Q60 250 22 300 Q74 276 122 262 Z" fill="${c}"/>`)}
+   ${g('spikes',`<path d="M110 186 L118 150 L136 178 L146 140 L162 168 L176 134 L190 162 Z" fill="#ffca28"/>`)}
+   <rect x="124" y="262" width="30" height="44" rx="8" fill="${c}"/><rect x="170" y="262" width="30" height="44" rx="8" fill="${c}"/>
+   <ellipse cx="162" cy="218" rx="66" ry="58" fill="${c}"/>
+   <ellipse cx="170" cy="230" rx="38" ry="30" fill="#fff" opacity=".35" stroke="none"/>
+   ${g('claws',`<path d="M214 200 Q244 204 250 226" fill="none" stroke-width="12" stroke-linecap="round" stroke="${c}"/><path d="M246 226 L262 232 M248 230 L258 244 M244 232 L246 246" fill="none" stroke-width="4" stroke-linecap="round"/>`)}
+   ${g('feet',`<path d="M112 300 H162 V322 H104 Q104 306 112 300 Z" fill="#37474f"/><path d="M162 300 H212 Q222 306 220 322 H162 Z" fill="#37474f"/><circle cx="110" cy="322" r="5" fill="#fff"/><circle cx="214" cy="322" r="5" fill="#fff"/>`)}
+   ${g('head',`<path d="M176 176 L196 130 L218 138 L204 184 Z" fill="${c}"/><rect x="176" y="70" width="112" height="72" rx="26" fill="${c}"/><circle cx="270" cy="92" r="4" fill="#14213d" stroke="none"/>`)}
+   ${g('teeth',`<path d="M214 142 L222 154 L230 142 L238 154 L246 142 L254 154 L262 142 L270 154 L278 142" fill="#fff" stroke-width="2"/>`)}
+   ${g('eyes',`<circle cx="214" cy="98" r="14" fill="#fff"/><circle cx="218" cy="100" r="7" fill="#14213d"/>`)}`},
+ space:{name:'Space Bot',ic:'🚀',bp:'#3a2a7a',
+  parts:[{id:'head',name:'Glass dome',ic:'🫧',cost:6},{id:'visor',name:'Visor',ic:'🥽',cost:8,need:'head'},{id:'dish',name:'Radar dish',ic:'📡',cost:8,need:'head'},
+   {id:'claws',name:'Grabber claws',ic:'🦀',cost:8},{id:'panel',name:'Control panel',ic:'🎛️',cost:10},{id:'fins',name:'Fins',ic:'🔻',cost:10},
+   {id:'boots',name:'Moon boots',ic:'🥾',cost:12},{id:'engine',name:'Rocket engine',ic:'🔥',cost:16}],
+  draw:(c,g)=>`${g('fins',`<path d="M108 214 L66 272 L108 262 Z" fill="#e53935"/><path d="M212 214 L254 272 L212 262 Z" fill="#e53935"/>`)}
+   ${g('engine',`<path d="M140 262 H180 L188 290 H132 Z" fill="#90a4ae"/><path ${FL} d="M138 290 L160 340 L182 290 Z"/>`)}
+   <rect x="112" y="262" width="24" height="40" rx="8" fill="${c}"/><rect x="184" y="262" width="24" height="40" rx="8" fill="${c}"/>
+   <rect x="104" y="144" width="112" height="126" rx="46" fill="${c}"/>
+   ${g('panel',`<rect x="128" y="182" width="64" height="44" rx="10" fill="#263238"/><circle class="glow nogh" cx="146" cy="198" r="6" fill="#ff5252" stroke="none"/><circle cx="160" cy="198" r="6" fill="#69f0ae" stroke="none"/><circle class="glow nogh" cx="174" cy="198" r="6" fill="#40c4ff" stroke="none"/><rect x="138" y="210" width="44" height="6" rx="3" fill="#ffd23f" stroke="none"/>`)}
+   ${g('claws',`<rect x="62" y="166" width="40" height="16" rx="8" fill="#90a4ae"/><rect x="218" y="166" width="40" height="16" rx="8" fill="#90a4ae"/><rect x="64" y="178" width="22" height="56" rx="10" fill="${c}"/><rect x="234" y="178" width="22" height="56" rx="10" fill="${c}"/><path d="M62 236 Q56 254 70 258 M88 236 Q94 254 80 258 M232 236 Q226 254 240 258 M258 236 Q264 254 250 258" fill="none" stroke-width="5" stroke-linecap="round"/>`)}
+   ${g('boots',`<rect x="104" y="296" width="40" height="26" rx="12" fill="#eceff1"/><rect x="176" y="296" width="40" height="26" rx="12" fill="#eceff1"/><path d="M106 306 H142 M178 306 H214" stroke="#29b6f6" stroke-width="4"/>`)}
+   ${g('dish',`<path d="M196 62 L222 34" fill="none" stroke-width="4"/><path d="M206 30 Q228 52 244 22 Z" fill="#cfd8dc"/><circle cx="222" cy="34" r="4" fill="#ff5252"/>`)}
+   ${g('head',`<rect x="118" y="128" width="84" height="18" rx="6" fill="#90a4ae"/><circle cx="160" cy="92" r="48" fill="#b3e5fc" opacity=".9"/><path d="M134 66 Q144 54 160 52" fill="none" stroke="#fff" stroke-width="4" opacity=".8"/>`)}
+   ${g('visor',`<rect x="126" y="80" width="68" height="26" rx="12" fill="#14213d"/><circle class="glow nogh" cx="146" cy="93" r="6" fill="#69f0ae" stroke="none"/><circle class="glow nogh" cx="174" cy="93" r="6" fill="#69f0ae" stroke="none"/>`)}`}
+};
+const MODEL_IDS=Object.keys(MODELS);
+const MODEL=()=>MODELS[S.model]||MODELS.classic;
+let PARTS=MODELS.classic.parts;
+function setParts(){ const m=MODEL(); PARTS=m.parts.map(p=>Object.assign({},p,{cost:(S.costs&&S.costs[p.id])||p.cost})); }
+const robotDone=()=>PARTS.every(p=>S.built.includes(p.id));
+// Flying needs a finished robot and a full charge today (or no charge goal).
+const canFly=()=>robotDone() && (!S.timerMin || PL().full);
 const PAINTS = [
  {id:'blue',name:'Blue',c:'#4fa3ff',cost:0},{id:'red',name:'Red',c:'#ff5a4e',cost:6},{id:'green',name:'Green',c:'#3fc56a',cost:6},
  {id:'orange',name:'Orange',c:'#ff9a2e',cost:6},{id:'purple',name:'Purple',c:'#a66bff',cost:8},{id:'silver',name:'Silver',c:'#c4ccd8',cost:8},
@@ -580,11 +645,13 @@ function load(){
       S.levels = Object.assign(f.levels, d.levels||{});
       S.stats = Object.assign(fresh().stats, d.stats||{});
       if(!Array.isArray(S.built)) S.built=[];
+      if(!MODELS[S.model]) S.model='classic';
       if(!Array.isArray(S.paints)) S.paints=['blue'];
       if(!S.books||typeof S.books!=='object'||Array.isArray(S.books)) S.books={};
       ['log','lvlog','quits','checks'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; });
     }
   }catch(e){ S = fresh(); }
+  setParts();
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
@@ -687,25 +754,13 @@ function robotSVG(){
   const paint = (PAINTS.find(p=>p.id===S.paint)||PAINTS[0]).c;
   const has = id=>S.built.includes(id);
   const g = (id,inner)=>`<g class="rp ${has(id)?'':'ghost'}" data-part="${id}">${inner}</g>`;
-  return `<svg class="robot" viewBox="0 0 320 380" role="img" aria-label="Robot blueprint">
+  return `<svg class="robot" viewBox="0 0 320 380" role="img" aria-label="${esc(MODEL().name)} blueprint">
   <defs>
    <pattern id="sg" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1"/></pattern>
    <pattern id="bg" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="url(#sg)"/><path d="M80 0H0V80" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="1.5"/></pattern>
   </defs>
   <rect width="320" height="380" fill="url(#bg)"/>
-  <g stroke="#14213d" stroke-width="3" stroke-linejoin="round">
-   ${g('jetpack',`<rect x="80" y="112" width="30" height="96" rx="12" fill="#b0bec5"/><rect x="210" y="112" width="30" height="96" rx="12" fill="#b0bec5"/><circle cx="95" cy="114" r="9" fill="#ff5a4e"/><circle cx="225" cy="114" r="9" fill="#ff5a4e"/><path class="flame nogh" d="M86 208 L95 236 L104 208 Z M216 208 L225 236 L234 208 Z" fill="#ffb020" stroke="#ff6a00"/>`)}
-   <rect x="125" y="262" width="28" height="48" rx="8" fill="${paint}"/><rect x="167" y="262" width="28" height="48" rx="8" fill="${paint}"/>
-   <rect x="100" y="152" width="120" height="116" rx="20" fill="${paint}"/>
-   <rect x="122" y="232" width="76" height="14" rx="7" fill="#14213d" opacity=".25" stroke="none"/>
-   ${g('light',`<circle cx="160" cy="194" r="20" fill="#fff3a0"/><circle class="glow nogh" cx="160" cy="194" r="12" fill="#ffd23f" stroke="none"/>`)}
-   ${g('arms',`<rect x="58" y="160" width="36" height="84" rx="16" fill="${paint}"/><rect x="226" y="160" width="36" height="84" rx="16" fill="${paint}"/><circle cx="76" cy="252" r="14" fill="#90a4ae"/><circle cx="244" cy="252" r="14" fill="#90a4ae"/>`)}
-   ${g('boots',`<rect x="114" y="302" width="48" height="28" rx="10" fill="#37474f"/><rect x="158" y="302" width="48" height="28" rx="10" fill="#37474f"/><path class="flame nogh" d="M124 330 L138 358 L152 330 Z M168 330 L182 358 L196 330 Z" fill="#ffb020" stroke="#ff6a00"/>`)}
-   ${g('antenna',`<path d="M160 64 V30" fill="none"/><circle cx="160" cy="24" r="10" fill="#ff5a4e"/>`)}
-   ${g('head',`<rect x="146" y="136" width="28" height="18" fill="#90a4ae"/><rect x="112" y="62" width="96" height="78" rx="18" fill="${paint}"/><rect x="134" y="118" width="52" height="8" rx="4" fill="#14213d"/>`)}
-   ${g('eyes',`<circle cx="138" cy="96" r="13" fill="#fff"/><circle cx="182" cy="96" r="13" fill="#fff"/><circle cx="141" cy="98" r="6" fill="#14213d"/><circle cx="185" cy="98" r="6" fill="#14213d"/>`)}
-   ${g('helmet',`<path d="M110 70 Q160 14 210 70 Z" fill="#ffd23f"/><rect x="100" y="64" width="120" height="12" rx="6" fill="#ffc107"/><rect x="152" y="34" width="16" height="32" rx="6" fill="#ffe36e"/>`)}
-  </g>
+  <g stroke="#14213d" stroke-width="3" stroke-linejoin="round">${MODEL().draw(paint,g)}</g>
  </svg>`;
 }
 
@@ -722,10 +777,10 @@ function home(){
   const next = PARTS.find(p=>!S.built.includes(p.id));
   const app=$('#app');
   app.innerHTML = `<div class="home">
-   <section class="bpcard">
-     <div class="bphead"><span>🛠️ Robot blueprint</span><span class="robotno">${S.robots?`Robots finished: ${S.robots}`:''}</span></div>
-     <div id="robotbox" class="${S.timerMin&&PL().full?'flying':''}">${robotSVG()}</div>
-     ${S.timerMin&&PL().full?'<p class="center"><span class="flybadge">⚡ Charged today!</span> <button class="btn small" id="flyhome">🚀 Watch it fly</button></p>':''}
+   <section class="bpcard" style="background:${MODEL().bp}">
+     <div class="bphead"><span>🛠️ ${MODEL().ic} ${esc(MODEL().name)} blueprint</span><span class="robotno">${S.robots?`Robots finished: ${S.robots}`:''}</span></div>
+     <div id="robotbox" class="${canFly()?'flying':''}">${robotSVG()}</div>
+     ${canFly()?'<p class="center"><span class="flybadge">⚡ Charged and complete!</span> <button class="btn small" id="flyhome">🚀 Watch it fly</button></p>':''}
      <p class="center" style="margin:4px 0 2px;font-family:var(--title);font-size:19px" id="robotmsg">${robotMsg(next)}</p>
    </section>
    <section>
@@ -749,7 +804,7 @@ function home(){
        <div class="paints">${PAINTS.map(p=>{const own=S.paints.includes(p.id);
           return `<button class="paint ${S.paint===p.id?'on':''}" style="background:${p.c}" data-paint="${p.id}" aria-label="${p.name} paint${own?'':', '+p.cost+' gears'}">${own?'':`<span class="lk">${p.cost}⚙️</span>`}</button>`;}).join('')}</div>
      </div>
-     <div class="toprow"><button class="btn" id="gu">👪 For grown-ups</button>${S.built.length===PARTS.length?'<button class="btn teal" id="newbot">🤖 Start a new robot</button>':''}</div>
+     <div class="toprow"><button class="btn" id="gu">👪 For grown-ups</button>${robotDone()&&S.flew?'<button class="btn teal" id="newbot">🤖 Start a new robot</button>':''}</div>
    </section></div>`;
   app.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>startMission(b.dataset.m));
   app.querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>startMission('books'));
@@ -763,7 +818,7 @@ function home(){
   window.scrollTo(0,0);
 }
 function robotMsg(next){
-  if(!next) return '🎉 Your robot is complete! Paint it, or start a new one.';
+  if(!next){ if(S.flew) return '🚀 Your robot flew! Paint it, or start a new robot.'; return canFly() ? '🎉 Complete and charged! Tap 🚀 to watch it fly!' : '🎉 Your robot is complete! Fill today’s charge to make it fly!'; }
   return S.gears>=next.cost ? `You have enough gears for the ${next.name.toLowerCase()}! Tap it.` : `Play a mission to earn gears. Next part: ${next.name} (${next.cost} ⚙️).`;
 }
 function build(id){
@@ -775,7 +830,9 @@ function build(id){
   home();
   const el = document.querySelector(`#robotbox [data-part="${id}"]`); if(el) el.classList.add('pop');
   SFX.built(); setGears(true);
-  if(S.built.length===PARTS.length){ confetti(); talk('Wow! Your robot is complete! You are a super builder!'); }
+  if(robotDone()){ confetti();
+    if(canFly()){ talk('Wow! Your robot is complete, and it is charged! Get ready to fly!'); setTimeout(()=>{ if(SCREEN==='home') flightShow(()=>{ S.flew=true; save(); home(); }); },2600); }
+    else talk('Wow! Your robot is complete! Fill today’s charge, then it can fly!'); }
   else talk(rnd([`Click, clack! The ${p.name.toLowerCase()} is built!`,`Beep boop! New ${p.name.toLowerCase()}!`,`Nice building! The ${p.name.toLowerCase()} is on.`]));
 }
 function paint(id){
@@ -786,7 +843,15 @@ function paint(id){
   }
   S.paint=id; save(); home(); SFX.built(); talk(`${p.name} paint!`);
 }
-function newRobot(){ S.robots=(S.robots||0)+1; S.built=[]; save(); home(); talk('A new blueprint! Let\'s build another robot.'); }
+function newRobot(){
+  // A different model, shuffled part prices and a new color each time.
+  const others=MODEL_IDS.filter(k=>k!==S.model); S.model=rnd(others);
+  const base=MODELS[S.model].parts, costs=shuffle(base.map(p=>p.cost)), first=base.findIndex(p=>p.id==='head');
+  if(first>=0){ const k=costs.indexOf(Math.min(...costs)); [costs[first],costs[k]]=[costs[k],costs[first]]; }
+  S.costs=Object.fromEntries(base.map((p,i)=>[p.id,costs[i]]));
+  const own=(S.paints||['blue']).filter(x=>x!==S.paint); if(own.length) S.paint=rnd(own);
+  S.robots=(S.robots||0)+1; S.built=[]; S.flew=false; setParts(); save(); home();
+  talk(`A new blueprint! Let's build a ${MODEL().name}!`); }
 
 /* ================= ROBOT CHARGE (daily play goal with rewards) ================= */
 const PRIZES=['🦖 T-Rex','🚀 Rocket','🛸 UFO','🏎️ Race car','🐉 Dragon','🦈 Shark','🚂 Steam train','🛰️ Satellite','🦾 Power arm','🌋 Volcano','🦕 Dino','🐙 Octopus','🦅 Eagle','🚁 Helicopter','🏰 Castle','💎 Gem','🧲 Magnet','🔭 Telescope','🪐 Planet','🌈 Rainbow','🦁 Lion','🐢 Turtle','🚜 Tractor','🛶 Canoe','🎸 Guitar','🏆 Gold cup','🦄 Unicorn','🐳 Whale','⚡ Lightning','👑 Crown'];
@@ -867,17 +932,22 @@ function flightShow(done){
   const tri=v=>{ const f=v-Math.floor(v); return f<.25?f*4:f<.75?2-f*4:f*4-4; };
   function segs(){
     const w=W(),h=H(),cx=w/2,cy=h*0.47,R=Math.min(w,h)*0.3,ax=w*0.33,r=R*0.55;
-    return [
-      {d:1100,f:u=>[cx,lerp(padY(),cy+h*0.22,eout(u))]},
+    const moves=[
       {d:1900,say:'Zig-zag!',f:u=>[cx+ax*tri(u*3),lerp(cy+h*0.22,cy-h*0.2,u)]},
       {d:2600,say:'Round and round!',f:u=>{ const t=-Math.PI/2+u*4*Math.PI; return [cx+R*Math.cos(t),cy+R*Math.sin(t)]; }},
       {d:2300,say:'Figure eight!',f:u=>{ const t=u*2*Math.PI; return [cx+ax*Math.sin(t),cy+R*0.85*Math.sin(2*t)]; }},
       {d:1400,say:'Loop-de-loop!',spin:360,f:u=>{ const t=Math.PI/2-u*2*Math.PI; return [cx+r*Math.cos(t),cy-r+r*Math.sin(t)]; }},
       {d:1500,say:'Wheee!',f:u=>{ const q=eio(u), a=[cx,cy], b=[w*0.06,h*0.92], c=[w*0.92,h*0.12]; return [(1-q)*(1-q)*a[0]+2*(1-q)*q*b[0]+q*q*c[0],(1-q)*(1-q)*a[1]+2*(1-q)*q*b[1]+q*q*c[1]]; }},
       {d:1200,say:'Super spin!',spin:720,f:u=>[lerp(w*0.92,w*0.1,u),h*0.12+Math.sin(Math.PI*u)*h*0.1]},
-      {d:1500,say:'Ta-da! 🎉',grow:0.35,f:u=>{ const q=eio(u); return [lerp(w*0.1,cx,q),lerp(h*0.12,cy,q)]; }}
+      {d:1800,say:'Bouncy!',f:u=>[lerp(w*0.12,w*0.88,u),cy+h*0.18-Math.abs(Math.sin(u*4*Math.PI))*h*0.32]},
+      {d:2200,say:'Spiral!',spin:360,f:u=>{ const t=u*6*Math.PI, rr=R*(1-u*0.8); return [cx+rr*Math.cos(t),cy+rr*Math.sin(t)]; }},
+      {d:1600,say:'Upside down!',spin:180,f:u=>[cx+ax*0.8*Math.sin(u*2*Math.PI),cy-h*0.15]}
     ];
+    return [{d:1100,f:u=>[cx,lerp(padY(),cy+h*0.22,eout(u))]}].concat(ROUTE.map(i=>moves[i]),[
+      {d:1500,say:'Ta-da! 🎉',grow:0.35,f:u=>{ const q=eio(u), p0=P0||[w*0.1,h*0.12]; return [lerp(p0[0],cx,q),lerp(p0[1],cy,q)]; }}]);
   }
+  // pick 6 of the 9 moves in a new order every flight
+  const ROUTE=shuffle([0,1,2,3,4,5,6,7,8]).slice(0,6); let P0=null;
   function start(){
     let t0=performance.now(), last=null, lastTrail=0, segI=-1, prevEnd=null, segStart=null;
     const total=segs().reduce((a,s)=>a+s.d,0);
@@ -886,16 +956,16 @@ function flightShow(done){
       const S2=segs(); let el=now-t0, i=0, acc=0;
       while(i<S2.length-1 && el>acc+S2[i].d){ acc+=S2[i].d; i++; }
       const sg=S2[i], u=Math.min(1,(el-acc)/sg.d);
-      if(i!==segI){ prevEnd=last?[last[0],last[1]]:null; segI=i; if(sg.say){ label(sg.say); if(i>0) whoosh(); if(sg.say==='Wheee!') talk(['Wheee!']); } }
+      if(i!==segI){ prevEnd=last?[last[0],last[1]]:null; segI=i; if(i===S2.length-1) P0=prevEnd; if(sg.say){ label(sg.say); if(i>0) whoosh(); if(sg.say==='Wheee!') talk(['Wheee!']); } }
       let [x,y]=sg.f(u);
-      if(prevEnd && u<0.18){ const k=eio(u/0.18); x=lerp(prevEnd[0],x,k); y=lerp(prevEnd[1],y,k); }
+      if(prevEnd && u<0.3){ const k=eio(u/0.3); x=lerp(prevEnd[0],x,k); y=lerp(prevEnd[1],y,k); }
       const vx=last?x-last[0]:0, tilt=Math.max(-28,Math.min(28,vx*1.6));
       const spin=(sg.spin||0)*eio(u), sc=1+(sg.grow||0)*eio(u);
       place(x,y,tilt+spin,sc);
       if(now-lastTrail>45){ lastTrail=now; const z=SZ(), sp=document.createElement('span'); sp.className='trail'; sp.textContent=rnd(['✨','⭐','💫','✨','🔥','🌟']);
         sp.style.setProperty('--p',`translate(${x-12+(Math.random()*20-10)}px,${y+z*0.55}px)`); sp.addEventListener('animationend',()=>sp.remove()); ov.appendChild(sp); }
       last=[x,y];
-      if(el>=total){ fl.classList.remove('on'); confetti(); SFX.built(); talk(['I can fly! Thank you for charging me up!']); later(end,1800); return; }
+      if(el>=total){ fl.classList.remove('on'); confetti(); SFX.built(); talk([`${MODEL().name} can fly! Thank you for charging me up!`]); later(end,1800); return; }
       raf=requestAnimationFrame(tick);
     };
     raf=requestAnimationFrame(tick);
@@ -915,28 +985,28 @@ function storyCall(cont){
   ov.querySelector('#sgo').onclick=()=>{ ov.remove(); hush(); G=null; startMission('books'); };
   ov.querySelector('#slater').onclick=()=>{ ov.remove(); hush(); cont&&cont(); };
 }
-function showCharged(info,cont){ flightShow(()=>chargedCard(info,cont)); }
+function showCharged(info,cont){ if(robotDone()) flightShow(()=>{ S.flew=true; save(); chargedCard(info,cont); }); else chargedCard(info,cont); }
 function chargedCard(info,cont){
   hush(); SFX.built();
   const ov=document.createElement('div'); ov.className='overlay';
   ov.innerHTML=`<div class="charged">
-    <div class="flysky" aria-hidden="true"><span class="zip" style="left:12%">✨</span><span class="zip" style="left:80%;animation-delay:.5s">⭐</span><span class="zip" style="left:30%;animation-delay:1s">✨</span>
-      <div class="flybot">${robotSVG().replace('<rect width="320" height="380" fill="url(#bg)"/>','')}<span class="thrust">🔥</span></div></div>
+    ${robotDone()?`<div class="flysky" aria-hidden="true"><span class="zip" style="left:12%">✨</span><span class="zip" style="left:80%;animation-delay:.5s">⭐</span><span class="zip" style="left:30%;animation-delay:1s">✨</span>
+      <div class="flybot">${robotSVG().replace('<rect width="320" height="380" fill="url(#bg)"/>','')}<span class="thrust">🔥</span></div></div>`:'<div class="bigbolt" aria-hidden="true">🤖⚡</div>'}
     <h2>FULLY CHARGED!</h2>
-    <p class="streak" style="margin-top:0">Your robot can FLY! 🚀</p>
+    <p class="streak" style="margin-top:0">${robotDone()?'Your robot can FLY! 🚀':`Build ${PARTS.length-S.built.length} more part${PARTS.length-S.built.length>1?'s':''}, then your robot can fly! 🔧`}</p>
     <p>You played all ${S.timerMin} minutes and read a story today. Super builder!</p>
     <p class="earned">+${info.bonus} ⚙️${info.sb?` <span class="small">(includes +${info.sb} streak bonus)</span>`:''}</p>
     ${info.prize?`<div class="capsule"><button class="cap" id="cap" aria-label="Open the mystery capsule">🎁</button><p id="capt">Tap the mystery capsule!</p></div>`:'<p>You have every prize! Amazing!</p>'}
     ${info.streak>=2?`<p class="streak">🔥 ${info.streak} days in a row!</p>`:''}
-    <div class="row" style="margin-top:12px"><button class="btn go" id="keep">Keep building ▶</button><button class="btn flyagain" id="flyagain">🚀 Fly again!</button></div></div>`;
+    <div class="row" style="margin-top:12px"><button class="btn go" id="keep">Keep building ▶</button>${robotDone()?'<button class="btn flyagain" id="flyagain">🚀 Fly again!</button>':''}</div></div>`;
   document.body.appendChild(ov);
   const cap=ov.querySelector('#cap');
-  const say=[`Fully charged! Look, I can fly! You played all ${S.timerMin} minutes and read a story. Here are ${info.bonus} gears!`];
+  const say=[`Fully charged! ${robotDone()?'Look, I can fly! ':''}You played all ${S.timerMin} minutes and read a story. Here are ${info.bonus} gears!`];
   if(info.streak>=2) say.push(`${info.streak} days in a row! Awesome!`);
   if(cap){ say.push('Tap the mystery capsule!'); cap.onclick=()=>{ if(cap.dataset.open) return; cap.dataset.open=1; cap.classList.add('open'); SFX.ok();
       setTimeout(()=>{ cap.textContent=info.prize.split(' ')[0]; ov.querySelector('#capt').textContent=`You got the ${info.prize.split(' ').slice(1).join(' ')}! It is on your prize shelf.`; talk([`You got the ${info.prize.split(' ').slice(1).join(' ')}! It goes on your prize shelf.`]); },500); }; }
   ov.querySelector('#keep').onclick=()=>{ ov.remove(); setGears(true); updBatt(); if(cont) cont(); };
-  ov.querySelector('#flyagain').onclick=()=>flightShow();
+  { const fa=ov.querySelector('#flyagain'); if(fa) fa.onclick=()=>flightShow(); }
   talk(say);
 }
 
@@ -2063,7 +2133,7 @@ function grownups(){
 load();
 home();
 if(S.earCheck!==false && micWanted()) earsCheck();
-window.__RW = {flightShow, storyNeeded, BOOKS, HEART, earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
+window.__RW = {newRobot, robotDone, canFly, MODELS, setParts, flightShow, storyNeeded, BOOKS, HEART, earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
 }
 </script>
 
