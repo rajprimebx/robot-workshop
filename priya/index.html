@@ -519,9 +519,9 @@ const SLOW = {
        ['mouse','🐭','m|ouse'], ['bat','🦇','b|at'], ['goat','🐐','g|oat'], ['log','🪵','l|og'] ],
   3: [ ['sun','☀️','s|u|n'], ['moon','🌙','m|oo=ooo|n'], ['fish','🐟','f|i|sh'], ['nose','👃','n|o=oh|z'], ['cat','🐱','c|a|t'],
        ['dog','🐶','d|o|g'], ['bug','🐛','b|u|g'], ['bed','🛏️','b|e|d'], ['pig','🐷','p|i|g'], ['hat','🎩','h|a|t'],
-       ['map','🗺️','m|a|p'], ['sit','🪑','s|i|t'] ],
+       ['map','🗺️','m|a|p'], ['box','📦','b|o|x=ks'] ],
 };
-const SLOW_FOILS = [ 'cup:🥤','bus:🚌','sock:🧦','mop:🧹','fox:🦊','net:🥅','box:📦','jam:🫙','key:🔑','bee:🐝','car:🚗','pan:🍳' ];
+const SLOW_FOILS = [ 'cup:🥤','bus:🚌','sock:🧦','mop:🧹','fox:🦊','net:🥅','box:📦','pig:🐷','key:🔑','bee:🐝','car:🚗','cup:🥤' ];
 
 /* ---------- FRIENDS (collectibles from Garden Party eggs) ---------- */
 const FRIENDS = [ 'puppy:🐶', 'kitten:🐱', 'fox:🦊', 'bear:🐻', 'panda:🐼', 'koala:🐨', 'tiger:🐯', 'lion:🦁', 'cow:🐮', 'piglet:🐷',
@@ -784,11 +784,11 @@ function setClip(id, blob){ if(CLIPS[id]) try{ URL.revokeObjectURL(CLIPS[id]); }
 async function saveClip(id, blob){ setClip(id, blob); try{ const db=await clipDB(); const tx=db.transaction('clips','readwrite'); blob ? tx.objectStore('clips').put(blob,id) : tx.objectStore('clips').delete(id); }catch(e){} }
 function playClip(id){
   return new Promise(res=>{
-    let done=false; const fin=()=>{ if(!done){ done=true; res(); } };
+    let done=false; const fin=()=>{ if(!done){ done=true; try{ clipAudio && clipAudio.pause(); }catch(e){} res(); } };
     try{
       if(!clipAudio){ clipAudio = new Audio(); clipAudio.setAttribute('playsinline',''); }
       clipAudio.onended = fin; clipAudio.onerror = fin;
-      clipAudio.src = CLIPS[id]; clipAudio.currentTime = 0;
+      if(clipAudio.src !== CLIPS[id]){ clipAudio.src = CLIPS[id]; try{ clipAudio.load(); }catch(e){} } else clipAudio.currentTime = 0;
       const pr = clipAudio.play(); if(pr && pr.catch) pr.catch(fin);
     }catch(e){ fin(); }
     setTimeout(fin, T(3500));
@@ -799,6 +799,7 @@ function setTalking(on){ speaking=on; $$('.bunny').forEach(b=>b.classList.toggle
 let audioUnlocked=false;
 function unlockAudio(){
   ac();
+  if(!clipAudio){ try{ clipAudio = new Audio(); clipAudio.setAttribute('playsinline',''); }catch(e){} }
   if(!audioUnlocked && synthOK){ audioUnlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} pickVoices(); }
 }
 document.addEventListener('pointerdown', unlockAudio, {passive:true, capture:true});
@@ -1277,11 +1278,11 @@ function sndRecord(id, first, nChoices){
   const st = sndState(), b = st.box[id] || (st.box[id] = {b:1, due:0});
   if(first){ b.b = Math.min(6, b.b+1); } else { b.b = 1; }
   b.due = playDayNo() + BOX_GAP[b.b];
-  if(nChoices>=3){ const r = st.res[id] || (st.res[id]=[]); r.push({d:today(), f:first?1:0}); if(r.length>40) r.splice(0, r.length-40); }
+  { const r = st.res[id] || (st.res[id]=[]); r.push({d:today(), f:first?1:0, n:nChoices}); if(r.length>40) r.splice(0, r.length-40); }
   save();
 }
 function sndMastered(id){   // ≥90% first-try on 3+ choices, across 3 separate days
-  const r = (sndState().res[id]||[]); const days = {};
+  const r = (sndState().res[id]||[]).filter(x=>(x.n||3)>=3); const days = {};   // 2-choice items can be lucky guesses
   r.forEach(x=>{ (days[x.d] = days[x.d] || [0,0]); days[x.d][0]+=x.f; days[x.d][1]++; });
   const good = Object.values(days).filter(([f,n])=>n>=1 && f/n>=0.9).length;
   const all = r.slice(-10); const acc = all.length ? all.reduce((t,x)=>t+x.f,0)/all.length : 0;
@@ -1297,7 +1298,7 @@ function newSoundDue(){
   const daysSince = Object.keys(S.days).filter(d=>st.introDay && d>st.introDay).length;
   const recent = st.intro.slice(-3).map(sndAcc).filter(x=>x!==null);
   const shaky = recent.filter(a=>a<0.6).length;
-  return (daysSince>=2 && shaky<=1) ? next : null;
+  return (daysSince>=2 && shaky<=1) || daysSince>=5 ? next : null;   // never stall for long; review keeps working on shaky ones
 }
 function reviewPick(n){
   const st = sndState(), day = playDayNo();
@@ -1316,10 +1317,12 @@ function letterCard(id, lower, pic){ // pic: 'big' picture behind, 'small' corne
 }
 async function teachSound(c, R, id){
   const L = LETTERS.find(x=>x.ch===id.toUpperCase());
-  R.stage.innerHTML = `<div class="row">${bunnyHTML('idle')}<div class="card big" id="tl">${letterCard(id, false, 'big')}</div></div>`;
+  const both = (S.levels.letters||1) >= 2;
+  R.stage.innerHTML = `<div class="row">${bunnyHTML('idle')}<div class="card big" id="tl">${letterCard(id, false, 'big')}</div>${both?`<div class="card big">${letterCard(id, true, 'big')}</div>`:''}</div>`;
   const tl = $('#tl');
   await c.say(['A new letter sound!', {t:`This is ${L.name}.`, r:0.85}, {t:`${L.name} says`, r:0.85}, SND(id), {pause:250}, SND(id), {t:`like ${L.w}!`, r:0.85}]);
   tl.classList.add('pop');
+  if(both) await c.say(['Here is the big one, and here is the little one. They both say', SND(id)]);
   if(LMOVE[id]) await c.say([LMOVE[id], SND(id)]);
   await c.say(['Now you say it!', SND(id)]);
   await c.wait(2200);
@@ -2798,6 +2801,7 @@ async function recordSound(id, btn, done){
     mr.onstop = async ()=>{
       clearTimeout(mr._t); recNow = null; stream.getTracks().forEach(t=>t.stop());
       const blob = new Blob(chunks, {type: mr.mimeType || type || 'audio/mp4'});
+      if(IS_IOS && AC && AC.state==='running'){ try{ await AC.suspend(); await AC.resume(); }catch(e){} }   // back to full speaker volume
       if(blob.size > 500){ await saveClip(id, blob); if(stEl) stEl.textContent = `Saved “${id}”. Playing it back…`; await playClip(id); }
       else if(stEl) stEl.textContent = 'Nothing was recorded. Try again, closer to the iPad.';
       done();
@@ -2813,7 +2817,7 @@ function openAdult(back){
       <div class="tabs">${[['settings','Settings'],['sounds','Sounds'],['progress','Progress'],['coach','Coach Log'],['notes','Parent Notes'],['reset','Reset']].map(([k,t])=>`<button data-t="${k}">${t}</button>`).join('')}</div>
       <button class="done" id="adone">Done ▶️</button></header><div class="body scrollok" id="abody"></div></div>`);
   document.body.appendChild(a);
-  $('#adone').onclick = ()=>{ a.remove(); save(); go(back==='start' ? 'start' : 'home'); };
+  $('#adone').onclick = ()=>{ if(recNow){ try{ recNow.stop(); }catch(e){} } a.remove(); save(); go(back==='start' ? 'start' : 'home'); };
   $$('.tabs button',a).forEach(b=>b.onclick=()=>{ tab=b.dataset.t; resetArmed=false; render(); });
   const seg = (name, opts, cur)=>`<span class="seg" data-s="${name}">${opts.map(([v,t])=>`<button data-v="${v}" class="${String(v)===String(cur)?'on':''}">${t}</button>`).join('')}</span>`;
   const render = ()=>{
