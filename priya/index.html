@@ -64,7 +64,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 @keyframes grow{0%{transform:scale(.1) rotate(-90deg)}70%{transform:scale(1.15) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
 .seedct{font-size:clamp(34px,5vmin,48px);font-weight:800;background:var(--card);border-radius:60px;padding:8px 22px;box-shadow:var(--shadow);white-space:nowrap}
 .gear{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;
-  background:rgba(255,255,255,.55);font-size:30px;display:flex;align-items:center;justify-content:center;opacity:.75;z-index:30}
+  background:rgba(255,255,255,.55);font-size:30px;display:flex;align-items:center;justify-content:center;opacity:.75;z-index:65}
 
 /* ---------- stage & cards ---------- */
 .stage{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4vmin,26px);padding:8px 16px 24px;min-height:0}
@@ -2235,7 +2235,12 @@ function gearHTML(){ return `<button class="gear" id="gear" aria-label="Grown-up
 function wireGear(root){
   const g=$('#gear',root); if(!g) return; let t=null;
   const stop=()=>{ clearTimeout(t); t=null; g.style.transform=''; };
-  g.addEventListener('pointerdown', ()=>{ stop(); g.style.transform='scale(1.25)'; t=setTimeout(()=>{ stop(); openGate(); }, 1500); });
+  let taps=[];
+  g.addEventListener('pointerdown', ()=>{
+    const now=performance.now(); taps=taps.filter(x=>now-x<1500); taps.push(now);
+    if(taps.length>=3){ taps=[]; stop(); openGate(); return; }          // 3 quick taps
+    stop(); g.style.transform='scale(1.25)'; t=setTimeout(()=>{ stop(); openGate(); }, 1500);   // or press and hold
+  });
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>g.addEventListener(ev, stop));
 }
 /* idle helper for simple screens: repeat at 8 s, point at 15 s, then keep re-pointing */
@@ -2279,7 +2284,7 @@ function setupScreen(c){
       <h3>Daily play goal</h3>
       <div class="seg" id="goal">${[0,10,15,20].map(g=>`<button class="btn ${S.set.goal===g?'primary':''}" data-g="${g}">${g?g+' min':'Off'}</button>`).join('')}</div>
       <p style="font-size:15px;color:#555">When the goal is reached there is a Garden Party, then the garden goes to sleep until tomorrow. You can change this later.</p>
-      <p style="font-size:15px;color:#555"><b>Grown-ups screen later:</b> press and hold the small ⚙️ in the bottom corner for 2 seconds, then tap the three numbers shown, in order. If the microphone test fails when opened from the Home Screen icon, open the page once in regular Safari and allow the microphone there.</p>
+      <p style="font-size:15px;color:#555"><b>Grown-ups screen later:</b> tap the small ⚙️ in the bottom corner 3 times quickly (or press and hold it), then tap the three numbers shown, in order. If the microphone test fails when opened from the Home Screen icon, open the page once in regular Safari and allow the microphone there.</p>
       <p><button class="btn primary" id="done" style="font-size:22px">Done, hand the iPad to Priya ▶️</button></p>
     </div></div>`);
   $('#test').onclick = async ()=>{
