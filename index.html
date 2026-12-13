@@ -773,7 +773,7 @@ function setGears(bump){
 let SCREEN='home';
 function home(){
   if(G&&SCREEN==='play'&&G.round>0){ S.quits.push({t:Date.now(),m:G.id,lv:G.level,r:G.round}); if(S.quits.length>300) S.quits.shift(); save(); }
-  hush(); SCREEN='home'; G=null;
+  hush(); SCREEN='home'; G=null; pendingStory=false;
   const today = WEEK[new Date().getDay()];
   const next = PARTS.find(p=>!S.built.includes(p.id));
   const app=$('#app');
@@ -1056,7 +1056,7 @@ function srListen(o,id){
   });
 }
 // Voice detector. The noise floor drops fast in quiet and rises slowly, so talking right away can't raise the bar.
-// The threshold has a ceiling, so a soft voice still counts. Grown-ups can pick Low / Normal / High sensitivity.
+// There is no fixed ceiling, so a loud room can't hide his pauses. Grown-ups can pick Low / Normal / High sensitivity.
 const SENS={low:{mul:3,min:0.014},normal:{mul:2.2,min:0.007},high:{mul:1.7,min:0.004}};
 const METER=0.08;
 function voiceGate(){ let floor=null; return rms=>{ if(floor===null) floor=Math.min(rms,0.015);
@@ -1298,7 +1298,7 @@ function nextRound(){
   if(!G) return;
   if(G.round>=6){ finish(); return; }
   if(G.round>0 && pendingFull){ const info=pendingFull; pendingFull=null; showCharged(info,nextRound); return; }
-  if(G.round>0 && pendingStory){ pendingStory=false; storyCall(nextRound); return; }
+  if(G.round>0 && pendingStory){ pendingStory=false; if(G.id!=='books' && storyNeeded()){ storyCall(nextRound); return; } }
   G.round++; G.tries=0; G.stepMiss=0; G.revealed=false; G.locked=false; G.prompt=null;
   G.rec={t:Date.now(),m:G.id,lv:G.level,it:'',h:0,sl:0,mi:[],x:{}};
   stopEars(); G.tb=0; G.sayDone=0; G.sayOk=true;
@@ -1324,7 +1324,7 @@ function roundDone(sayList, opts){
   sayList=sayList||[];
   if(pendingCheer){ sayList=sayList.concat([pendingCheer]); pendingCheer=null; }
   if(pendingFull) sayList=sayList.concat(['My battery is full! Tap next for a surprise!']);
-  else if(pendingStory) sayList=sayList.concat(['My battery is almost full! Tap next.']);
+  else if(pendingStory && G.id!=='books' && storyNeeded()) sayList=sayList.concat(['My battery is almost full! Tap next.']);
   G.locked=true;
   const gain = opts.gain!=null ? opts.gain : (G.revealed?0:(G.tries===0?2:1));
   const first = opts.first!=null ? opts.first : (!G.revealed && G.tries===0);
@@ -1346,6 +1346,7 @@ function roundDone(sayList, opts){
   setTimeout(()=>{ try{ nb.focus({preventScroll:true}); }catch(e){} },50);
 }
 function finish(){
+  pendingStory=false;
   const id=G.id, f=G.firsts, lv=S.levels[id];
   let change='', say='';
   const unread = id==='books' ? BOOKS.filter(b=>b.lv===lv && !(S.books||{})[b.id]).length : 0;
