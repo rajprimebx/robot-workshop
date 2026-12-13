@@ -1221,7 +1221,7 @@ function readAlong(host,sentence,o){
   const help=()=>{ if(done||idx>=n) return; helps++; const w=words[idx].replace(/[^A-Za-z'-]/g,'');
     if(rec){ try{ rec.abort(); }catch(e){} }
     quietUntil=Date.now()+60000; talk([[w,0.75]]).then(()=>{ quietUntil=Date.now()+450; lastAdv=Date.now(); if(rec===null&&useSR&&!done) startSR(); }); };
-  wb.forEach((b,i)=>b.onclick=()=>{ if(done) return; const w=words[i].replace(/[^A-Za-z'-]/g,''); if(i===idx){ helps++; wordHelps++; } quietUntil=Date.now()+60000; talk([[w,0.75]]).then(()=>{ quietUntil=Date.now()+450; lastAdv=Date.now(); }); });
+  wb.forEach((b,i)=>b.onclick=()=>{ if(done) return; const w=words[i].replace(/[^A-Za-z'-]/g,''); if(i===idx && !box.classList.contains('wait')){ helps++; wordHelps++; } quietUntil=Date.now()+60000; talk([[w,0.75]]).then(()=>{ quietUntil=Date.now()+450; lastAdv=Date.now(); }); });
   const startHelpTimer=()=>{ clearInterval(helpT); helpT=setInterval(()=>{ if(done) return; if(wordHelps<2 && Date.now()-lastAdv>6500 && Date.now()>quietUntil){ wordHelps++; help(); } },500); };
   function startSR(){
     const id=myId, base=idx; let r; try{ r=new SRC(); }catch(e){ return startBursts(); }
@@ -1257,12 +1257,12 @@ function readAlong(host,sentence,o){
       // Short words like "I" and "my" need only a quick burst. A word ends at a pause, or at a clear dip in his voice
       // (kids often run "a green" together). One long burst on a short word like "a" or "my" counts for two words.
       // After the robot has said the word for him (or he tapped it), any try at it counts.
-      const easy=wordHelps>0, need=easy?50:needOf(idx), t2=easy?thr*0.7:thr;
+      const easy=wordHelps>0, need=easy?50:needOf(idx);
       env=env*0.6+rms*0.4; peak=Math.max(env,peak*0.985);
-      if(rms>t2){ run+=50; sil=0; lastTouch=now; } else sil+=50;
+      if(rms>thr){ run+=50; sil=0; lastTouch=now; } else sil+=50;
       dip = (run>=need && rms>thr && env<peak*0.3) ? dip+50 : 0; // a quieter-but-still-voiced stretch between run-together words; real silence uses the pause rule
       if(run>=need && (sil>=350 || dip>=150)){
-        const two=(tw[idx]||'').length<=3 && idx+1<n && run>=need+needOf(idx+1)+250;
+        const two=!easy && (tw[idx]||'').length<=3 && idx+1<n && run>=need+needOf(idx+1)+250;
         run=0; sil=0; dip=0; peak=env; advance(); if(two&&!done) advance(); }
       else if(sil>=2500) run=0;
     },50);
@@ -1380,7 +1380,7 @@ function finish(){
   confetti(); SFX.built();
   talk([`Mission complete! You earned ${earned} gears.`, say]);
   if(pendingFull){ const info=pendingFull; pendingFull=null; setTimeout(()=>{ if(!G) showCharged(info); else pendingFull=info; },2500); }
-  else if(launchNow){ setTimeout(()=>{ if(!G && !document.querySelector('.sky')) flightShow(()=>{ S.flew=true; save(); }); },2500); }
+  else if(launchNow){ setTimeout(()=>{ if(!G && !document.querySelector('.sky')) flightShow(()=>{ S.flew=true; save(); if(SCREEN==='home') home(); }); },2500); }
 }
 
 /* ================= MISSIONS ================= */
@@ -2092,7 +2092,7 @@ function grownups(){
      <li>Wait 5 seconds before you help. He needs extra time to find his words.</li>
      <li>Help with a hint, not the answer: “Say it slowly,” “Tap your arm for each sound,” “Say it back first.”</li>
      <li>Mistakes cost nothing. After two tries the game shows the answer and moves on.</li>
-     <li>The robot charges while he plays missions. The timer only counts while a mission is open and he is tapping, so leaving it idle does not count. He gets +1 gear at one third and two thirds, When the minutes are done, the last step is <b>Story Shelf</b>: he reads one little book out loud, then gets +5 gears, a mystery prize and a streak bonus for days in a row. Story Shelf is not in the mission list while the charge goal is on; it opens as the final mission. A finished robot also needs a <b>launch story</b>: after the last part goes on, he reads one book, then his robot blasts off. Nothing locks; he can keep playing after it is full. If the charge goal is Off, Story Shelf shows as a normal mission.</li>
+     <li>The robot charges while he plays missions. The timer only counts while a mission is open and he is tapping, so leaving it idle does not count. He gets +1 gear at one third and two thirds. When the minutes are done, the last step is <b>Story Shelf</b>: he reads one little book out loud, then gets +5 gears, a mystery prize and a streak bonus for days in a row. Story Shelf is not in the mission list while the charge goal is on; it opens as the final mission. A finished robot also needs a <b>launch story</b>: after the last part goes on, he reads one book, then his robot blasts off. Nothing locks; he can keep playing after it is full. If the charge goal is Off, Story Shelf shows as a normal mission.</li>
      <li>🎤 Robot ears: at each “say it” step the robot listens with the microphone. In Memory Train he must say the order back before the cars unlock, and in Sound Bricks he says the word slowly before dropping bricks. Each time the robot hears him he gets a +1 talking bonus. If the mic misses him, tap “👪 He said it.” The first time, Safari asks to use the microphone: tap Allow.</li>
      <li>Stop while he is still having fun. If he says “sheesh,” smile and take a short break.</li>
     </ul>
@@ -2153,7 +2153,7 @@ function grownups(){
     if(!armed){ armed=true; b.textContent='⚠️ Tap again to erase everything'; b.classList.add('go'); armT=setTimeout(()=>{ armed=false; b.textContent='🗑️ Erase all progress'; b.classList.remove('go'); },4000); return; }
     clearTimeout(armT);
     const keep={rate:S.rate,showWords:S.showWords,sfx:S.sfx,timerMin:S.timerMin,ears:S.ears,sens:S.sens,earCheck:S.earCheck};
-    S=Object.assign(fresh(),keep); save(); toast('All progress erased.'); grownups();
+    S=Object.assign(fresh(),keep); setParts(); save(); toast('All progress erased.'); grownups();
   };
   window.scrollTo(0,0);
 }
