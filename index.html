@@ -570,7 +570,7 @@ function talk(list){
   });
   return p.then(()=>{ if(botTalk===id) botTalk=0; if(id===talkId){ const b=$('.bot'); if(b) b.classList.remove('talking'); } return id===talkId; });
 }
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) hush(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ hush(); releaseMic(); } });
 function hush(){ try{ stopEars(); }catch(e){} botTalk=0; talkId++; if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} } }
 let unlocked=false;
 document.addEventListener('pointerdown',()=>{ ac(); if(!unlocked&&synthOK){ unlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} } },{passive:true});
@@ -746,9 +746,28 @@ function showCharged(info,cont){
 // Listen mode only measures loudness on the device to tell that he is talking. Nothing is recorded or sent.
 // Words mode also uses the browser's speech recognition to write down what it heard.
 const SRC = window.SpeechRecognition||window.webkitSpeechRecognition;
-let micStream=null, earsId=0, micBlocked=false, curRec=null;
-function earsOn(){ return (S.ears||'listen')!=='off' && !micBlocked && !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia); }
-function stopEars(){ earsId++; if(micStream){ try{ micStream.getTracks().forEach(t=>t.stop()); }catch(e){} micStream=null; } if(curRec){ try{ curRec.abort(); }catch(e){} curRec=null; } }
+let earsId=0, micBlocked=false, curRec=null, sharedMic=null, micReq=null;
+function micWanted(){ return (S.ears||'listen')!=='off' && !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia); }
+function earsOn(){ return micWanted() && !micBlocked; }
+// One microphone stream for the whole visit, so the iPad asks at most once each time the game is opened.
+function getMic(){
+  if(sharedMic && sharedMic.getAudioTracks().some(t=>t.readyState==='live')) return Promise.resolve(sharedMic);
+  if(micReq) return micReq;
+  micReq=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(st=>{ sharedMic=st; micReq=null; micBlocked=false; const mc=document.getElementById('micchip'); if(mc) mc.remove(); st.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{ if(sharedMic===st) sharedMic=null; })); return st; },
+    e=>{ micReq=null; micBlocked=true; setTimeout(micChip,0); throw e; });
+  return micReq;
+}
+// A small button in the mission bar while the mic is blocked, so a grown-up can turn it back on mid-game.
+function micChip(){ const bar=document.querySelector('.bar'); if(SCREEN!=='play'||!bar||!micBlocked||!micWanted()||document.getElementById('micchip')) return;
+  const b=document.createElement('button'); b.id='micchip'; b.className='btn small blue'; b.textContent='🎤 Turn on ears';
+  b.onclick=()=>{ ac(); b.disabled=true; getMic().then(()=>{ b.remove(); toast('🎤 Robot ears are on!'); },()=>{ b.disabled=false; toast('The microphone is still off. See 👪 Grown-ups.'); }); };
+  bar.appendChild(b); }
+function releaseMic(){ if(sharedMic){ try{ sharedMic.getTracks().forEach(t=>t.stop()); }catch(e){} sharedMic=null; } }
+function stopEars(){ earsId++; if(curRec){ try{ curRec.abort(); }catch(e){} curRec=null; } }
+// Shown when the mic is off: a tap here asks the iPad again (Safari asks most reliably right after a tap).
+function micRetry(host,after){ if(!micWanted()||host.querySelector('[data-e=mic]')) return; const b=document.createElement('button'); b.className='btn small blue'; b.dataset.e='mic'; b.textContent='🎤 Turn on robot ears';
+  b.onclick=()=>{ ac(); b.disabled=true; getMic().then(()=>{ b.remove(); after(); }).catch(()=>{ b.disabled=false; b.textContent='🎤 Try again'; }); };
+  const row=host.querySelector('.row'); if(row) row.prepend(b); else host.appendChild(b); }
 function whenQuiet(cb){ const g0=G; let n=0; setTimeout(()=>{ const t=setInterval(()=>{ n++; if(G!==g0){ clearInterval(t); return; } const busy=botTalk!==0; if(!busy||n>75){ clearInterval(t); setTimeout(()=>{ if(G===g0) cb(); },250); } },200); },500); }
 function srListen(o,id){
   return new Promise((res,rej)=>{
@@ -769,16 +788,13 @@ async function listenFor(o){
   o=Object.assign({min:450,endSilence:800,maxMs:9000},o);
   const id=++earsId;
   if(S.ears==='words' && SRC){ try{ return await srListen(o,id); }catch(e){ if(id!==earsId) return {cancel:true}; } }
-  let stream;
-  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); }
-  catch(e){ micBlocked=true; throw e; }
-  if(id!==earsId){ stream.getTracks().forEach(t=>t.stop()); return {cancel:true}; }
-  micStream=stream;
+  const stream=await getMic();
+  if(id!==earsId) return {cancel:true};
   const ctx=ac(); const src=ctx.createMediaStreamSource(stream); const an=ctx.createAnalyser(); an.fftSize=1024; src.connect(an);
   const buf=new Float32Array(an.fftSize);
   return new Promise(res=>{
     const t0=Date.now(); let base=0,nb=0,voiced=0,last=0,spoke=false;
-    const end=v=>{ clearInterval(iv); try{ src.disconnect(); }catch(e){} if(micStream===stream){ stream.getTracks().forEach(t=>t.stop()); micStream=null; } res(v); };
+    const end=v=>{ clearInterval(iv); try{ src.disconnect(); }catch(e){} res(v); };
     const iv=setInterval(()=>{
       if(id!==earsId){ end({cancel:true}); return; }
       const now=Date.now()-t0;
@@ -803,7 +819,7 @@ function earsBox(host,o){
   const start=()=>{
     if(done) return;
     again.hidden=true;
-    if(!earsOn()){ box.querySelector('.lvl').hidden=true; msg(o.say+' 👪 Grown-up: hold the button when he says it.'); return; }
+    if(!earsOn()){ box.querySelector('.lvl').hidden=true; msg(o.say+' 👪 Grown-up: hold the button when he says it.'); micRetry(box,()=>{ box.querySelector('.lvl').hidden=false; start(); }); return; }
     msg('Robot ears are listening… '+o.say); box.classList.add('on');
     listenFor({min:o.min||450,maxMs:o.maxMs||9000,onLevel:v=>{ bar.style.width=Math.min(100,Math.round(v*100))+'%'; }}).then(r=>{
       box.classList.remove('on'); bar.style.width='0%';
@@ -817,7 +833,7 @@ function earsBox(host,o){
               msg(s2!=null&&s2>=0.6?'Super clear! ✓':'Good try! ✓'); if(r2.text){ const h=box.querySelector('.heard'); h.hidden=false; h.textContent=`I heard: “${r2.text}”`; } if(s2!=null&&s2>=0.6) SFX.ok(); }).catch(()=>{}); }; }
         SFX.ok(); o.onHeard&&o.onHeard(r.text||''); }
       else { msg("I didn't hear you yet. Tap 🎤 and say it nice and loud!"); again.hidden=false; o.onMiss&&o.onMiss(); }
-    }).catch(()=>{ box.classList.remove('on'); box.querySelector('.lvl').hidden=true; msg('The microphone is off. 👪 Grown-up: hold the button when he says it.'); });
+    }).catch(()=>{ box.classList.remove('on'); box.querySelector('.lvl').hidden=true; msg('The microphone is off. 👪 Grown-up: tap 🎤 to turn it on, or hold the button when he says it.'); micRetry(box,()=>{ box.querySelector('.lvl').hidden=false; start(); }); });
   };
   again.onclick=()=>{ ac(); start(); };
   holdBtn(skip,1500,()=>{ if(done) return; done=true; stopEars(); box.classList.remove('on'); msg('Thanks, grown-up! ✓'); skip.hidden=true; o.onSkip&&o.onSkip(); });
@@ -854,7 +870,7 @@ function readAlong(host,sentence,o){
   const box=host.querySelector('.readalong'), wb=[...box.querySelectorAll('.raw')], msg=t=>box.querySelector('.earmsg').textContent=t, bar=box.querySelector('.lvl span'), go=box.querySelector('[data-e=go]'), skip=box.querySelector('[data-e=skip]');
   let wordHelps=0, idx=0, done=false, helps=0, t0=0, lastAdv=0, quietUntil=0, heard='', myId=0, helpT=null, stream=null, rec=null;
   const paint=()=>wb.forEach((b,i)=>{ b.classList.toggle('ok',i<idx); b.classList.toggle('cur',i===idx); });
-  const stopAll=()=>{ myId=++earsId; clearInterval(helpT); helpT=null; if(stream){ try{ stream.getTracks().forEach(t=>t.stop()); }catch(e){} stream=null; } if(rec){ try{ rec.abort(); }catch(e){} rec=null; } box.classList.remove('on'); bar.style.width='0%'; };
+  const stopAll=()=>{ myId=++earsId; clearInterval(helpT); helpT=null; stream=null; if(rec){ try{ rec.abort(); }catch(e){} rec=null; } box.classList.remove('on'); bar.style.width='0%'; };
   const finish=how=>{ if(done) return; done=true; stopAll(); paint(); skip.hidden=true; go.hidden=true;
     const r=G&&(G.rec||G.lastRec); if(r){ r.x.read={n,helps,mode:how,sec:Math.round((Date.now()-t0)/1000)}; save(); }
     if(how==='gu'){ msg('Thanks, grown-up! ✓'); }
@@ -879,9 +895,9 @@ function readAlong(host,sentence,o){
   }
   async function startBursts(){
     const id=myId;
-    try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); }
-    catch(e){ micBlocked=true; box.classList.remove('on'); msg('The microphone is off. 👪 Grown-up: point to each word, then hold the button.'); return; }
-    if(id!==myId||done){ stream.getTracks().forEach(t=>t.stop()); stream=null; return; }
+    try{ stream=await getMic(); }
+    catch(e){ box.classList.remove('on'); clearInterval(helpT); msg('The microphone is off. 👪 Grown-up: tap 🎤 to turn it on, or point to each word and hold the button.'); micRetry(box,()=>{ box.querySelector('.lvl').hidden=false; start(); }); return; }
+    if(id!==myId||done){ stream=null; return; }
     const ctx=ac(), src=ctx.createMediaStreamSource(stream), an=ctx.createAnalyser(); an.fftSize=1024; src.connect(an);
     const buf=new Float32Array(an.fftSize); const s0=Date.now(); let base=0,nb=0,run=0,sil=0;
     const iv=setInterval(()=>{
@@ -898,7 +914,7 @@ function readAlong(host,sentence,o){
     },50);
   }
   const start=()=>{ if(done) return; go.hidden=true; stopAll(); myId=++earsId; t0=t0||Date.now(); lastAdv=Date.now(); quietUntil=0; paint();
-    if(!earsOn()){ msg('👪 Grown-up: point to each word as he reads, then hold the button.'); box.querySelector('.lvl').hidden=true; return; }
+    if(!earsOn()){ msg('👪 Grown-up: point to each word as he reads, then hold the button.'); box.querySelector('.lvl').hidden=true; micRetry(box,()=>{ box.querySelector('.lvl').hidden=false; start(); }); return; }
     box.classList.add('on'); msg('Read each word out loud. I will follow along!'); startHelpTimer();
     if(S.ears==='words'&&SRC) startSR(); else startBursts(); };
   holdBtn(skip,1500,()=>finish('gu'));
@@ -910,7 +926,7 @@ function readAlong(host,sentence,o){
 /* ================= GAME ENGINE ================= */
 let G=null;
 function startMission(id){
-  ac();
+  ac(); if(micWanted()) getMic().catch(()=>{});
   const m=MBYID[id]; const level=S.levels[id]||1;
   G={id,m,level,round:0,firsts:0,earned:0,deck:BUILDERS[id].deck(level),prompt:null,ctx:{}};
   SCREEN='play';
@@ -920,6 +936,7 @@ function startMission(id){
    <div class="stage" id="stage"></div>
    <div class="fb"><div class="fbmsg" id="fbmsg" aria-live="polite"></div><button class="btn go" id="next" hidden>Next ▶</button></div>`;
   $('#homeb').onclick=home;
+  micChip();
   $('#hear').onclick=()=>{ if(G&&G.prompt){ if(G.rec) G.rec.h++; G.prompt(); } };
   $('#next').onclick=nextRound;
   window.scrollTo(0,0);
@@ -1643,6 +1660,7 @@ function grownups(){
     <div class="setting"><label>Memory Train: show the words on screen</label><button class="btn small toggle ${S.showWords?'on':''}" id="tw">${S.showWords?'On':'Off'}</button></div>
     <div class="setting"><label>Daily charge goal (mission minutes): <b>${S.timerMin?S.timerMin+' min':'Off'}</b>${S.timerMin?` <span class="hint">· today ${Math.floor(PL().used/60e3)} min${PL().full?', goal reached':''}; streak ${(S.streak&&S.streak.n)||0} days; prizes ${(S.prizes||[]).length}</span>`:''}</label><div class="lvpick">${[0,10,15,20,30].map(m=>`<button class="btn small ${S.timerMin===m?'on':''}" data-tm="${m}">${m?m:'Off'}</button>`).join('')}</div></div>
     <div class="setting"><label>🎤 Robot ears (microphone): <b>${{off:'Off',listen:'Listen for talking',words:'Listen + write down words'}[S.ears||'listen']}</b><br><span class="hint">Listen: the iPad only checks that he is talking. Nothing is recorded or sent anywhere. Listen + words: uses the iPad's speech recognition (Apple may process the audio), and the words it heard go into the progress report on this iPad. Recognition of children's speech is often wrong, so treat the words as a rough guide.</span></label><div class="lvpick">${[['off','Off'],['listen','Listen'],['words','+ Words']].map(([k,l])=>`<button class="btn small ${(S.ears||'listen')===k?'on':''}" data-ears="${k}">${l}</button>`).join('')}</div></div>
+    <p class="hint">🎤 The iPad may ask “Allow microphone?” once each time the game is opened. That is Apple’s rule for Home Screen web apps. The game asks when a mission starts, so be nearby to tap <b>Allow</b>. If he taps Don’t Allow, tap <b>🎤 Turn on robot ears</b> in the game. To skip the extra speech-recognition question, keep this on <b>Listen</b>.</p>
     ${micBlocked?`<p class="hint" style="color:var(--warm)">⚠️ The microphone is blocked, so talking checks are paused. On the iPad: in Safari tap <b>aA</b> (or the page menu) → <b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>, then reload. If you open the game from the Home Screen icon (no address bar), use iPad <b>Settings → Apps → Safari → Microphone → Allow</b>.</p>`:''}
     <div class="setting"><label>Test the microphone (have him say “hello robot”)</label><div id="mictest" style="flex:1 1 260px"></div></div>
     <div class="setting"><label>Sound effects</label><button class="btn small toggle ${S.sfx?'on':''}" id="ts">${S.sfx?'On':'Off'}</button></div>
@@ -1679,8 +1697,8 @@ function grownups(){
   $('#trate').onclick=()=>talk(['Hello builder! This is how fast I talk.']);
   $('#tw').onclick=()=>{ S.showWords=!S.showWords; save(); grownups(); };
   $('#ts').onclick=()=>{ S.sfx=!S.sfx; save(); grownups(); };
-  app.querySelectorAll('[data-ears]').forEach(b=>b.onclick=()=>{ S.ears=b.dataset.ears; micBlocked=false; save(); grownups(); });
-  { const mt=$('#mictest'); if(mt){ const bx=earsBox(mt,{say:'Say “hello robot!”',skipLabel:'Skip'}); const go=document.createElement('button'); go.className='btn small blue'; go.textContent='🎤 Start test'; go.onclick=()=>{ micBlocked=false; go.remove(); bx.start(); }; mt.prepend(go); } }
+  app.querySelectorAll('[data-ears]').forEach(b=>b.onclick=()=>{ S.ears=b.dataset.ears; micBlocked=false; if(S.ears==='off') releaseMic(); save(); grownups(); });
+  { const mt=$('#mictest'); if(mt){ const bx=earsBox(mt,{say:'Say “hello robot!”',skipLabel:'Skip'}); const go=document.createElement('button'); go.className='btn small blue'; go.textContent='🎤 Start test'; go.onclick=()=>{ ac(); go.remove(); getMic().then(()=>bx.start(),()=>bx.start()); }; mt.prepend(go); } }
   app.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{ S.timerMin=+b.dataset.tm; save(); updBatt(); grownups(); });
   app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ const [id,l]=b.dataset.lv.split(':'); S.levels[id]=+l; save(); grownups(); });
   let armed=false, armT;
