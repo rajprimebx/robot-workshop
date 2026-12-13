@@ -487,6 +487,42 @@ const FEELINGS = [
   F('sick',      '🤒', "{pet} has a tummy ache.",                   'water:💧:bring some water | pat:🫶:say, feel better!', 'tickle:🤭:tickle bunny\'s tummy | run:🏃:run away'),
 ];
 
+/* ---------- LETTER SOUNDS ----------
+   [ id, how a grown-up should say it, what the iPad voice says if no recording yet, a word ]
+   Pure sounds: no "uh" after p, t, k, b, d, g. Hold m, s, f, n, l, r, v, z. Short vowels.
+   Record each one in your own voice: grown-ups screen → Sounds.                      */
+const SOUND_LIST = [
+  ['p','a quiet puff of air, no "uh"','puh','pig'], ['a','short a, as in apple','aah','apple'], ['m','hold it: mmm','mmmm','moon'],
+  ['s','hold it: sss','sssss','sun'], ['t','a quiet tap, no "uh"','tuh','turtle'], ['i','short i, as in igloo','ih','igloo'],
+  ['n','hold it: nnn','nnnn','nose'], ['f','hold it: fff','fffff','fish'],
+  ['o','short o, as in hot','ah','octopus'], ['d','quick d, no "uh"','duh','dog'], ['c','/k/, as in cat, no "uh"','kuh','cat'],
+  ['h','just a breath','huh','hat'], ['l','hold it: lll','llll','lion'], ['g','/g/ as in goat, no "uh"','guh','goat'],
+  ['b','quick b, no "uh"','buh','ball'], ['r','hold it: rrr','rrrr','rabbit'], ['u','short u, as in up','uh','umbrella'],
+  ['e','short e, as in egg','eh','egg'], ['k','/k/, as in kite, no "uh"','kuh','kite'],
+  ['j','/j/, as in juice','juh','juice'], ['w','/w/, as in whale','wuh','whale'], ['v','hold it: vvv','vvvv','van'],
+  ['y','/y/, as in yo-yo','yuh','yo-yo'], ['z','hold it: zzz','zzzz','zebra'], ['x','/ks/, like the end of fox','ks','fox'],
+  ['q','/kw/, as in queen','kwuh','queen'],
+  ['sh','hold it: shhh','shhh','shoe'], ['th','tongue between teeth: th','thh','three'], ['ch','/ch/, as in cheese','chuh','cheese'],
+];
+const SOUND_SETS = [['p','a','m','s','t','i','n','f'], ['o','d','c','h','l','g'], ['b','r','u','e','k'], ['j','w','v','y','z','x','q']];
+const SOUND_ORDER = SOUND_SETS.flat();
+
+/* ---------- BUNNY'S SLOW TALK (blending) ----------
+   word, picture, parts separated by | . A part can be  letters=what the iPad voice says
+   Level 1: word parts   Level 2: first sound + the rest   Level 3: every sound             */
+const SLOW = {
+  1: [ ['rainbow','🌈','rain|bow'], ['sunflower','🌻','sun|flow|er'], ['cupcake','🧁','cup|cake'], ['popcorn','🍿','pop|corn'],
+       ['rabbit','🐰','rab|bit'], ['turtle','🐢','tur|tle'], ['banana','🍌','ba|na|na'], ['snowman','⛄','snow|man'],
+       ['butterfly','🦋','but|ter|fly'], ['teddy','🧸','ted|dy'], ['pancake','🥞','pan|cake'], ['ladybug','🐞','la|dy|bug'] ],
+  2: [ ['moon','🌙','m|oon'], ['sun','☀️','s|un=unn'], ['fish','🐟','f|ish'], ['cat','🐱','c|at'], ['dog','🐶','d|og'],
+       ['bed','🛏️','b|ed=ehd'], ['pig','🐷','p|ig=igg'], ['hat','🎩','h|at'], ['cake','🎂','c|ake'], ['boat','⛵','b|oat'],
+       ['mouse','🐭','m|ouse'], ['bat','🦇','b|at'], ['goat','🐐','g|oat'], ['log','🪵','l|og'] ],
+  3: [ ['sun','☀️','s|u|n'], ['moon','🌙','m|oo=ooo|n'], ['fish','🐟','f|i|sh'], ['nose','👃','n|o=oh|z'], ['cat','🐱','c|a|t'],
+       ['dog','🐶','d|o|g'], ['bug','🐛','b|u|g'], ['bed','🛏️','b|e|d'], ['pig','🐷','p|i|g'], ['hat','🎩','h|a|t'],
+       ['map','🗺️','m|a|p'], ['sit','🪑','s|i|t'] ],
+};
+const SLOW_FOILS = [ 'cup:🥤','bus:🚌','sock:🧦','mop:🧹','fox:🦊','net:🥅','box:📦','jam:🫙','key:🔑','bee:🐝','car:🚗','pan:🍳' ];
+
 /* ---------- FRIENDS (collectibles from Garden Party eggs) ---------- */
 const FRIENDS = [ 'puppy:🐶', 'kitten:🐱', 'fox:🦊', 'bear:🐻', 'panda:🐼', 'koala:🐨', 'tiger:🐯', 'lion:🦁', 'cow:🐮', 'piglet:🐷',
   'frog:🐸', 'monkey:🐵', 'chick:🐥', 'penguin:🐧', 'owl:🦉', 'duckling:🦆', 'unicorn:🦄', 'bumblebee:🐝', 'butterfly:🦋', 'ladybug:🐞',
@@ -525,7 +561,7 @@ const SHOP = [ // id, picture, words, price, kind (garden | wear:slot | toy:slot
 const PET_NAMES = [ 'Hoppy:🐇', 'Clover:🍀', 'Cocoa:🍫', 'Daisy:🌼' ];
 
 /* ---------- PRAISE (varied, for effort) ---------- */
-const PRAISE_FIRST = ['You did it, Priya!','Great listening, Priya!','Yay, Priya! That\'s it!','Wow, you\'re a super gardener, Priya!','{pet} is so proud of you!','High five, Priya!','Nice thinking, Priya!','You\'re so smart and kind, Priya!'];
+const PRAISE_FIRST = ['You did it, Priya!','Great listening, Priya!','Yay, Priya! That\'s it!','You looked so carefully, Priya!','{pet} is so proud of you!','High five, Priya!','Nice thinking, Priya!','You listened for the sound, Priya!'];
 const PRAISE_TRY   = ['You kept trying, Priya!','You didn\'t give up! Yay!','Good trying, Priya! You got it!','That\'s it! Trying again helps us learn!','You worked so hard on that one!'];
 const GENTLE       = ['Hmm, let\'s try another one.','Ooh, good try! Let\'s look again.','Almost! Let\'s try a different one.','Nice try, Priya!'];
 
@@ -547,11 +583,11 @@ function pairs(s){ return s.split(',').map(x=>{const [w,e]=x.trim().split(':');r
 const SPEED = Math.max(1, +(window.__PG_SPEED||1));   // tests run timers faster; 1 = real time
 const T = ms => ms / SPEED;
 const KEY = 'priyasGarden.v1';
-const ACT_IDS = ['rhyme','clap','sounds','letters','story','carrots','shapes','listen','freeze','feelings','tulips'];
-const START_UNLOCKED = ['rhyme','carrots','story','freeze','tulips'];
-const UNLOCK_ORDER = ['letters','shapes','feelings','sounds','clap','listen'];
-const CATS = {rhyme:'read',clap:'read',sounds:'read',letters:'read',story:'read',carrots:'math',shapes:'math',listen:'control',freeze:'control',feelings:'social',tulips:'speak'};
-const PATH = ['read','math','control','speak','read','social','math','read','control','speak'];
+const ACT_IDS = ['letters','slow','rhyme','clap','sounds','story','carrots','shapes','listen','freeze','feelings','tulips'];
+const START_UNLOCKED = ['letters','slow','rhyme','carrots','story','freeze','tulips'];
+const UNLOCK_ORDER = ['sounds','shapes','feelings','clap','listen'];
+const CATS = {slow:'read',rhyme:'read',clap:'read',sounds:'read',letters:'read',story:'read',carrots:'math',shapes:'math',listen:'control',freeze:'control',feelings:'social',tulips:'speak'};
+const PATH = ['read','read','math','read','speak','read','control','read','math','social'];
 
 function perAct(v){ const o={}; ACT_IDS.forEach(id=>o[id]=(typeof v==='function'?v():v)); return o; }
 function fresh(){
@@ -560,7 +596,7 @@ function fresh(){
     items:{}, days:{}, lastDay:null, streak:0, unlocked:START_UNLOCKED.slice(), demoSeen:{}, lastPlayed:{},
     roundsTotal:0, lockDay:null, unlockDay:null, partyDay:null, pathIdx:0, nextAct:'rhyme', sinceBreath:0,
     coachLog:[], rot:{}, storyIdx:0, sight:{}, storyDay:null, canMarks:{},
-    set:{ goal:15, rate:0.85, spanish:false, coachOn:true, tries:4, match:'normal', sfx:true } };
+    set:{ goal:15, rate:0.85, spanish:false, coachOn:true, coachMode:'gentle', tries:4, match:'easy', sfx:true } };
 }
 let S = fresh(), storageOK = true;
 function load(){
@@ -580,6 +616,7 @@ function load(){
     ['items','days','owned','wearing','demoSeen','lastPlayed','rot','sight','canMarks'].forEach(k=>{ if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k])) S[k]={}; });
     ['friends','coachLog','unlocked'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; });
     if(!S.unlocked.length) S.unlocked = START_UNLOCKED.slice();
+    ['letters','slow'].forEach(id=>{ if(!S.unlocked.includes(id)) S.unlocked.push(id); });
     if(!ACT_IDS.includes(S.nextAct)) S.nextAct='rhyme';
   }catch(e){ S = fresh(); }
 }
@@ -639,7 +676,7 @@ const SFX = {
   drum(){ tone(140,.18,'sine',0,.3); tone(90,.22,'sine',.02,.25); noise(.06,0,.25,900); },
   seed(){ [784,988,1175].forEach((f,i)=>tone(f,.12,'triangle',i*.07,.08)); },
   chime(){ [1047,1319,1568,2093].forEach((f,i)=>tone(f,.25,'sine',i*.06,.06)); },
-  buzz(){ tone(220,.15,'triangle',0,.04); tone(233,.15,'triangle',.05,.03); },
+  buzz(){ tone(330,.12,'sine',0,.04); },   // a soft boop, not a buzzer
   magic(){ [523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.2,'triangle',i*.07,.08)); },
 };
 /* simple looping music (Freeze Dance, Garden Party) */
@@ -715,6 +752,7 @@ function talk(list){
       const o = typeof it==='string' ? {t:it} : it;
       if(o.pause) return new Promise(r=>setTimeout(r,T(o.pause)));
       if(o.fn){ o.fn(); return; }
+      if(o.snd && CLIPS[o.snd]){ if(o.hl) o.hl.classList.add('lit'); return playClip(o.snd).then(()=>{ if(o.hl) o.hl.classList.remove('lit'); }); }
       if(o.es && !(S.set.spanish && ES_VOICE)) return;
       if(o.hl) o.hl.classList.add('lit');
       return sayOne(sp(o.t), o).then(()=>{ if(o.hl) o.hl.classList.remove('lit'); });
@@ -722,7 +760,41 @@ function talk(list){
   }
   return p.then(()=>{ if(id===talkId) setTalking(false); return id===talkId; });
 }
-function hush(){ talkId++; if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} } setTalking(false); $$('.card.lit').forEach(x=>x.classList.remove('lit')); }
+/* ---------- recorded letter sounds (stored only on this iPad, in IndexedDB) ---------- */
+const CLIPS = {}; const CLIPBLOBS = {};
+let clipAudio = null;
+function soundFallback(id){ const r = SOUND_LIST.find(x=>x[0]===id); return r ? r[2] : id; }
+function SND(id, extra){ return Object.assign({snd:id, t:soundFallback(id), r:0.8}, extra||{}); }
+function clipDB(){
+  return new Promise((res,rej)=>{
+    try{ const q = indexedDB.open('priyasGardenClips', 1);
+      q.onupgradeneeded = ()=>{ q.result.createObjectStore('clips'); };
+      q.onsuccess = ()=>res(q.result); q.onerror = ()=>rej(q.error);
+    }catch(e){ rej(e); }
+  });
+}
+async function loadClips(){
+  try{ const db = await clipDB();
+    await new Promise(res=>{ const tx=db.transaction('clips','readonly'), st=tx.objectStore('clips'), rq=st.openCursor();
+      rq.onsuccess = ()=>{ const cur=rq.result; if(cur){ setClip(cur.key, cur.value); cur.continue(); } else res(); };
+      rq.onerror = ()=>res(); });
+  }catch(e){}
+}
+function setClip(id, blob){ if(CLIPS[id]) try{ URL.revokeObjectURL(CLIPS[id]); }catch(e){} if(blob){ CLIPBLOBS[id]=blob; CLIPS[id]=URL.createObjectURL(blob); } else { delete CLIPS[id]; delete CLIPBLOBS[id]; } }
+async function saveClip(id, blob){ setClip(id, blob); try{ const db=await clipDB(); const tx=db.transaction('clips','readwrite'); blob ? tx.objectStore('clips').put(blob,id) : tx.objectStore('clips').delete(id); }catch(e){} }
+function playClip(id){
+  return new Promise(res=>{
+    let done=false; const fin=()=>{ if(!done){ done=true; res(); } };
+    try{
+      if(!clipAudio){ clipAudio = new Audio(); clipAudio.setAttribute('playsinline',''); }
+      clipAudio.onended = fin; clipAudio.onerror = fin;
+      clipAudio.src = CLIPS[id]; clipAudio.currentTime = 0;
+      const pr = clipAudio.play(); if(pr && pr.catch) pr.catch(fin);
+    }catch(e){ fin(); }
+    setTimeout(fin, T(3500));
+  });
+}
+function hush(){ try{ if(clipAudio) clipAudio.pause(); }catch(e){} talkId++; if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} } setTalking(false); $$('.card.lit').forEach(x=>x.classList.remove('lit')); }
 function setTalking(on){ speaking=on; $$('.bunny').forEach(b=>b.classList.toggle('talking',on)); }
 let audioUnlocked=false;
 function unlockAudio(){
@@ -1118,8 +1190,48 @@ ACTS.clap = { name:'Clap Garden', e:'🥁', cat:'read',
     }
   }};
 
+/* ---------- 2b. Bunny's Slow Talk (blending) ---------- */
+function slowParts(spec, lvl){
+  return spec.split('|').map(p=>{
+    const [letters, tts] = p.split('=');
+    if(lvl>=2 && SOUND_LIST.some(x=>x[0]===letters) && !(lvl===2 && p!==spec.split('|')[0])) return SND(letters, {r:0.7});
+    return {t: tts || letters, r:0.7};
+  });
+}
+function slowSay(parts, gap){ const out=[]; parts.forEach((x,i)=>{ out.push(x); if(i<parts.length-1) out.push({pause:gap}); }); return out; }
+function slowFoils(item, lvl, n){
+  const [w,,spec] = item; const ps = spec.split('|').map(x=>x.split('=')[0]);
+  const others = Object.values(SLOW).flat().filter(x=>x[0]!==w).map(x=>({w:x[0], e:x[1], p:x[2].split('|').map(y=>y.split('=')[0])}))
+    .concat(SLOW_FOILS.map(x=>{ const [fw,fe]=x.split(':'); return {w:fw, e:fe, p:[fw]}; }))
+    .filter((x,i,a)=>a.findIndex(y=>y.w===x.w)===i && x.w!==w);
+  const score = o=>{ if(lvl===1) return Math.random(); const end = o.w.slice(-2)===w.slice(-2) ? 2 : 0, beg = o.w[0]===w[0] ? 1 : 0; return end+beg+Math.random()*0.5; };
+  return others.sort((a,b)=>score(b)-score(a)).slice(0, n);
+}
+ACTS.slow = { name:'Bunny\'s Slow Talk', e:'🐌', cat:'read',
+  intro:() => `Welcome to Slow Talk! ${petName()} talks super slowly, like a snail. You put the sounds together and find the picture!`,
+  async run(c, lvl, R){
+    R.setN([4,5,5][lvl-1]);
+    const items = pickN(SLOW[lvl], R.n + 1);
+    for(let k = R.demo?-1:0; k < R.n; k++){
+      const demo = k<0; const it = items[k+1];
+      const [w, e, spec] = it;
+      const opts = shuffle([{w, e}, ...slowFoils(it, lvl, 2)]);
+      R.stage.innerHTML = `<div class="row">${bunnyHTML('idle')}<div class="card target" style="font-size:clamp(60px,9vmin,96px)">🐌</div></div>
+        <div class="row" id="ch">${opts.map(o=>card(o.w, o.e)).join('')}</div>`;
+      const els = cardsIn($('#ch'));
+      const parts = slowParts(spec, lvl), gap = lvl===1 ? 500 : 650;
+      const res = await choose(c, { els, order:[w], demo,
+        prompt:['I\'m talking slowly.', {pause:250}, ...slowSay(parts, gap), {pause:300}, 'Say it fast! Which picture is it?'],
+        hint:()=>['Listen again, super slowly.', ...slowSay(parts.map(x=>Object.assign({}, x, {r:0.55})), gap+250), {pause:250}, 'Now a little faster.', ...slowSay(parts, 250)],
+        reveal:()=>[...slowSay(parts, 250), {pause:150}, {t:w+'!', r:0.9}],
+        onStep:async()=>{ await c.say([...slowSay(parts, 300), {pause:150}, {t:w+'!', r:0.9}, rnd(['You put the sounds together!','You heard the whole word!','Slow talk, fast word. You got it!'])]); } });
+      if(demo){ demoDone('slow'); continue; }
+      await itemDone(c, R, res, 'blend:L'+lvl+':'+w);
+    }
+  }};
+
 /* ---------- 3. First Sound Flowers ---------- */
-function soundOfWord(w){ const s = FIRST_SOUNDS.find(x=>x.words.some(y=>y.w===w)); return s ? s.say : w[0]; }
+function soundOfWord(w){ const s = FIRST_SOUNDS.find(x=>x.words.some(y=>y.w===w)); return SND(s ? s.id : w[0]); }
 ACTS.sounds = { name:'First Sound Flowers', e:'🌼', cat:'read',
   intro:'Welcome to First Sound Flowers! Let\'s listen for the very first sound in a word.',
   async run(c, lvl, R){
@@ -1135,10 +1247,10 @@ ACTS.sounds = { name:'First Sound Flowers', e:'🌼', cat:'read',
       R.stage.innerHTML = `<div class="row"><div class="card target">🌼<small>👂</small></div></div><div class="row" id="ch">${opts.map(o=>card(o.w,o.e)).join('')}</div>`;
       const els = cardsIn($('#ch'));
       const res = await choose(c, { els, order:[cw.w], demo,
-        prompt:['Which one starts with', {t:s.say, r:0.8}, {pause:200}, ...namesList(opts.map(o=>o.w), opts.map(o=>els[o.w]))],
-        hint:key=>[`${key} starts with`, {t:soundOfWord(key), r:0.8}, `. We need`, {t:s.say, r:0.8}],
-        reveal:()=>[{t:s.say,r:0.8}, `${cw.w}! ${cw.w} starts with`, {t:s.say, r:0.8}],
-        onStep:async()=>{ await c.say([{t:s.say, r:0.8}, `... ${cw.w}!`]); } });
+        prompt:['Which one starts with', SND(s.id), {pause:200}, ...namesList(opts.map(o=>o.w), opts.map(o=>els[o.w]))],
+        hint:key=>[`${key} starts with`, soundOfWord(key), `. We need`, SND(s.id)],
+        reveal:()=>[SND(s.id), `${cw.w}! ${cw.w} starts with`, SND(s.id)],
+        onStep:async()=>{ await c.say([SND(s.id), `... ${cw.w}!`]); } });
       if(demo){ demoDone('sounds'); continue; }
       await itemDone(c, R, res, 'sound:'+s.id);
       if(k===1) await sayItWithMe(c, coachEntry(cw.w, cw.e), 'First Sound Flowers');
@@ -1157,31 +1269,121 @@ function letterPool(lvl){
   if(lvl===2) return restU.map(l=>({l,up:true})).concat(lowName, name.map(l=>({l,up:true})));
   return lowName.concat(rest.slice(0,8).map(l=>({l,up:false})));
 }
+/* letter-sound learning: which sounds she has met, spaced review boxes, real mastery bar */
+const BOX_GAP = [0, 0, 1, 2, 4, 7, 14];          // play days until the next review, by box (1–6)
+function playDayNo(){ return Object.keys(S.days).filter(d=>d<=today()).length; }
+function sndState(){ if(!S.snd || typeof S.snd!=='object') S.snd = {intro:[], introDay:null, box:{}, res:{}}; ['box','res'].forEach(k=>{ if(!S.snd[k]) S.snd[k]={}; }); if(!Array.isArray(S.snd.intro)) S.snd.intro=[]; return S.snd; }
+function sndRecord(id, first, nChoices){
+  const st = sndState(), b = st.box[id] || (st.box[id] = {b:1, due:0});
+  if(first){ b.b = Math.min(6, b.b+1); } else { b.b = 1; }
+  b.due = playDayNo() + BOX_GAP[b.b];
+  if(nChoices>=3){ const r = st.res[id] || (st.res[id]=[]); r.push({d:today(), f:first?1:0}); if(r.length>40) r.splice(0, r.length-40); }
+  save();
+}
+function sndMastered(id){   // ≥90% first-try on 3+ choices, across 3 separate days
+  const r = (sndState().res[id]||[]); const days = {};
+  r.forEach(x=>{ (days[x.d] = days[x.d] || [0,0]); days[x.d][0]+=x.f; days[x.d][1]++; });
+  const good = Object.values(days).filter(([f,n])=>n>=1 && f/n>=0.9).length;
+  const all = r.slice(-10); const acc = all.length ? all.reduce((t,x)=>t+x.f,0)/all.length : 0;
+  return good>=3 && acc>=0.9;
+}
+function sndAcc(id){ const r=(sndState().res[id]||[]).slice(-10); return r.length ? r.reduce((t,x)=>t+x.f,0)/r.length : null; }
+function newSoundDue(){
+  const st = sndState(); if(st.intro.length >= SOUND_ORDER.length) return null;
+  const next = SOUND_ORDER.find(x=>!st.intro.includes(x));
+  if(st.intro.length < 2) return st.introDay===today() && st.intro.length>=1 ? null : next;
+  if(st.introDay===today()) return null;
+  // a new sound every 2–3 play days, as long as the recent ones are mostly solid
+  const daysSince = Object.keys(S.days).filter(d=>st.introDay && d>st.introDay).length;
+  const recent = st.intro.slice(-3).map(sndAcc).filter(x=>x!==null);
+  const shaky = recent.filter(a=>a<0.6).length;
+  return (daysSince>=2 && shaky<=1) ? next : null;
+}
+function reviewPick(n){
+  const st = sndState(), day = playDayNo();
+  const due = st.intro.filter(id=>(st.box[id]?st.box[id].due:0) <= day).sort((a,b)=>(st.box[a]?st.box[a].b:1)-(st.box[b]?st.box[b].b:1));
+  const rest = st.intro.filter(id=>!due.includes(id)).sort((a,b)=>(st.box[a]?st.box[a].b:1)-(st.box[b]?st.box[b].b:1));
+  return due.concat(rest).slice(0, n);
+}
+const LMEMO = { s:'🐍', m:'⛰️', f:'🌸', p:'🐷', a:'🍎', t:'🐢', i:'🧊', n:'👃', o:'🐙', d:'🐶', c:'🐱', h:'🏠', l:'🦁', g:'🐐', b:'⚽', r:'🐰', u:'☂️', e:'🥚', k:'🪁', j:'🧃', w:'🐋', v:'🚐', y:'🪀', z:'🦓', x:'🦊', q:'👸' };
+const LMOVE = { s:'Wiggle like a snake!', m:'Rub your tummy: mmm!', f:'Blow on a flower!', p:'Pop your lips!', a:'Bite an apple!', t:'Tap your table!', n:'Touch your nose!', h:'Breathe on a window!', b:'Bounce a ball!', r:'Hop like a rabbit!' };
+function sndLetter(id, lower){ return lower ? id : id.toUpperCase(); }
+function letterCard(id, lower, pic){ // pic: 'big' picture behind, 'small' corner, 'none'
+  const ch = sndLetter(id, lower);
+  if(pic==='big') return `<div class="bfly" style="display:flex;flex-direction:column;align-items:center"><span class="letter">${ch}</span><span style="font-size:.5em">${LMEMO[id]||''}</span></div>`;
+  if(pic==='small') return `<div class="bfly" style="position:relative"><span class="letter">${ch}</span><span style="position:absolute;right:-18px;bottom:-14px;font-size:.3em;opacity:.7">${LMEMO[id]||''}</span></div>`;
+  return bfly(ch);
+}
+async function teachSound(c, R, id){
+  const L = LETTERS.find(x=>x.ch===id.toUpperCase());
+  R.stage.innerHTML = `<div class="row">${bunnyHTML('idle')}<div class="card big" id="tl">${letterCard(id, false, 'big')}</div></div>`;
+  const tl = $('#tl');
+  await c.say(['A new letter sound!', {t:`This is ${L.name}.`, r:0.85}, {t:`${L.name} says`, r:0.85}, SND(id), {pause:250}, SND(id), {t:`like ${L.w}!`, r:0.85}]);
+  tl.classList.add('pop');
+  if(LMOVE[id]) await c.say([LMOVE[id], SND(id)]);
+  await c.say(['Now you say it!', SND(id)]);
+  await c.wait(2200);
+  await c.say(['Great!']);
+  const st = sndState(); if(!st.intro.includes(id)){ st.intro.push(id); st.introDay = today(); st.box[id] = {b:1, due:0}; save(); }
+}
+async function soundQuiz(c, R, id, lvl, demo){
+  const st = sndState();
+  const pool = st.intro.length>=3 ? st.intro : st.intro.concat(['p','r','i','y','a'].filter(x=>!st.intro.includes(x)));
+  const n = lvl===1 ? 2 : 3;
+  const foils = pickN(pool.filter(x=>x!==id && !(x==='c'&&id==='k') && !(x==='k'&&id==='c')), n-1);
+  const opts = shuffle([id, ...foils]);
+  const lower = lvl===3 || (lvl===2 && Math.random()<0.5);
+  const pic = lvl===1 ? 'big' : lvl===2 ? 'small' : 'none';
+  R.stage.innerHTML = `<div class="row" id="ch">${opts.map(o=>card(o, letterCard(o, lower, pic))).join('')}</div>`;
+  const els = cardsIn($('#ch'));
+  const nameOf = k=>LETTERS.find(x=>x.ch===k.toUpperCase()).name;
+  const res = await choose(c, { els, order:[id], demo,
+    prompt:['Which letter says', SND(id), '?'],
+    hint:k=>[`That one is`, {t:nameOf(k), r:0.85}, '.', {t:nameOf(k), r:0.85}, 'says', SND(k), '. Find the letter that says', SND(id)],
+    reveal:()=>['Here it is!', {t:nameOf(id), r:0.85}, 'says', SND(id)],
+    onStep:async()=>{ await c.say([{t:nameOf(id), r:0.85}, 'says', SND(id), '!']); } });
+  if(!demo) sndRecord(id, res.first, n);
+  if(lvl===3 && !demo){ await c.say(['Can you say it too?', SND(id)]); await c.wait(1800); }
+  return res;
+}
+async function nameItem(c, R, lvl, demo){
+  const pool = letterPool(lvl);
+  const tgt = rnd(pool);
+  const chOf = x=>x.up ? x.l.ch : x.l.ch.toLowerCase();
+  const others = pickN(pool.filter(x=>x.l.ch!==tgt.l.ch), lvl===1?1:2);
+  const opts = shuffle([tgt, ...others]);
+  R.stage.innerHTML = `<div class="row" id="ch">${opts.map(o=>card(chOf(o), bfly(chOf(o)))).join('')}</div>`;
+  const els = cardsIn($('#ch'));
+  const size = (lvl===1) ? '' : (tgt.up ? 'big ' : 'little ');
+  const nameOf = key=>{ const L=LETTERS.find(x=>x.ch===key.toUpperCase()); return L?L.name:key; };
+  const idOf = key=>key.toLowerCase();
+  const res = await choose(c, { els, order:[chOf(tgt)], demo,
+    prompt:[`Find the ${size}letter`, {t:tgt.l.name, r:0.85}, '!'],
+    hint:key=>[`That's`, {t:nameOf(key), r:0.85}, '. It says', SND(idOf(key)), '. Let\'s find', {t:tgt.l.name, r:0.85}],
+    reveal:()=>[`Here it is!`, {t:tgt.l.name, r:0.85}],
+    onStep:async()=>{ await c.say([{t:tgt.l.name, r:0.85}, '!', {t:tgt.l.name, r:0.85}, 'says', SND(idOf(tgt.l.ch)), {pause:150}, SND(idOf(tgt.l.ch)), {t:tgt.l.w, r:0.85}, '!']); } });
+  return {res, key:'letter:'+chOf(tgt), word:tgt.l};
+}
 ACTS.letters = { name:'Letter Butterflies', e:'🦋', cat:'read',
-  intro:'Welcome to Letter Butterflies! Each butterfly has a letter. Let\'s find them!',
+  intro:'Welcome to Letter Butterflies! Every letter has a name and a sound. Let\'s learn them!',
   async run(c, lvl, R){
-    R.setN(lvl===3 ? 3 : [3,4][lvl-1]);
-    const pool = letterPool(lvl);
-    for(let k = R.demo?-1:0; k < R.n; k++){
-      const demo = k<0;
-      if(lvl===3 && k===0 && !demo){ const res = await buildName(c, R); await itemDone(c, R, res, 'name:build'); continue; }
-      const tgt = rnd(pool);
-      const chOf = x=>x.up ? x.l.ch : x.l.ch.toLowerCase();
-      const others = pickN(pool.filter(x=>x.l.ch!==tgt.l.ch), lvl===1?1:2);
-      const opts = shuffle([tgt, ...others]);
-      R.stage.innerHTML = `<div class="row" id="ch">${opts.map(o=>card(chOf(o), bfly(chOf(o)))).join('')}</div>`;
-      const els = cardsIn($('#ch'));
-      const size = (lvl===1) ? '' : (tgt.up ? 'big ' : 'little ');
-      const nameOf = key=>{ const L=LETTERS.find(x=>x.ch===key.toUpperCase()); return L?L.name:key; };
-      const soundOf = key=>{ const L=LETTERS.find(x=>x.ch===key.toUpperCase()); return L?L.sound:key; };
-      const res = await choose(c, { els, order:[chOf(tgt)], demo,
-        prompt:[`Find the ${size}letter`, {t:tgt.l.name, r:0.85}, '!'],
-        hint:key=>[`That's`, {t:nameOf(key), r:0.85}, `. It says ${soundOf(key)}.`, `Let's find`, {t:tgt.l.name, r:0.85}],
-        reveal:()=>[`Here it is!`, {t:tgt.l.name, r:0.85}],
-        onStep:async()=>{ await c.say([{t:tgt.l.name, r:0.85}, '!', {t:tgt.l.name, r:0.85}, `says ${tgt.l.sound}. ${tgt.l.sound}, ${tgt.l.w}!`]); } });
-      if(demo){ demoDone('letters'); continue; }
-      await itemDone(c, R, res, 'letter:'+chOf(tgt));
-      if(k===1) await sayItWithMe(c, coachEntry(tgt.l.w, tgt.l.e), 'Letter Butterflies');
+    const plan = [];
+    if(lvl===3 && S.roundsTotal%3===0) plan.push({t:'build'});
+    const nw = newSoundDue(); if(nw) plan.push({t:'teach', id:nw});
+    const st = sndState();
+    const nReview = Math.max(2, (lvl===1?3:4) - plan.length);
+    const pool = nw ? [nw, ...reviewPick(nReview-1).filter(x=>x!==nw)] : reviewPick(nReview);
+    pool.forEach(id=>plan.push({t:'quiz', id}));
+    if(plan.filter(x=>x.t==='quiz').length < 2) plan.push({t:'name'});
+    plan.push({t:'name'});
+    R.setN(plan.filter(x=>x.t!=='teach').length);
+    if(R.demo){ await nameItem(c, R, lvl, true); demoDone('letters'); }
+    let named = 0;
+    for(const it of plan){
+      if(it.t==='build'){ const res = await buildName(c, R); await itemDone(c, R, res, 'name:build'); }
+      else if(it.t==='teach'){ await teachSound(c, R, it.id); }
+      else if(it.t==='quiz'){ const res = await soundQuiz(c, R, it.id, lvl, false); await itemDone(c, R, res, 'lsound:'+it.id); }
+      else { const r = await nameItem(c, R, lvl, false); await itemDone(c, R, r.res, r.key); if(named++===0 && S.roundsTotal%2===0) await sayItWithMe(c, coachEntry(r.word.w, r.word.e), 'Letter Butterflies'); }
     }
   }};
 async function buildName(c, R){
@@ -1752,6 +1954,11 @@ function listenOnce(c, entry, ui){
 
 /* ---------- coaching moves ---------- */
 const CONT = ['m','s','f','l','r','n','v','z','sh','th'];
+function stretchItems(e, r){
+  const w = e.w.toLowerCase(), snd = e.sound || w[0];
+  if(w.startsWith(snd) && SOUND_LIST.some(x=>x[0]===snd)) return [SND(snd,{r}), {pause:150}, SND(snd,{r}), {pause:200}, {t:w, r}];
+  return [{t:stretchOf(e), r}];
+}
 function stretchOf(e){
   if(e.stretch) return e.stretch;
   const w = e.w.toLowerCase(), snd = e.sound || w[0];
@@ -1821,7 +2028,7 @@ async function doMove(c, ui, e, move){
   else if(move==='mouth' || move==='mouth2'){
     const type = MOUTH_TYPE[e.sound] || 'open';
     ui.mouth.innerHTML = mouthSVG(type);
-    await c.say(['Watch my mouth.', MOUTH_TIP[type], {t:stretchOf(e), r:0.55}, {pause:250}, {t:w, r:0.7}]);
+    await c.say(['Watch my mouth.', MOUTH_TIP[type], ...stretchItems(e, 0.55), {pause:250}, {t:w, r:0.7}]);
   }
   else if(move==='together'){
     await c.say(['Let\'s say it together! Ready?']); await c.wait(300);
@@ -1829,7 +2036,7 @@ async function doMove(c, ui, e, move){
     await c.say(['Yay! Now say it all by yourself:', {t:w, r:0.8}]); return [];
   }
   else if(move==='pieces'){ await c.say(['Tiny pieces. Listen:']); await showSylls(c, ui, splitPieces(w), 0.5); await c.say(['Now put them together:', {t:w, r:0.65}]); }
-  else if(move==='exaggerated'){ await c.say(['Super slow and big!', {t:stretchOf(e), r:0.45}, {pause:300}, {t:w, r:0.5}]); }
+  else if(move==='exaggerated'){ await c.say(['Super slow and big!', ...stretchItems(e, 0.45), {pause:300}, {t:w, r:0.5}]); }
   await c.say(turn);
   return [];
 }
@@ -1855,7 +2062,7 @@ async function coachWord(c, entry, actName){
     if(!coachAvailable()){
       await unscoredFallback(c, ui, e);
       log.helped = 'coach off'; log.note = !S.set.coachOn ? 'Word Coach turned off' : (!SR ? 'speech recognition not available' : 'offline or not allowed');
-      pushLog(log); addSeeds(1, ui.mic);
+      pushLog(log);
       return { helped:'coach off', tries:0 };
     }
     const rot = S.rot[e.w];
@@ -1895,6 +2102,7 @@ async function coachWord(c, entry, actName){
       silent=0;
       if(r.outcome==='catch'){
         log.catch++; catchRun++;
+        if(S.set.coachMode!=='coach'){ log.tries++; log.heard.push('(didn\'t catch)'); result = 'tried'; break; }
         if(catchRun<3){ await c.say(['Oops, my ears didn\'t catch that! Say it again:', {t:e.w, r:0.8}]); continue; }
         catchRun=0; log.tries++; log.heard.push('(didn\'t catch)'); idx++; needModel=true;
         if(log.catch>=9 && !log.heard.some(h=>h && h!=='(didn\'t catch)')){ log.note='the iPad kept not catching her voice'; break; }   // don't wear her out
@@ -1903,6 +2111,7 @@ async function coachWord(c, entry, actName){
       catchRun=0; log.tries++;
       log.heard.push(r.heard[0] || '');
       if(r.outcome==='match'){ result = HELPED[move] || move; break; }
+      if(S.set.coachMode!=='coach'){ result = 'tried'; break; }   // gentle mode: any real try counts
       idx++; needModel=true;
       if(idx < plan.length) await c.say([rnd(['Good try! Let\'s practice.','Ooh, so close! Let me help.','Nice trying! Watch me.'])]);
     }
@@ -1914,10 +2123,17 @@ async function coachWord(c, entry, actName){
       await c.say(['That\'s okay! We can say it another time.']);
       return { helped:'silent', tries:log.tries };
     }
-    if(result==='coach off'){ log.helped='coach off'; pushLog(log); addSeeds(1, ui.mic); return { helped:'coach off', tries:log.tries }; }
+    if(result==='coach off'){ log.helped='coach off'; pushLog(log); return { helped:'coach off', tries:log.tries }; }
+    if(result==='tried'){
+      log.helped = 'tried (not matched)'; pushLog(log);
+      ui.mic.classList.add('done'); ui.mic.textContent='🌼'; SFX.ok();
+      await c.say([rnd([`Great saying it, Priya! ${cap(e.w)}!`, `I love your big voice! ${cap(e.w)}!`, `Good trying! ${cap(e.w)}!`])]);
+      await c.wait(300);
+      return { helped:'tried', tries:log.tries };
+    }
     if(result){
       log.helped = result; delete S.rot[e.w]; pushLog(log);
-      ui.mic.classList.add('bloom','done'); ui.mic.textContent='🌸'; SFX.chime(); confetti(14); addSeeds(1, ui.mic);
+      ui.mic.classList.add('bloom','done'); ui.mic.textContent='🌸'; SFX.chime(); confetti(14);
       await c.say([rnd([`Yay! You said ${e.w}, Priya!`, `Perfect! ${cap(e.w)}! The tulip bloomed!`, `Wow, Priya! ${cap(e.w)}! I heard you!`])]);
       await c.wait(400);
       return { helped:result, tries:log.tries };
@@ -1927,7 +2143,7 @@ async function coachWord(c, entry, actName){
     const lastMove = plan[Math.max(0, Math.min(idx, plan.length)-1)];
     S.rot[e.w] = { step: lastMove==='first' ? 'slower' : lastMove, date: today(), e: e.e };
     pushLog(log);
-    ui.mic.classList.add('done'); ui.mic.textContent='🌼'; addSeeds(1, ui.mic);
+    ui.mic.classList.add('done'); ui.mic.textContent='🌼';
     await c.say(['Great practicing! We\'ll work on that one again later.']);
     return { helped:'moved on', tries:log.tries };
   } finally {
@@ -2111,6 +2327,7 @@ function gardenBedHTML(){
 }
 let greeted = false;
 async function homeScreen(c){
+  if(S.lastDay!==today()){ dayStart(); S.pathIdx = 0; S.nextAct = 'letters'; save(); }
   if(!S.nextAct || !S.unlocked.includes(S.nextAct)) S.nextAct = pickNext(null);
   const story = needStory();
   const next = S.nextAct;
@@ -2518,7 +2735,8 @@ const PARENT_NOTES = {
   rhyme:['Hearing rhymes (sound-alike word endings) is an early building block for reading.','Play “I spy something that rhymes with cat.” Read rhyming books like Dr. Seuss and pause before the rhyming word so she can fill it in.'],
   clap:['Breaking words into syllables (beats).','Clap or stomp names at dinner: “Pri-ya” (2 claps). Count beats in favorite foods: “ba-na-na.”'],
   sounds:['Hearing the first sound in a word (phonemic awareness), starting with m, s, f and the sounds in her name.','Say “m-m-moon” stretching the first sound. Play “I’m thinking of something that starts with sss…”.'],
-  letters:['Letter names and sounds, starting with P, R, I, Y, A, uppercase before lowercase. Level 3 builds PRIYA.','Point out letters from her name on signs and cereal boxes. Make letters with playdough. Trace letters in sand or on a foggy window.'],
+  slow:['Blending: the bunny says a word in slow pieces (rain... bow, then m... oon, then s-u-n) and she finds the picture. Putting sounds together is the core skill for reading.','Play "say it fast": say a word slowly ("/k/... /a/... /t/") and let her shout the word. Start with word parts like cup... cake.'],
+  letters:['Letter names and letter SOUNDS. Sounds come in small groups (p, a, m, s, t, i, n, f first), one new sound every 2–3 play days, with spaced review. Each new letter is shown with a picture (s with a snake). Record the sounds in your voice under Sounds.','Point out letters from her name on signs and cereal boxes. Make letters with playdough. Trace letters in sand or on a foggy window.'],
   story:['Listening to a story, answering who/what questions, and putting events in order. Words light up as they are read. Each day ends with the Magic Flower Story, where she finds her name and real words on the page and, at Level 3, reads short words out loud.','Read together daily and ask “What happened first? Then what?” Let her retell a story with toys.'],
   carrots:['One-to-one counting, seeing small amounts at a glance (subitizing), comparing more/less, numbers 1–10 at level 3.','Count stairs, snacks and toys, touching each one. Roll a die and say the number without counting. Ask “Who has more grapes?”'],
   shapes:['Shapes, AB and ABB patterns, sorting by color and size.','Hunt for circles and triangles on walks. Make patterns with blocks or snacks (cracker, cheese, cracker…). Sort laundry by color.'],
@@ -2539,7 +2757,7 @@ function pct(a,b){ return b ? Math.round(100*a/b)+'%' : '–'; }
 
 function coachSummary(){
   const L = S.coachLog;
-  const good = [...new Set(L.filter(x=>!['moved on','silent','coach off'].includes(x.helped)).map(x=>x.word))];
+  const good = [...new Set(L.filter(x=>!['moved on','silent','coach off','tried (not matched)'].includes(x.helped)).map(x=>x.word))];
   const working = Object.keys(S.rot);
   const missSounds = {};
   L.filter(x=>x.helped==='moved on').forEach(x=>{ const s=wordInfo(x.word).sound||x.word[0]; missSounds[s]=(missSounds[s]||0)+1; });
@@ -2565,10 +2783,34 @@ function copyText(text, statusEl){
   else fallback();
 }
 
+let recNow = null;
+async function recordSound(id, btn, done){
+  const stEl = $('#recst');
+  if(recNow){ recNow.stop(); return; }
+  if(!window.MediaRecorder || !navigator.mediaDevices){ if(stEl) stEl.textContent='Recording is not supported in this browser.'; return; }
+  try{
+    unlockAudio(); hush();
+    const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
+    const type = ['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>{ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } });
+    const mr = type ? new MediaRecorder(stream, {mimeType:type}) : new MediaRecorder(stream);
+    const chunks = [];
+    mr.ondataavailable = e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = async ()=>{
+      clearTimeout(mr._t); recNow = null; stream.getTracks().forEach(t=>t.stop());
+      const blob = new Blob(chunks, {type: mr.mimeType || type || 'audio/mp4'});
+      if(blob.size > 500){ await saveClip(id, blob); if(stEl) stEl.textContent = `Saved “${id}”. Playing it back…`; await playClip(id); }
+      else if(stEl) stEl.textContent = 'Nothing was recorded. Try again, closer to the iPad.';
+      done();
+    };
+    recNow = mr; mr.start(); btn.textContent = '■ Stop'; btn.classList.add('danger');
+    if(stEl) stEl.textContent = `Recording “${id}”… say just the sound.`;
+    mr._t = setTimeout(()=>{ try{ mr.stop(); }catch(e){} }, 3000);
+  }catch(e){ recNow = null; if(stEl) stEl.textContent = 'The microphone was not allowed. Tap Allow when Safari asks, or check Settings → Safari → Microphone.'; }
+}
 function openAdult(back){
   let tab = 'settings', resetArmed = false;
   const a = el(`<div id="adult"><header><h1>Grown-ups</h1>
-      <div class="tabs">${[['settings','Settings'],['progress','Progress'],['coach','Coach Log'],['notes','Parent Notes'],['reset','Reset']].map(([k,t])=>`<button data-t="${k}">${t}</button>`).join('')}</div>
+      <div class="tabs">${[['settings','Settings'],['sounds','Sounds'],['progress','Progress'],['coach','Coach Log'],['notes','Parent Notes'],['reset','Reset']].map(([k,t])=>`<button data-t="${k}">${t}</button>`).join('')}</div>
       <button class="done" id="adone">Done ▶️</button></header><div class="body scrollok" id="abody"></div></div>`);
   document.body.appendChild(a);
   $('#adone').onclick = ()=>{ a.remove(); save(); go(back==='start' ? 'start' : 'home'); };
@@ -2589,7 +2831,8 @@ function openAdult(back){
         <div class="setrow"><span>Sound effects & music</span>${seg('sfx',[[true,'On'],[false,'Off']],S.set.sfx)}</div>
         <h2>Word Coach</h2>
         <div class="setrow"><span>Word Coach</span>${seg('coachOn',[[true,'On'],[false,'Off']],S.set.coachOn)}</div>
-        <div class="setrow"><span>Tries per word</span>${seg('tries',[[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']],S.set.tries)}</div>
+        <div class="setrow"><span>Coach style</span>${seg('coachMode',[['gentle','Gentle'],['coach','Coach']],S.set.coachMode)}<span class="muted">Gentle (recommended): any real try counts, and a sparkle shows when the iPad matches the word. Speech recognition mishears young children often, so this never marks her wrong. Coach: repeats and coaches up to the tries below.</span></div>
+        <div class="setrow"><span>Tries per word (Coach style)</span>${seg('tries',[[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']],S.set.tries)}</div>
         <div class="setrow"><span>Matching</span>${seg('match',[['easy','Easy'],['normal','Normal']],S.set.match)}<span class="muted">Easy also accepts toddler versions (like “wabbit”) and close sound-alikes.</span></div>
         <div class="setrow"><span>Microphone test</span><button class="btn" id="mtest">🎤 Say “rabbit”</button><span id="mres" class="muted"></span></div>
         <div class="setrow"><span>Status</span><span class="muted">${SR?'Speech recognition is available.':'This browser has no speech recognition, so Word Coach runs without scoring.'} ${Coach.avail===false?'It stopped working this session (offline or not allowed), so words are not scored right now.':''}</span></div>
@@ -2611,6 +2854,9 @@ function openAdult(back){
         <h2>Letters she knows</h2><div class="chips">${LETTERS.map(L=>{ const u=S.items['letter:'+L.ch], l=S.items['letter:'+L.ch.toLowerCase()]; const k=x=>x&&x.first>=2&&x.first/x.seen>=0.75; const m=x=>x&&x.first>=1;
             return (k(u)||k(l)||m(u)||m(l)) ? `<span class="${k(u)||k(l)?'good':'mid'}">${L.ch}${k(l)?' / '+L.ch.toLowerCase():''}</span>` : ''; }).join('') || '<span>none yet</span>'}</div>
         <p class="muted">Green = found on the first try most of the time. Yellow = getting there.</p>
+        <h2>Letter sounds</h2><div class="chips">${sndState().intro.map(id=>`<span class="${sndMastered(id)?'good':'mid'}">${id} ${sndAcc(id)===null?'new':Math.round(sndAcc(id)*100)+'%'}</span>`).join('')||'<span>none yet</span>'}</div>
+        <p class="muted">Green = mastered (90% first try, 3 or more choices, on 3 separate days). A new sound is added every 2–3 play days while the recent ones stay solid.</p>
+        <h2>Blending (Slow Talk)</h2><div class="chips">${[1,2,3].map(l=>{ const it=Object.entries(S.items).filter(([k])=>k.startsWith('blend:L'+l+':')); const seen=it.reduce((t,[,v])=>t+v.seen,0), f=it.reduce((t,[,v])=>t+v.first,0); return seen?`<span class="${f/seen>=0.9?'good':'mid'}">Level ${l}: ${f}/${seen}</span>`:''; }).join('')||'<span>none yet</span>'}</div>
         <h2>Words she can read (Magic Flower Story)</h2><div class="chips">${Object.entries(S.sight).sort((a,b)=>b[1].first-a[1].first).map(([w,x])=>`<span class="${sightKnown(w)?'good':'mid'}">${esc(w)} ${x.first}/${x.seen}</span>`).join('')||'<span>none yet</span>'}</div>
         <p class="muted">Green = found or read on the first try most of the time. Level 1 finds her name and glowing words, Level 2 finds words with no glow, Level 3 also reads a short word out loud. Set it with the Story Time level.</p>
         <h2>Rhymes mastered</h2><div class="chips">${mastered('rhyme:').map(x=>`<span class="good">-${esc(x)}</span>`).join('')||'<span>none yet</span>'}</div>
@@ -2618,10 +2864,23 @@ function openAdult(back){
         <h2>Still tricky</h2><div class="chips">${struggles().map(x=>`<span class="mid">${esc(x)}</span>`).join('')||'<span>nothing stands out yet</span>'}</div>
         <p class="muted">“First-try” means she chose the right answer without a hint or the pointing hand.</p>`;
     }
+    else if(tab==='sounds'){
+      const st = sndState();
+      h += `<h2>Letter sounds in your voice</h2>
+        <p>The iPad voice can't say a clean /p/ without adding "uh", and that makes blending harder later. Record each sound once in your own voice and the bunny will use it everywhere.</p>
+        <p class="note"><b>How:</b> tap ● Record, say just the sound, then tap ■ Stop (it also stops by itself after 3 seconds). Hold mmm, sss, fff, nnn, lll, rrr, vvv, zzz for about a second. Make p, t, k, b, d, g a short quiet puff with no "uh". Use short vowels: a as in apple, i as in igloo, o as in hot, u as in up, e as in egg.<br><br>
+        <b>Where:</b> record in the same place she plays. If she opens the game from the Home Screen icon, record from the icon too, because Safari and the icon keep separate storage. The recordings stay on this iPad only and are never uploaded.</p>
+        <p><b>${Object.keys(CLIPS).length}</b> of ${SOUND_LIST.length} recorded. Start with the first group; she learns them in this order.</p>
+        ${SOUND_SETS.concat([['sh','th','ch']]).map((set,gi)=>`<h3>${gi<4?'Group '+(gi+1):'Extra sounds'}</h3><table><tr><th>Sound</th><th>How to say it</th><th>She knows it?</th><th></th></tr>${set.map(id=>{ const r=SOUND_LIST.find(x=>x[0]===id);
+          const known = st.intro.includes(id) ? (sndMastered(id)?'✅ mastered':(sndAcc(id)!==null?Math.round(sndAcc(id)*100)+'% first try':'learning')) : '<span class="muted">not yet</span>';
+          return `<tr><td style="font-size:22px;font-weight:800">${id.length>1?id:id.toUpperCase()+' '+id}</td><td>${esc(r[1])}<br><span class="muted">${esc(r[3])}</span></td><td>${known}</td>
+            <td style="white-space:nowrap"><button class="btn" data-play="${id}">▶</button> <button class="btn ${CLIPS[id]?'':'primary'}" data-rec="${id}">● Record</button> ${CLIPS[id]?`<button class="btn" data-del="${id}">✕</button> ✔︎`:''}</td></tr>`; }).join('')}</table>`).join('')}
+        <p id="recst" class="muted"></p>`;
+    }
     else if(tab==='coach'){
       const sm = coachSummary();
       h += `<h2>Summary</h2>
-        <div class="setrow"><span>Words said well</span><div class="chips">${sm.good.map(w=>`<span class="good">${esc(w)}</span>`).join('')||'<span>none yet</span>'}</div></div>
+        <div class="setrow"><span>Words the iPad matched</span><div class="chips">${sm.good.map(w=>`<span class="good">${esc(w)}</span>`).join('')||'<span>none yet</span>'}</div></div>
         <div class="setrow"><span>Working on</span><div class="chips">${sm.working.map(w=>`<span class="mid">${esc(w)}</span>`).join('')||'<span>none</span>'}</div></div>
         <div class="setrow"><span>Sounds that keep coming up</span><div class="chips">${sm.recurring.map(w=>`<span class="mid">${esc(w)}</span>`).join('')||'<span>none yet</span>'}</div></div>
         <p class="note">Some misses are just the iPad mishearing a small child, so a single miss means little. If the same sound keeps coming up over several weeks, it's worth mentioning to her pediatrician.</p>
@@ -2652,6 +2911,9 @@ function openAdult(back){
     }));
     const on = (id,fn)=>{ const x=$('#'+id,B); if(x) x.onclick=fn; };
     on('unlock', ()=>{ S.unlockDay=today(); save(); render(); });
+    $$('[data-play]',B).forEach(b=>b.onclick=()=>{ unlockAudio(); talk([SND(b.dataset.play)]); });
+    $$('[data-del]',B).forEach(b=>b.onclick=async()=>{ await saveClip(b.dataset.del, null); render(); });
+    $$('[data-rec]',B).forEach(b=>b.onclick=()=>recordSound(b.dataset.rec, b, render));
     on('openall', ()=>{ ACT_IDS.forEach(id=>{ if(!S.unlocked.includes(id)) S.unlocked.push(id); }); save(); render(); });
     on('mtest', ()=>{ unlockAudio(); micTest(t=>{ const r=$('#mres'); if(r) r.textContent=t; }); });
     on('copylog', ()=>copyText(coachLogText(), $('#copyst')));
@@ -2668,7 +2930,8 @@ function openAdult(back){
 load();
 window.addEventListener('error', e=>{ ERRORS.push(String(e.message||e)); });
 window.addEventListener('unhandledrejection', e=>{ const r=e.reason; if(r===ABORT || (r&&r.abort)) { e.preventDefault(); return; } ERRORS.push(String(r&&r.stack||r)); });
-window.PG = { get S(){ return S; }, set S(v){ S=v; }, go, ACTS, ERRORS, Coach, judge, coachWord, newCtx, wordInfo, coachLogText, openGate, save, load, fresh, today, isLocked, goalMet, get SCREEN(){ return SCREEN; }, get CTX(){ return CTX; } };
+loadClips();
+window.PG = { CLIPS, saveClip, sndState, newSoundDue, get S(){ return S; }, set S(v){ S=v; }, go, ACTS, ERRORS, Coach, judge, coachWord, newCtx, wordInfo, coachLogText, openGate, save, load, fresh, today, isLocked, goalMet, get SCREEN(){ return SCREEN; }, get CTX(){ return CTX; } };
 go('start');
 </script>
 </body>
