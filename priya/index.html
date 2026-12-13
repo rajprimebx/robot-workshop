@@ -553,6 +553,7 @@ function load(){
     const d = JSON.parse(raw), f = fresh();
     S = Object.assign(f, d);
     S.set = Object.assign(fresh().set, d.set||{});
+    S.set.spanish = false;   // language wing comes later as its own feature
     S.levels = Object.assign(perAct(1), d.levels||{});
     S.strong = Object.assign(perAct(0), d.strong||{});
     S.rough = Object.assign(perAct(0), d.rough||{});
@@ -2429,7 +2430,7 @@ function openAdult(back){
         <div class="setrow"><span>Unlock play for today</span><button class="btn primary" id="unlock" ${S.unlockDay===today()?'disabled':''}>${S.unlockDay===today()?'Unlocked for today':'Unlock now'}</button><span class="muted">Lets her keep playing for the rest of today. It locks again tomorrow when the goal is met.</span></div>
         <h2>Voice</h2>
         <div class="setrow"><span>Speech speed</span>${seg('rate',[[0.7,'Slow'],[0.85,'Normal'],[1,'Faster']],S.set.rate)}</div>
-        <div class="setrow"><span>Spanish words</span>${seg('spanish',[[false,'Off'],[true,'On']],S.set.spanish)}<span class="muted">${ES_VOICE?`Uses the voice “${esc(ES_VOICE.name)}”.`:'No Spanish (es-US or es-MX) voice found on this iPad, so Spanish words stay silent. You can add one in Settings → Accessibility → Spoken Content → Voices.'}</span></div>
+        
         <div class="setrow"><span>Sound effects & music</span>${seg('sfx',[[true,'On'],[false,'Off']],S.set.sfx)}</div>
         <h2>Word Coach</h2>
         <div class="setrow"><span>Word Coach</span>${seg('coachOn',[[true,'On'],[false,'Off']],S.set.coachOn)}</div>
