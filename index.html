@@ -51,6 +51,7 @@ header h1{font-size:clamp(26px,5vw,38px);flex:1 1 auto}
 .bfill{display:block;height:100%;width:0;background:#9aa6bd;border-radius:2px;transition:width .6s}
 .batt.mid .bfill{background:#ffd23f}
 .batt.hi .bfill{background:#7fe06a}
+.storybtn{display:block;width:100%;margin:10px 0 4px;font-size:clamp(19px,3.6vw,23px);animation:glowp 1.6s ease-in-out infinite}
 .batt.full .bfill{background:#3fe07a;box-shadow:0 0 8px #3fe07a}
 .batt.full{animation:glowp 1.6s ease-in-out infinite}
 @keyframes glowp{50%{box-shadow:0 0 0 3px rgba(255,210,63,.6)}}
@@ -305,6 +306,20 @@ main{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-ri
 .confetti i{position:absolute;top:-20px;font-style:normal;font-size:26px;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 
+/* charged robot flies */
+.flybot{position:relative;width:min(190px,46vw);margin:4px auto 34px;animation:liftoff 3.4s ease-in-out both,hover 1.3s ease-in-out 3.4s infinite alternate}
+.flybot svg{width:100%;height:auto;display:block;overflow:visible}
+.flybot .ghost{display:none}
+.flybot .thrust{position:absolute;left:50%;bottom:-34px;font-size:44px;line-height:1;transform:translateX(-50%) rotate(180deg);animation:flick .14s linear infinite alternate}
+.flysky{position:relative;overflow:hidden;border-radius:20px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.18),transparent 60%);padding-top:8px}
+.flysky .zip{position:absolute;font-size:22px;animation:zip 1.6s linear infinite;opacity:.8}
+@keyframes liftoff{0%{transform:translateY(40px) scale(.9)}20%{transform:translateY(46px) scale(.9)}45%{transform:translate(0,-30px) rotate(-6deg)}65%{transform:translate(34px,-60px) rotate(9deg)}82%{transform:translate(-30px,-40px) rotate(-8deg)}100%{transform:translate(0,-10px) rotate(0)}}
+@keyframes hover{from{transform:translateY(-10px)}to{transform:translateY(-24px)}}
+@keyframes flick{from{opacity:.75;transform:translateX(-50%) rotate(180deg) scaleY(.8)}to{opacity:1;transform:translateX(-50%) rotate(180deg) scaleY(1.15)}}
+@keyframes zip{from{transform:translateY(120px)}to{transform:translateY(-60px)}}
+#robotbox.flying .robot{animation:hover 1.4s ease-in-out infinite alternate}
+.flybadge{display:inline-block;background:var(--yellow);color:#3a2a00;font-family:var(--title);border-radius:999px;padding:3px 12px;font-size:16px;margin-top:4px}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -496,7 +511,7 @@ const BOOKS = [
   q:['Where did the bug hide?',[['☕','in a cup'],['🎩','in a hat'],['📦','in a box']]]},
  {id:'mud',lv:1,t:'Dad and the Mud',c:'🧹',pages:[['👨🧹','Dad has a mop.'],['🟫','Mud is on the mat.'],['👨🧹🟫','Dad can mop the mud.'],['🧒👨','I can help Dad mop.'],['🙌','The mat is not a mess. We did it!']],
   q:['What was on the mat?',[['🟫','mud'],['🥛','milk'],['🍓','jam']]]},
- {id:'trip',lv:2,t:'The Train Trip',c:'🚂',heart:['train'],pages:[['🧒🚂','This is Jack. Jack has a train.'],['🚂🚃🚃','The train has six red cars.'],['🚂⛰️','Chug, chug! The train went up the hill.'],['🚂🟫','Then it got stuck in the mud.'],['🧒🪵🚂','Jack got a stick and dug it out. Chug, chug!']],
+ {id:'trip',lv:2,t:'The Train Trip',c:'🚂',heart:['train','out'],pages:[['🧒🚂','This is Jack. Jack has a train.'],['🚂🚃🚃','The train has six red cars.'],['🚂⛰️','Chug, chug! The train went up the hill.'],['🚂🟫','Then it got stuck in the mud.'],['🧒🪵🚂','Jack got a stick and dug it out. Chug, chug!']],
   q:['How did Jack help the train?',[['🪵','He dug it out with a stick.'],['🎵','He sang to it.'],['💤','He went to bed.']]]},
  {id:'fish',lv:2,t:'Fish in a Dish',c:'🐟',pages:[['🧒🐟','Ben has a pet fish.'],['🐟🥣','The fish is in a big dish.'],['🐟💦','The fish can swish and swim.'],['🧒🍽️','Ben drops in lunch for the fish.'],['🐟😋','The fish gets the lunch. Yum! Then it does a flip.']],
   q:['Where does the fish live?',[['🥣','in a dish'],['🚢','on a ship'],['🐚','in a shell']]]},
@@ -512,13 +527,13 @@ const BOOKS = [
   q:['What did Bot do after he spilled?',[['🧹','He cleaned it up and tried again.'],['😭','He cried and quit.'],['😴','He went to sleep.']]]},
  {id:'rain',lv:3,t:'Rain Day',c:'🌧️',pages:[['🌧️','It is a gray day. Rain drips on the window.'],['🧒🏞️','Jay can not play in the park today.'],['⛺','So Jay makes a fort with a sheet and two chairs.'],['📖🐶','He reads a book in the fort with his dog.'],['🌈💦','When the rain stops, Jay and his dog run out to jump in the puddles!']],
   q:['What did Jay make on the rain day?',[['⛺','a fort'],['🎂','a cake'],['⛵','a boat']]]},
- {id:'rocket',lv:3,t:'The Rocket Ride',c:'🚀',pages:[['👧🤖🚀','Zoe and her robot build a rocket.'],['🚀🔥','Three, two, one, blast off! The rocket zooms up.'],['🌙⭐','They fly past the moon and wave at the stars.'],['🪐','Beep! The robot sees a green planet.'],['🏠🥪','They land, take a peek, and then fly home for lunch.']],
+ {id:'rocket',lv:3,t:'The Rocket Ride',c:'🚀',heart:['zoe'],pages:[['👧🤖🚀','Zoe and her robot build a rocket.'],['🚀🔥','Three, two, one, blast off! The rocket zooms up.'],['🌙⭐','They fly past the moon and wave at the stars.'],['🪐','Beep! The robot sees a green planet.'],['🏠🥪','They land, take a peek, and then fly home for lunch.']],
   q:['What did the robot see?',[['🪐','a green planet'],['🚗','a red car'],['🐟','a big fish']]]}
 ];
 const BKBYID = Object.fromEntries(BOOKS.map(b=>[b.id,b]));
 
 // Suggested rotation: Sunday=0 ... Saturday=6
-const WEEK = [['talk','pairs','books'],['bricks','train','books'],['code','factory','books'],['match','pairs','books'],['bricks','talk','books'],['code','train','books'],['match','factory','books']];
+const WEEK = [['talk','pairs'],['bricks','train'],['code','factory'],['match','pairs'],['bricks','talk'],['code','train'],['match','factory']];
 const DAYNAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 const PRAISE = ['Super builder!','Nice work!','You got it!','Gear-tastic!','Awesome engineering!','Bolts and bricks, yes!','Way to go!','Smart thinking!','Robot approved!','Excellent building!','Boom! Nailed it!','High five, builder!'];
@@ -679,17 +694,20 @@ function home(){
   app.innerHTML = `<div class="home">
    <section class="bpcard">
      <div class="bphead"><span>🛠️ Robot blueprint</span><span class="robotno">${S.robots?`Robots finished: ${S.robots}`:''}</span></div>
-     <div id="robotbox">${robotSVG()}</div>
+     <div id="robotbox" class="${S.timerMin&&PL().full?'flying':''}">${robotSVG()}</div>
+     ${S.timerMin&&PL().full?'<p class="center"><span class="flybadge">⚡ Charged today: your robot is flying!</span></p>':''}
      <p class="center" style="margin:4px 0 2px;font-family:var(--title);font-size:19px" id="robotmsg">${robotMsg(next)}</p>
    </section>
    <section>
      ${S.timerMin?`<div class="panel charge"><h2>⚡ Today's charge</h2>
-       <div class="cbar"><span id="chargebar" style="width:${Math.round(Math.min(1,PL().used/goalMs())*100)}%"></span></div>
-       <p class="hint" style="color:var(--ink)">${PL().full?`Fully charged today! 🎉 ${(S.streak&&S.streak.n>=2)?`🔥 ${S.streak.n} days in a row.`:''}`:`${Math.floor(PL().used/60e3)} of ${S.timerMin} minutes. Play missions to charge your robot: +1 gear at each lightning bolt, and a <b>mystery prize</b> when it is full!${(S.streak&&S.streak.n>=1&&S.streak.last!==dayKey())?` 🔥 Keep your ${S.streak.n}-day streak going!`:''}`}</p>
+       <div class="cbar"><span id="chargebar" style="width:0%"></span></div>
+       ${storyNeeded()?`<button class="btn go storybtn" data-story="1">📚 Final mission: read a story to fill your charge!</button>`:''}
+       <p class="hint" style="color:var(--ink)">${storyNeeded()?`You played all ${S.timerMin} minutes! Read one little book to finish charging and get your mystery prize.`:PL().full?`Fully charged today! 🎉 ${(S.streak&&S.streak.n>=2)?`🔥 ${S.streak.n} days in a row.`:''}`:`${Math.floor(PL().used/60e3)} of ${S.timerMin} minutes. Play missions to charge your robot: +1 gear at each lightning bolt. When the time is up, read a story to fill it and win a <b>mystery prize</b>!${(S.streak&&S.streak.n>=1&&S.streak.last!==dayKey())?` 🔥 Keep your ${S.streak.n}-day streak going!`:''}`}</p>
+       ${PL().full?`<button class="btn small" data-story="1">📚 Read another story</button>`:''}
        <div class="shelf"><span class="shlab">🏆 Prize shelf (${(S.prizes||[]).length}/${PRIZES.length}):</span>${(S.prizes||[]).length?(S.prizes||[]).map(x=>`<span class="prize" title="${esc(x)}">${x.split(' ')[0]}</span>`).join(''):'<span class="hint">Fill the charge to win your first prize!</span>'}</div>
      </div>`:''}
      <div class="panel"><h2>🚀 Missions</h2>
-       <div class="missions">${MISSIONS.map(m=>`<button class="mbtn" data-m="${m.id}">${today.includes(m.id)?'<span class="today">Today</span>':''}<span class="ic">${m.ic}</span><span><span class="nm">${m.name}</span><span class="lv">Level ${S.levels[m.id]}</span></span></button>`).join('')}</div>
+       <div class="missions">${MISSIONS.filter(m=>m.id!=='books'||!S.timerMin).map(m=>`<button class="mbtn" data-m="${m.id}">${today.includes(m.id)?'<span class="today">Today</span>':''}<span class="ic">${m.ic}</span><span><span class="nm">${m.name}</span><span class="lv">Level ${S.levels[m.id]}</span></span></button>`).join('')}</div>
      </div>
      <div class="panel"><h2>⚙️ Build parts</h2>
        <div class="parts">${PARTS.map(p=>{
@@ -704,6 +722,7 @@ function home(){
      <div class="toprow"><button class="btn" id="gu">👪 For grown-ups</button>${S.built.length===PARTS.length?'<button class="btn teal" id="newbot">🤖 Start a new robot</button>':''}</div>
    </section></div>`;
   app.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  app.querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>startMission('books'));
   updBatt();
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>build(b.dataset.part));
   app.querySelectorAll('[data-paint]').forEach(b=>b.onclick=()=>paint(b.dataset.paint));
@@ -741,30 +760,34 @@ function newRobot(){ S.robots=(S.robots||0)+1; S.built=[]; save(); home(); talk(
 /* ================= ROBOT CHARGE (daily play goal with rewards) ================= */
 const PRIZES=['🦖 T-Rex','🚀 Rocket','🛸 UFO','🏎️ Race car','🐉 Dragon','🦈 Shark','🚂 Steam train','🛰️ Satellite','🦾 Power arm','🌋 Volcano','🦕 Dino','🐙 Octopus','🦅 Eagle','🚁 Helicopter','🏰 Castle','💎 Gem','🧲 Magnet','🔭 Telescope','🪐 Planet','🌈 Rainbow','🦁 Lion','🐢 Turtle','🚜 Tractor','🛶 Canoe','🎸 Guitar','🏆 Gold cup','🦄 Unicorn','🐳 Whale','⚡ Lightning','👑 Crown'];
 const dayKey=d=>{ d=d||new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
-function PL(){ if(!S.play||S.play.day!==dayKey()) S.play={day:dayKey(),used:0,m1:0,m2:0,full:0}; return S.play; }
+function PL(){ if(!S.play||S.play.day!==dayKey()) S.play={day:dayKey(),used:0,m1:0,m2:0,tf:0,full:0}; return S.play; }
 const goalMs=()=>S.timerMin*60e3;
-let lastTouch=Date.now(), pendingCheer=null, pendingFull=null;
+let lastTouch=Date.now(), pendingCheer=null, pendingFull=null, pendingStory=false;
+// Story Shelf is the last step of the daily charge: when the minutes are done, he reads one book to fill the battery.
+const storyNeeded=()=>!!S.timerMin && PL().tf && !PL().full;
+const storyOpen=()=>!S.timerMin || PL().tf || PL().full;
 document.addEventListener('pointerdown',()=>{ lastTouch=Date.now(); },{capture:true,passive:true});
 function updBatt(){
   const b=$('#batt'); if(!b) return;
   if(!S.timerMin){ b.hidden=true; return; }
   b.hidden=false;
   const p=PL(), f=Math.min(1,p.used/goalMs());
-  b.className='batt'+(f>=1?' full':f>=.66?' hi':f>=.33?' mid':'');
-  $('#battfill').style.width=Math.round(f*100)+'%';
-  $('#battn').textContent = f>=1 ? 'Charged!' : `${Math.floor(p.used/60e3)}/${S.timerMin} min`;
+  const story=p.tf&&!p.full, shown=story?0.95:(p.full?1:Math.min(f,0.99));
+  b.className='batt'+(p.full?' full':f>=.66?' hi':f>=.33?' mid':'');
+  $('#battfill').style.width=Math.round(shown*100)+'%';
+  $('#battn').textContent = p.full ? 'Charged!' : story ? '📚 Story!' : `${Math.floor(p.used/60e3)}/${S.timerMin} min`;
   b.setAttribute('aria-label',`Robot charge: ${Math.floor(p.used/60e3)} of ${S.timerMin} minutes`);
-  const hp=$('#chargebar'); if(hp) hp.style.width=Math.round(f*100)+'%';
+  const hp=$('#chargebar'); if(hp) hp.style.width=Math.round(shown*100)+'%';
 }
 setInterval(()=>{
   // counts only while a mission is open, the screen is on, and he has touched it in the last 90 seconds
   if(!S.timerMin || document.hidden || !G || SCREEN!=='play' || Date.now()-lastTouch>90e3) return;
-  const p=PL(); if(p.full){ updBatt(); return; }
+  const p=PL(); if(p.full||p.tf){ updBatt(); return; }
   p.used+=1000;
   const f=p.used/goalMs();
   if(f>=1/3 && !p.m1){ p.m1=1; S.gears+=1; setGears(true); pendingCheer='Zap! My battery is one third charged. Plus one gear!'; toast('⚡ 1/3 charged! +1 ⚙️'); }
   if(f>=2/3 && !p.m2){ p.m2=1; S.gears+=1; setGears(true); pendingCheer='Zap zap! Two thirds charged. Plus one gear! Keep going!'; toast('⚡⚡ 2/3 charged! +1 ⚙️'); }
-  if(f>=1 && !p.full){ p.full=1; pendingFull=awardFull(); toast('⚡⚡⚡ FULLY CHARGED!'); }
+  if(f>=1 && !p.tf){ p.tf=1; save(); if(G&&G.id!=='books') pendingStory=true; toast('🔋 Almost charged! Last step: read a story 📚'); }
   if(p.used%10000===0) save();
   updBatt();
 },1000);
@@ -783,20 +806,36 @@ function awardFull(){
   save();
   return {prize,bonus,streak:st.n,sb};
 }
+function storyCall(cont){
+  hush(); SFX.built();
+  const ov=document.createElement('div'); ov.className='overlay';
+  ov.innerHTML=`<div class="charged">
+    <div class="bigbolt" aria-hidden="true">🔋📚</div>
+    <h2>Almost charged!</h2>
+    <p>You played all ${S.timerMin} minutes. Super builder!</p>
+    <p>Last step: read a little book to fill your battery and open your <b>mystery prize</b>!</p>
+    <div class="row" style="margin-top:12px"><button class="btn go" id="sgo">📚 Read a story now</button><button class="btn" id="slater">Finish this mission first</button></div></div>`;
+  document.body.appendChild(ov);
+  talk([`You played all ${S.timerMin} minutes! Last step: read a story to fill my battery and get your mystery prize!`]);
+  ov.querySelector('#sgo').onclick=()=>{ ov.remove(); hush(); G=null; startMission('books'); };
+  ov.querySelector('#slater').onclick=()=>{ ov.remove(); hush(); cont&&cont(); };
+}
 function showCharged(info,cont){
   hush(); confetti(); SFX.built();
   const ov=document.createElement('div'); ov.className='overlay';
   ov.innerHTML=`<div class="charged">
-    <div class="bigbolt" aria-hidden="true">🤖⚡</div>
+    <div class="flysky" aria-hidden="true"><span class="zip" style="left:12%">✨</span><span class="zip" style="left:80%;animation-delay:.5s">⭐</span><span class="zip" style="left:30%;animation-delay:1s">✨</span>
+      <div class="flybot">${robotSVG().replace('<rect width="320" height="380" fill="url(#bg)"/>','')}<span class="thrust">🔥</span></div></div>
     <h2>FULLY CHARGED!</h2>
-    <p>You played all ${S.timerMin} minutes today. Super builder!</p>
+    <p class="streak" style="margin-top:0">Your robot can FLY! 🚀</p>
+    <p>You played all ${S.timerMin} minutes and read a story today. Super builder!</p>
     <p class="earned">+${info.bonus} ⚙️${info.sb?` <span class="small">(includes +${info.sb} streak bonus)</span>`:''}</p>
     ${info.prize?`<div class="capsule"><button class="cap" id="cap" aria-label="Open the mystery capsule">🎁</button><p id="capt">Tap the mystery capsule!</p></div>`:'<p>You have every prize! Amazing!</p>'}
     ${info.streak>=2?`<p class="streak">🔥 ${info.streak} days in a row!</p>`:''}
     <div class="row" style="margin-top:12px"><button class="btn go" id="keep">Keep building ▶</button></div></div>`;
   document.body.appendChild(ov);
   const cap=ov.querySelector('#cap');
-  const say=[`Fully charged! You played all ${S.timerMin} minutes. Here are ${info.bonus} gears!`];
+  const say=[`Fully charged! Look, I can fly! You played all ${S.timerMin} minutes and read a story. Here are ${info.bonus} gears!`];
   if(info.streak>=2) say.push(`${info.streak} days in a row! Awesome!`);
   if(cap){ say.push('Tap the mystery capsule!'); cap.onclick=()=>{ if(cap.dataset.open) return; cap.dataset.open=1; cap.classList.add('open'); SFX.ok();
       setTimeout(()=>{ cap.textContent=info.prize.split(' ')[0]; ov.querySelector('#capt').textContent=`You got the ${info.prize.split(' ').slice(1).join(' ')}! It is on your prize shelf.`; talk([`You got the ${info.prize.split(' ').slice(1).join(' ')}! It goes on your prize shelf.`]); },500); }; }
@@ -854,7 +893,8 @@ async function listenFor(o){
   if(wordsOn() && !o.levelOnly){ try{ return await srListen(o,id); }catch(e){ if(id!==earsId) return {cancel:true}; } }
   const stream=await getMic();
   if(id!==earsId) return {cancel:true};
-  const ctx=ac(); const src=ctx.createMediaStreamSource(stream); const an=ctx.createAnalyser(); an.fftSize=1024; src.connect(an);
+  const ctx=ac(); if(!ctx) return {spoke:false,ms:0,text:''};
+  const src=ctx.createMediaStreamSource(stream); const an=ctx.createAnalyser(); an.fftSize=1024; src.connect(an);
   const buf=new Float32Array(an.fftSize);
   return new Promise(res=>{
     const t0=Date.now(); let base=0,nb=0,voiced=0,last=0,spoke=false;
@@ -905,7 +945,7 @@ function earsBox(host,o){
 }
 const normW=t=>String(t||'').toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean);
 // Words that sound the same: the speech recognizer may write "where" when he says "wear".
-const SAME={};[['wear','where','ware'],['there','their',"they're"],['to','too','two'],['for','four','fore'],['see','sea'],['ate','eight'],['right','write'],['no','know'],['hear','here'],['by','buy','bye'],['one','won'],['blue','blew'],['pair','pear'],['tail','tale'],['sun','son'],['meet','meat'],['be','bee'],['i','eye'],['knot','not'],['red','read'],['so','sew'],['rode','road'],['week','weak'],['hole','whole'],['night','knight']].forEach(g=>g.forEach(w=>SAME[w]=g[0]));
+const SAME={};[['wear','where','ware'],['there','their',"they're"],['to','too','two'],['for','four','fore'],['see','sea'],['ate','eight'],['right','write'],['no','know'],['hear','here'],['by','buy','bye'],['one','won'],['blue','blew'],['pair','pear'],['tail','tale'],['sun','son'],['meet','meat'],['be','bee'],['i','eye'],['knot','not'],['red','read'],['so','sew'],['rode','road'],['week','weak'],['hole','whole'],['night','knight'],['its',"it's"],['your',"you're"],['lets',"let's"],['new','knew'],['wood','would'],['made','maid'],['way','weigh']].forEach(g=>g.forEach(w=>SAME[w]=g[0]));
 const same=w=>SAME[w]||w;
 function clarity(text,target){ const tw=normW(target).map(same), hw=normW(text).map(same); if(!tw.length||!hw.length) return null; const pool=hw.slice(); let hit=0; tw.forEach(w=>{ const k=pool.indexOf(w); if(k>=0){ hit++; pool.splice(k,1); } }); return hit/tw.length; }
 function recClar(sc){ const r=G&&(G.rec||G.lastRec); if(r&&sc!=null){ r.x.clar=Math.max(r.x.clar||0,sc); save(); } }
@@ -1032,9 +1072,9 @@ function readAlong(host,sentence,o){
       if(busy||now<quietUntil){ run=0; sil=0; return; }
       const thr=Math.max(0.012,(base/Math.max(1,nb))*2.5+0.004);
       // Voice time adds up across short pieces (so sounding a word out counts as one word); a pause moves on.
-      const need=Math.min(320,Math.max(150,(tw[idx]||'').length*40));
+      const need=Math.min(360,Math.max(180,(tw[idx]||'').length*45));
       if(rms>thr){ run+=50; sil=0; lastTouch=now; }
-      else { sil+=50; if(run>=need && sil>=350){ run=0; advance(); } else if(sil>=2500) run=0; }
+      else { sil+=50; if(run>=need && sil>=450){ run=0; sil=0; advance(); } else if(sil>=2500) run=0; }
     },50);
   }
   const start=()=>{ if(done) return; go.hidden=true; stopAll(); myId=++earsId; t0=t0||Date.now(); lastAdv=Date.now(); quietUntil=0; paint();
@@ -1050,6 +1090,7 @@ function readAlong(host,sentence,o){
 /* ================= GAME ENGINE ================= */
 let G=null;
 function startMission(id){
+  if(id==='books' && !storyOpen()){ toast('📚 Story time unlocks when your charge minutes are done!'); return; }
   ac(); if(micWanted()) getMic().catch(()=>{});
   const m=MBYID[id]; const level=S.levels[id]||1;
   G={id,m,level,round:0,firsts:0,earned:0,deck:BUILDERS[id].deck(level),prompt:null,ctx:{}};
@@ -1073,6 +1114,7 @@ function nextRound(){
   if(!G) return;
   if(G.round>=6){ finish(); return; }
   if(G.round>0 && pendingFull){ const info=pendingFull; pendingFull=null; showCharged(info,nextRound); return; }
+  if(G.round>0 && pendingStory){ pendingStory=false; storyCall(nextRound); return; }
   G.round++; G.tries=0; G.stepMiss=0; G.revealed=false; G.locked=false; G.prompt=null;
   G.rec={t:Date.now(),m:G.id,lv:G.level,it:'',h:0,sl:0,mi:[],x:{}};
   stopEars(); G.tb=0; G.sayDone=0; G.sayOk=true;
@@ -1098,6 +1140,7 @@ function roundDone(sayList, opts){
   sayList=sayList||[];
   if(pendingCheer){ sayList=sayList.concat([pendingCheer]); pendingCheer=null; }
   if(pendingFull) sayList=sayList.concat(['My battery is full! Tap next for a surprise!']);
+  else if(pendingStory) sayList=sayList.concat(['My battery is almost full! Tap next.']);
   G.locked=true;
   const gain = opts.gain!=null ? opts.gain : (G.revealed?0:(G.tries===0?2:1));
   const first = opts.first!=null ? opts.first : (!G.revealed && G.tries===0);
@@ -1129,14 +1172,18 @@ function finish(){
   else { change='Keep building those skills!'; say='Keep building!'; }
   if(S.levels[id]!==lv){ S.lvlog.push({t:Date.now(),m:id,a:lv,b:S.levels[id],f}); if(S.lvlog.length>300) S.lvlog.shift(); }
   S.stats[id].missions=(S.stats[id].missions||0)+1;
+  if(id==='books' && storyNeeded()){ const p=PL(); p.full=1; pendingFull=awardFull(); say+=' Your battery is full!'; }
   save();
+  const needStory=storyNeeded();
   const earned=G.earned, name=G.m.name;
   G=null;
   const app=$('#app');
   app.innerHTML=`<div class="stage finish"><div class="big">🏆</div><h2>Mission complete!</h2>
     <p class="earned">+${earned} ⚙️</p><p>${esc(name)}: ${f} of 6 on the first try.</p><p>${esc(change)}</p>
-    <div class="row" style="margin-top:16px"><button class="btn go" id="tobuild">🛠️ Build my robot</button><button class="btn" id="again">🔁 Play again</button></div></div>`;
+    ${needStory?`<button class="btn go storybtn" id="tostory">📚 Final mission: read a story to fill your charge!</button>`:''}
+    <div class="row" style="margin-top:16px"><button class="btn ${needStory?'':'go'}" id="tobuild">🛠️ Build my robot</button><button class="btn" id="again">🔁 Play again</button></div></div>`;
   $('#tobuild').onclick=home; $('#again').onclick=()=>startMission(id);
+  if(needStory){ $('#tostory').onclick=()=>startMission('books'); say+=' Now read a story to fill my battery!'; }
   confetti(); SFX.built();
   talk([`Mission complete! You earned ${earned} gears.`, say]);
   if(pendingFull){ const info=pendingFull; pendingFull=null; setTimeout(()=>showCharged(info),2500); }
@@ -1851,7 +1898,7 @@ function grownups(){
      <li>Wait 5 seconds before you help. He needs extra time to find his words.</li>
      <li>Help with a hint, not the answer: “Say it slowly,” “Tap your arm for each sound,” “Say it back first.”</li>
      <li>Mistakes cost nothing. After two tries the game shows the answer and moves on.</li>
-     <li>The robot charges while he plays missions. The timer only counts while a mission is open and he is tapping, so leaving it idle does not count. He gets +1 gear at one third and two thirds, and when it is full: +5 gears, a mystery prize for his shelf, and a streak bonus for days in a row. Nothing locks; he can keep playing after it is full.</li>
+     <li>The robot charges while he plays missions. The timer only counts while a mission is open and he is tapping, so leaving it idle does not count. He gets +1 gear at one third and two thirds, When the minutes are done, the last step is <b>Story Shelf</b>: he reads one little book out loud, then gets +5 gears, a mystery prize and a streak bonus for days in a row. Story Shelf is not in the mission list while the charge goal is on; it opens as the final mission. Nothing locks; he can keep playing after it is full. If the charge goal is Off, Story Shelf shows as a normal mission.</li>
      <li>🎤 Robot ears: at each “say it” step the robot listens with the microphone. In Memory Train he must say the order back before the cars unlock, and in Sound Bricks he says the word slowly before dropping bricks. Each time the robot hears him he gets a +1 talking bonus. If the mic misses him, tap “👪 He said it.” The first time, Safari asks to use the microphone: tap Allow.</li>
      <li>Stop while he is still having fun. If he says “sheesh,” smile and take a short break.</li>
     </ul>
@@ -1919,7 +1966,7 @@ function grownups(){
 load();
 home();
 if(S.earCheck!==false && micWanted()) earsCheck();
-window.__RW = {BOOKS, HEART, earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
+window.__RW = {storyNeeded, BOOKS, HEART, earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
 }
 </script>
 
