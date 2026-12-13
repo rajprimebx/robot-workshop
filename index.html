@@ -320,6 +320,27 @@ main{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-ri
 #robotbox.flying .robot{animation:hover 1.4s ease-in-out infinite alternate}
 .flybadge{display:inline-block;background:var(--yellow);color:#3a2a00;font-family:var(--title);border-radius:999px;padding:3px 12px;font-size:16px;margin-top:4px}
 
+/* full-screen flight show */
+.sky{position:fixed;inset:0;z-index:40;overflow:hidden;background:radial-gradient(ellipse at 50% 115%,#4f86f0 0%,#1d3577 45%,#0a1030 100%);touch-action:none;cursor:pointer}
+.sky .st{position:absolute;border-radius:50%;background:#fff;animation:tw 1.4s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.15}}
+.sky .ground{position:absolute;left:-5%;right:-5%;bottom:-6vh;height:16vh;border-radius:50% 50% 0 0;background:linear-gradient(#3fae4f,#1f6b2b)}
+.sky .pad{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);width:min(240px,46vw);height:16px;border-radius:8px;background:#b0bec5;box-shadow:0 4px 0 #78909c}
+.flyer{position:absolute;left:0;top:0;will-change:transform;transform-origin:50% 55%}
+.flyer svg{width:100%;height:auto;display:block;overflow:visible}
+.flyer .ghost{display:none}
+.flyer .thrust{position:absolute;left:50%;bottom:-16%;font-size:min(13vw,72px);line-height:1;transform:translateX(-50%) rotate(180deg);animation:flick .12s linear infinite alternate;opacity:0;transition:opacity .2s}
+.flyer.on .thrust{opacity:1}
+.flyer.shake{animation:rumble .08s linear infinite}
+@keyframes rumble{0%{translate:-3px 0}50%{translate:3px 1px}100%{translate:-2px -1px}}
+.trail{position:absolute;left:0;top:0;pointer-events:none;font-size:min(7vw,30px);line-height:1;animation:trailfade 1s ease-out forwards}
+@keyframes trailfade{from{opacity:1;transform:var(--p) scale(1)}to{opacity:0;transform:var(--p) translateY(50px) scale(.25) rotate(90deg)}}
+.skytext{position:absolute;left:0;right:0;top:8%;text-align:center;font-family:var(--title);font-size:clamp(44px,10vw,96px);line-height:1.05;color:#ffd23f;text-shadow:0 5px 0 #b57f00,0 0 30px rgba(255,210,63,.6);pointer-events:none;padding:0 12px}
+.skytext.pop{animation:popin .55s cubic-bezier(.2,1.7,.4,1)}
+@keyframes popin{from{transform:scale(.2) rotate(-8deg);opacity:0}to{transform:scale(1);opacity:1}}
+.skyhint{position:absolute;bottom:10px;right:14px;color:rgba(255,255,255,.5);font-size:14px}
+.flyagain{margin-top:6px}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -609,6 +630,15 @@ const SFX = {
   built(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.18,'triangle',i*.08,.13)); tone(1568,.4,'sine',.45,.08); },
   show(){ tone(587,.18,'sine',0,.1); tone(698,.25,'sine',.15,.1); }
 };
+// Noise sounds for the flight show: a rocket rumble and swooshes.
+function noise(dur,f0,f1,vol,type){ const a=ac(); if(!a||!S.sfx) return; try{
+  const n=Math.floor(a.sampleRate*dur), buf=a.createBuffer(1,n,a.sampleRate), d=buf.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
+  const src=a.createBufferSource(); src.buffer=buf; const f=a.createBiquadFilter(); f.type=type||'bandpass'; f.Q.value=1.2;
+  const t=a.currentTime; f.frequency.setValueAtTime(f0,t); f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g=a.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+dur*0.25); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f); f.connect(g); g.connect(a.destination); src.start(t); src.stop(t+dur+0.05); }catch(e){} }
+const whoosh=()=>noise(0.7,300,2400,0.25);
+const rumble=()=>noise(1.6,90,260,0.35,'lowpass');
 
 /* speech */
 let botTalk=0, VOICE=null, talkId=0, synthOK = 'speechSynthesis' in window;
@@ -695,7 +725,7 @@ function home(){
    <section class="bpcard">
      <div class="bphead"><span>🛠️ Robot blueprint</span><span class="robotno">${S.robots?`Robots finished: ${S.robots}`:''}</span></div>
      <div id="robotbox" class="${S.timerMin&&PL().full?'flying':''}">${robotSVG()}</div>
-     ${S.timerMin&&PL().full?'<p class="center"><span class="flybadge">⚡ Charged today: your robot is flying!</span></p>':''}
+     ${S.timerMin&&PL().full?'<p class="center"><span class="flybadge">⚡ Charged today!</span> <button class="btn small" id="flyhome">🚀 Watch it fly</button></p>':''}
      <p class="center" style="margin:4px 0 2px;font-family:var(--title);font-size:19px" id="robotmsg">${robotMsg(next)}</p>
    </section>
    <section>
@@ -727,6 +757,7 @@ function home(){
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>build(b.dataset.part));
   app.querySelectorAll('[data-paint]').forEach(b=>b.onclick=()=>paint(b.dataset.paint));
   $('#gu').onclick=grownups;
+  { const fh=$('#flyhome'); if(fh) fh.onclick=()=>flightShow(); }
   const nb=$('#newbot'); if(nb) nb.onclick=newRobot;
   setGears();
   window.scrollTo(0,0);
@@ -806,6 +837,70 @@ function awardFull(){
   save();
   return {prize,bonus,streak:st.n,sb};
 }
+
+/* ================= FLIGHT SHOW (the end reward) ================= */
+// His own robot blasts off and flies around the whole screen: zig-zag, circles, figure eight, loop-de-loop, swoop and spin.
+function flightShow(done){
+  const fin=()=>{ done&&done(); };
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ fin(); return; }
+  hush();
+  const ov=document.createElement('div'); ov.className='sky';
+  let st=''; for(let i=0;i<46;i++){ const z=1+Math.random()*2.5; st+=`<i class="st" style="left:${Math.random()*100}%;top:${Math.random()*80}%;width:${z}px;height:${z}px;animation-delay:${(Math.random()*1.4).toFixed(2)}s"></i>`; }
+  ov.innerHTML=`${st}<div class="ground"></div><div class="pad"></div><div class="skytext" id="skytext"></div>
+    <div class="flyer" id="flyer">${robotSVG().replace('<rect width="320" height="380" fill="url(#bg)"/>','')}<span class="thrust">🔥</span></div><div class="skyhint" id="skyhint" hidden>Tap to skip</div>`;
+  document.body.appendChild(ov);
+  const fl=ov.querySelector('#flyer'), tx=ov.querySelector('#skytext');
+  let alive=true, raf=0, timers=[];
+  const later=(fn,ms)=>timers.push(setTimeout(()=>{ if(alive) fn(); },ms));
+  const label=t=>{ tx.textContent=t; tx.classList.remove('pop'); void tx.offsetWidth; tx.classList.add('pop'); };
+  const end=()=>{ if(!alive) return; alive=false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); hush(); ov.remove(); fin(); };
+  later(()=>{ ov.querySelector('#skyhint').hidden=false; ov.onclick=end; },4000);
+  const W=()=>innerWidth, H=()=>innerHeight, SZ=()=>Math.round(Math.min(W(),H())*0.33);
+  const place=(x,y,ang,sc)=>{ const z=SZ(); fl.style.width=z+'px'; fl.style.transform=`translate(${x-z/2}px,${y-z*0.6}px) rotate(${ang}deg) scale(${sc||1})`; };
+  const padY=()=>H()-H()*0.07-SZ()*0.62;
+  place(W()/2,padY(),0,1);
+  // countdown on the launch pad
+  fl.classList.add('shake'); rumble();
+  [['3','Three!'],['2','Two!'],['1','One!']].forEach(([n,w],i)=>later(()=>{ label(n); talk([w]); tone(440+i*110,.18,'square',0,.07); },i*800));
+  later(()=>{ label('BLAST OFF! 🚀'); talk(['Blast off!']); fl.classList.remove('shake'); fl.classList.add('on'); rumble(); start(); },2400);
+  const lerp=(a,b,u)=>a+(b-a)*u, eio=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, eout=u=>1-Math.pow(1-u,3);
+  const tri=v=>{ const f=v-Math.floor(v); return f<.25?f*4:f<.75?2-f*4:f*4-4; };
+  function segs(){
+    const w=W(),h=H(),cx=w/2,cy=h*0.47,R=Math.min(w,h)*0.3,ax=w*0.33,r=R*0.55;
+    return [
+      {d:1100,f:u=>[cx,lerp(padY(),cy+h*0.22,eout(u))]},
+      {d:1900,say:'Zig-zag!',f:u=>[cx+ax*tri(u*3),lerp(cy+h*0.22,cy-h*0.2,u)]},
+      {d:2600,say:'Round and round!',f:u=>{ const t=-Math.PI/2+u*4*Math.PI; return [cx+R*Math.cos(t),cy+R*Math.sin(t)]; }},
+      {d:2300,say:'Figure eight!',f:u=>{ const t=u*2*Math.PI; return [cx+ax*Math.sin(t),cy+R*0.85*Math.sin(2*t)]; }},
+      {d:1400,say:'Loop-de-loop!',spin:360,f:u=>{ const t=Math.PI/2-u*2*Math.PI; return [cx+r*Math.cos(t),cy-r+r*Math.sin(t)]; }},
+      {d:1500,say:'Wheee!',f:u=>{ const q=eio(u), a=[cx,cy], b=[w*0.06,h*0.92], c=[w*0.92,h*0.12]; return [(1-q)*(1-q)*a[0]+2*(1-q)*q*b[0]+q*q*c[0],(1-q)*(1-q)*a[1]+2*(1-q)*q*b[1]+q*q*c[1]]; }},
+      {d:1200,say:'Super spin!',spin:720,f:u=>[lerp(w*0.92,w*0.1,u),h*0.12+Math.sin(Math.PI*u)*h*0.1]},
+      {d:1500,say:'Ta-da! 🎉',grow:0.35,f:u=>{ const q=eio(u); return [lerp(w*0.1,cx,q),lerp(h*0.12,cy,q)]; }}
+    ];
+  }
+  function start(){
+    let t0=performance.now(), last=null, lastTrail=0, segI=-1, prevEnd=null, segStart=null;
+    const total=segs().reduce((a,s)=>a+s.d,0);
+    const tick=now=>{
+      if(!alive) return;
+      const S2=segs(); let el=now-t0, i=0, acc=0;
+      while(i<S2.length-1 && el>acc+S2[i].d){ acc+=S2[i].d; i++; }
+      const sg=S2[i], u=Math.min(1,(el-acc)/sg.d);
+      if(i!==segI){ prevEnd=last?[last[0],last[1]]:null; segI=i; if(sg.say){ label(sg.say); if(i>0) whoosh(); if(sg.say==='Wheee!') talk(['Wheee!']); } }
+      let [x,y]=sg.f(u);
+      if(prevEnd && u<0.18){ const k=eio(u/0.18); x=lerp(prevEnd[0],x,k); y=lerp(prevEnd[1],y,k); }
+      const vx=last?x-last[0]:0, tilt=Math.max(-28,Math.min(28,vx*1.6));
+      const spin=(sg.spin||0)*eio(u), sc=1+(sg.grow||0)*eio(u);
+      place(x,y,tilt+spin,sc);
+      if(now-lastTrail>45){ lastTrail=now; const z=SZ(), sp=document.createElement('span'); sp.className='trail'; sp.textContent=rnd(['✨','⭐','💫','✨','🔥','🌟']);
+        sp.style.setProperty('--p',`translate(${x-12+(Math.random()*20-10)}px,${y+z*0.55}px)`); sp.addEventListener('animationend',()=>sp.remove()); ov.appendChild(sp); }
+      last=[x,y];
+      if(el>=total){ fl.classList.remove('on'); confetti(); SFX.built(); talk(['I can fly! Thank you for charging me up!']); later(end,1800); return; }
+      raf=requestAnimationFrame(tick);
+    };
+    raf=requestAnimationFrame(tick);
+  }
+}
 function storyCall(cont){
   hush(); SFX.built();
   const ov=document.createElement('div'); ov.className='overlay';
@@ -820,8 +915,9 @@ function storyCall(cont){
   ov.querySelector('#sgo').onclick=()=>{ ov.remove(); hush(); G=null; startMission('books'); };
   ov.querySelector('#slater').onclick=()=>{ ov.remove(); hush(); cont&&cont(); };
 }
-function showCharged(info,cont){
-  hush(); confetti(); SFX.built();
+function showCharged(info,cont){ flightShow(()=>chargedCard(info,cont)); }
+function chargedCard(info,cont){
+  hush(); SFX.built();
   const ov=document.createElement('div'); ov.className='overlay';
   ov.innerHTML=`<div class="charged">
     <div class="flysky" aria-hidden="true"><span class="zip" style="left:12%">✨</span><span class="zip" style="left:80%;animation-delay:.5s">⭐</span><span class="zip" style="left:30%;animation-delay:1s">✨</span>
@@ -832,7 +928,7 @@ function showCharged(info,cont){
     <p class="earned">+${info.bonus} ⚙️${info.sb?` <span class="small">(includes +${info.sb} streak bonus)</span>`:''}</p>
     ${info.prize?`<div class="capsule"><button class="cap" id="cap" aria-label="Open the mystery capsule">🎁</button><p id="capt">Tap the mystery capsule!</p></div>`:'<p>You have every prize! Amazing!</p>'}
     ${info.streak>=2?`<p class="streak">🔥 ${info.streak} days in a row!</p>`:''}
-    <div class="row" style="margin-top:12px"><button class="btn go" id="keep">Keep building ▶</button></div></div>`;
+    <div class="row" style="margin-top:12px"><button class="btn go" id="keep">Keep building ▶</button><button class="btn flyagain" id="flyagain">🚀 Fly again!</button></div></div>`;
   document.body.appendChild(ov);
   const cap=ov.querySelector('#cap');
   const say=[`Fully charged! Look, I can fly! You played all ${S.timerMin} minutes and read a story. Here are ${info.bonus} gears!`];
@@ -840,6 +936,7 @@ function showCharged(info,cont){
   if(cap){ say.push('Tap the mystery capsule!'); cap.onclick=()=>{ if(cap.dataset.open) return; cap.dataset.open=1; cap.classList.add('open'); SFX.ok();
       setTimeout(()=>{ cap.textContent=info.prize.split(' ')[0]; ov.querySelector('#capt').textContent=`You got the ${info.prize.split(' ').slice(1).join(' ')}! It is on your prize shelf.`; talk([`You got the ${info.prize.split(' ').slice(1).join(' ')}! It goes on your prize shelf.`]); },500); }; }
   ov.querySelector('#keep').onclick=()=>{ ov.remove(); setGears(true); updBatt(); if(cont) cont(); };
+  ov.querySelector('#flyagain').onclick=()=>flightShow();
   talk(say);
 }
 
@@ -1966,7 +2063,7 @@ function grownups(){
 load();
 home();
 if(S.earCheck!==false && micWanted()) earsCheck();
-window.__RW = {storyNeeded, BOOKS, HEART, earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
+window.__RW = {flightShow, storyNeeded, BOOKS, HEART, earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
 }
 </script>
 
