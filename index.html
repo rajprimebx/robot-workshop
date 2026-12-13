@@ -852,7 +852,10 @@ function earsBox(host,o){
   return {start,box};
 }
 const normW=t=>String(t||'').toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean);
-function clarity(text,target){ const tw=normW(target), hw=normW(text); if(!tw.length||!hw.length) return null; const pool=hw.slice(); let hit=0; tw.forEach(w=>{ const k=pool.indexOf(w); if(k>=0){ hit++; pool.splice(k,1); } }); return hit/tw.length; }
+// Words that sound the same: the speech recognizer may write "where" when he says "wear".
+const SAME={};[['wear','where','ware'],['there','their',"they're"],['to','too','two'],['for','four','fore'],['see','sea'],['ate','eight'],['right','write'],['no','know'],['hear','here'],['by','buy','bye'],['one','won'],['blue','blew'],['pair','pear'],['tail','tale'],['sun','son'],['meet','meat'],['be','bee'],['i','eye'],['knot','not'],['red','read'],['so','sew'],['rode','road'],['week','weak'],['hole','whole'],['night','knight']].forEach(g=>g.forEach(w=>SAME[w]=g[0]));
+const same=w=>SAME[w]||w;
+function clarity(text,target){ const tw=normW(target).map(same), hw=normW(text).map(same); if(!tw.length||!hw.length) return null; const pool=hw.slice(); let hit=0; tw.forEach(w=>{ const k=pool.indexOf(w); if(k>=0){ hit++; pool.splice(k,1); } }); return hit/tw.length; }
 function recClar(sc){ const r=G&&(G.rec||G.lastRec); if(r&&sc!=null){ r.x.clar=Math.max(r.x.clar||0,sc); save(); } }
 function holdBtn(btn,ms,fn){ let t=null; const label=btn.innerHTML;
   const cancel=()=>{ if(t){ clearTimeout(t); t=null; btn.innerHTML=label; btn.classList.remove('holding'); } };
@@ -933,6 +936,8 @@ function readAlong(host,sentence,o){
     <div class="lvl" aria-hidden="true"><span></span></div>
     <div class="row"><button class="btn small blue" data-e="go" hidden>🎤 Start reading</button><button class="btn small gu" data-e="skip">👪 Grown-up: hold if he read it</button></div></div>`;
   const box=host.querySelector('.readalong'), wb=[...box.querySelectorAll('.raw')], msg=t=>box.querySelector('.earmsg').textContent=t, bar=box.querySelector('.lvl span'), go=box.querySelector('[data-e=go]'), skip=box.querySelector('[data-e=skip]');
+  // Read-along always follows his voice, not speech recognition: recognition often misses a child saying one word at a time (and drops short words like "the").
+  const useSR=false;
   let wordHelps=0, idx=0, done=false, helps=0, t0=0, lastAdv=0, quietUntil=0, heard='', myId=0, helpT=null, stream=null, rec=null;
   const paint=()=>wb.forEach((b,i)=>{ b.classList.toggle('ok',i<idx); b.classList.toggle('cur',i===idx); });
   const stopAll=()=>{ myId=++earsId; clearInterval(helpT); helpT=null; stream=null; if(rec){ try{ rec.abort(); }catch(e){} rec=null; } box.classList.remove('on'); bar.style.width='0%'; };
@@ -944,7 +949,7 @@ function readAlong(host,sentence,o){
   const advance=()=>{ if(done) return; idx++; wordHelps=0; lastAdv=Date.now(); lastTouch=Date.now(); tone(520+idx*40,.08,'triangle',0,.08); paint(); if(idx>=n) finish('mic'); };
   const help=()=>{ if(done||idx>=n) return; helps++; const w=words[idx].replace(/[^A-Za-z'-]/g,'');
     if(rec){ try{ rec.abort(); }catch(e){} }
-    quietUntil=Date.now()+60000; talk([[w,0.75]]).then(()=>{ quietUntil=Date.now()+450; lastAdv=Date.now(); if(rec===null&&wordsOn()&&!done) startSR(); }); };
+    quietUntil=Date.now()+60000; talk([[w,0.75]]).then(()=>{ quietUntil=Date.now()+450; lastAdv=Date.now(); if(rec===null&&useSR&&!done) startSR(); }); };
   wb.forEach((b,i)=>b.onclick=()=>{ if(done) return; const w=words[i].replace(/[^A-Za-z'-]/g,''); if(i===idx) helps++; quietUntil=Date.now()+60000; talk([[w,0.75]]).then(()=>{ quietUntil=Date.now()+450; lastAdv=Date.now(); }); });
   const startHelpTimer=()=>{ clearInterval(helpT); helpT=setInterval(()=>{ if(done) return; if(wordHelps<2 && Date.now()-lastAdv>6500 && Date.now()>quietUntil){ wordHelps++; help(); } },500); };
   function startSR(){
@@ -974,14 +979,16 @@ function readAlong(host,sentence,o){
       const busy=botTalk!==0;
       if(busy||now<quietUntil){ run=0; sil=0; return; }
       const thr=Math.max(0.012,(base/Math.max(1,nb))*2.5+0.004);
+      // Voice time adds up across short pieces (so sounding a word out counts as one word); a pause moves on.
+      const need=Math.min(320,Math.max(150,(tw[idx]||'').length*40));
       if(rms>thr){ run+=50; sil=0; lastTouch=now; }
-      else { sil+=50; if(run>=120 && sil>=300){ run=0; advance(); } else if(sil>=300) run=0; }
+      else { sil+=50; if(run>=need && sil>=350){ run=0; advance(); } else if(sil>=2500) run=0; }
     },50);
   }
   const start=()=>{ if(done) return; go.hidden=true; stopAll(); myId=++earsId; t0=t0||Date.now(); lastAdv=Date.now(); quietUntil=0; paint();
     if(!earsOn()){ msg('👪 Grown-up: point to each word as he reads, then hold the button.'); box.querySelector('.lvl').hidden=true; micRetry(box,()=>{ box.querySelector('.lvl').hidden=false; start(); }); return; }
     box.classList.add('on'); msg('Read each word out loud. I will follow along!'); startHelpTimer();
-    if(wordsOn()) startSR(); else startBursts(); };
+    if(useSR) startSR(); else startBursts(); };
   holdBtn(skip,1500,()=>finish('gu'));
   go.onclick=()=>{ ac(); start(); };
   paint();
@@ -1728,7 +1735,7 @@ function grownups(){
     <div class="setting"><label for="rate">Robot speech speed: <b id="ratev">${S.rate.toFixed(2)}</b></label><input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${S.rate}"><button class="btn small" id="trate">🔊 Test</button></div>
     <div class="setting"><label>Memory Train: show the words on screen</label><button class="btn small toggle ${S.showWords?'on':''}" id="tw">${S.showWords?'On':'Off'}</button></div>
     <div class="setting"><label>Daily charge goal (mission minutes): <b>${S.timerMin?S.timerMin+' min':'Off'}</b>${S.timerMin?` <span class="hint">· today ${Math.floor(PL().used/60e3)} min${PL().full?', goal reached':''}; streak ${(S.streak&&S.streak.n)||0} days; prizes ${(S.prizes||[]).length}</span>`:''}</label><div class="lvpick">${[0,10,15,20,30].map(m=>`<button class="btn small ${S.timerMin===m?'on':''}" data-tm="${m}">${m?m:'Off'}</button>`).join('')}</div></div>
-    <div class="setting"><label>🎤 Robot ears (microphone): <b>${{off:'Off',listen:'Listen for talking',words:'Listen + write down words'}[S.ears||'listen']}</b><br><span class="hint">Listen: the iPad only checks that he is talking. Nothing is recorded or sent anywhere. Listen + words: uses the iPad's speech recognition (Apple may process the audio), and the words it heard go into the progress report on this iPad. Recognition of children's speech is often wrong, so treat the words as a rough guide.</span></label><div class="lvpick">${[['off','Off'],['listen','Listen'],['words','+ Words']].map(([k,l])=>`<button class="btn small ${(S.ears||'listen')===k?'on':''}" data-ears="${k}">${l}</button>`).join('')}</div></div>
+    <div class="setting"><label>🎤 Robot ears (microphone): <b>${{off:'Off',listen:'Listen for talking',words:'Listen + write down words'}[S.ears||'listen']}</b><br><span class="hint">Listen: the iPad only checks that he is talking. Nothing is recorded or sent anywhere. Listen + words: uses the iPad's speech recognition (Apple may process the audio), and the words it heard go into the progress report on this iPad. Recognition of children's speech is often wrong, so treat the words as a rough guide. Read-along always follows his voice word by word, even on + Words, because recognition often misses a child reading one word at a time.</span></label><div class="lvpick">${[['off','Off'],['listen','Listen'],['words','+ Words']].map(([k,l])=>`<button class="btn small ${(S.ears||'listen')===k?'on':''}" data-ears="${k}">${l}</button>`).join('')}</div></div>
     <p class="hint">🎤 The iPad may ask “Allow microphone?” once each time the game is opened. That is Apple’s rule for Home Screen web apps. The game asks when a mission starts, so be nearby to tap <b>Allow</b>. If he taps Don’t Allow, tap <b>🎤 Turn on robot ears</b> in the game. To skip the extra speech-recognition question, keep this on <b>Listen</b>.</p>
     ${micBlocked?`<p class="hint" style="color:var(--warm)">⚠️ The microphone is blocked, so talking checks are paused. On the iPad: in Safari tap <b>aA</b> (or the page menu) → <b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>, then reload. If you open the game from the Home Screen icon (no address bar), use iPad <b>Settings → Apps → Safari → Microphone → Allow</b>.</p>`:''}
     <div class="setting"><label>Ears check each time the game opens<br><span class="hint">A big button asks him to say “Hello robot!” and shows whether the microphone${S.ears==='words'?' and word writing are':' is'} working.</span></label><button class="btn small toggle ${S.earCheck!==false?'on':''}" id="tck">${S.earCheck!==false?'On':'Off'}</button></div>
