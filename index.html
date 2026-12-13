@@ -247,6 +247,19 @@ main{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-ri
 .toggle{min-width:96px}
 .toggle.on{background:var(--good);color:#fff;box-shadow:0 4px 0 #13703e}
 .lvpick{display:flex;gap:6px}
+.ears{background:var(--tray);border-radius:16px;padding:10px 14px;margin:10px auto;max-width:600px;box-shadow:inset 0 0 0 2px var(--line);text-align:center}
+.ears.on{box-shadow:inset 0 0 0 3px var(--good)}
+.ears.nudge{animation:shake .45s}
+.earsrow{display:flex;gap:8px;align-items:center;justify-content:center;font-family:var(--title);font-size:20px;line-height:1.2}
+.earic{font-size:30px;flex:none}
+.ears.on .earic{animation:bob .5s ease-in-out infinite alternate}
+.lvl{height:14px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden;margin:8px 0}
+.lvl span{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fe07a,#ffd23f);transition:width .08s}
+.heard{font-family:var(--read);font-size:18px;color:var(--soft);margin:4px 0}
+.ears .row{margin-top:4px}
+.btn.gu{font-size:15px;opacity:.85}
+.btn.holding{background:var(--yellow);color:#3a2a00}
+.stars.robotonly .star{cursor:default}
 .rngrow{justify-content:flex-start;margin:8px 0}
 .rng.on{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue2)}
 #rep{width:100%;min-height:260px;margin-top:8px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--tray);color:var(--ink);font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
@@ -448,7 +461,7 @@ function fresh(){
   return {gears:0,built:[],paint:'blue',paints:['blue'],robots:0,
     levels:Object.fromEntries(IDS.map(i=>[i,1])),
     stats:Object.fromEntries(IDS.map(i=>[i,{rounds:0,first:0,shown:0,missions:0}])),
-    rate:0.9,showWords:false,sfx:true,log:[],lvlog:[],quits:[],timerMin:15,play:null};
+    rate:0.9,showWords:false,sfx:true,log:[],lvlog:[],quits:[],timerMin:15,play:null,ears:'listen'};
 }
 let S = fresh();
 function load(){
@@ -548,7 +561,7 @@ function talk(list){
   return p.then(()=>{ if(id===talkId){ const b=$('.bot'); if(b) b.classList.remove('talking'); } return id===talkId; });
 }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) hush(); });
-function hush(){ talkId++; if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} } }
+function hush(){ try{ stopEars(); }catch(e){} talkId++; if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} } }
 let unlocked=false;
 document.addEventListener('pointerdown',()=>{ ac(); if(!unlocked&&synthOK){ unlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} } },{passive:true});
 
@@ -719,6 +732,101 @@ function showCharged(info,cont){
   talk(say);
 }
 
+/* ================= ROBOT EARS (microphone) ================= */
+// Listen mode only measures loudness on the device to tell that he is talking. Nothing is recorded or sent.
+// Words mode also uses the browser's speech recognition to write down what it heard.
+const SRC = window.SpeechRecognition||window.webkitSpeechRecognition;
+let micStream=null, earsId=0, micBlocked=false, curRec=null;
+function earsOn(){ return (S.ears||'listen')!=='off' && !micBlocked && !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia); }
+function stopEars(){ earsId++; if(micStream){ try{ micStream.getTracks().forEach(t=>t.stop()); }catch(e){} micStream=null; } if(curRec){ try{ curRec.abort(); }catch(e){} curRec=null; } }
+function whenQuiet(cb){ const g0=G; let n=0; setTimeout(()=>{ const t=setInterval(()=>{ n++; if(G!==g0){ clearInterval(t); return; } const busy=synthOK&&(speechSynthesis.speaking||speechSynthesis.pending); if(!busy||n>75){ clearInterval(t); setTimeout(()=>{ if(G===g0) cb(); },250); } },200); },500); }
+function srListen(o,id){
+  return new Promise((res,rej)=>{
+    let r; try{ r=new SRC(); }catch(e){ rej(e); return; }
+    curRec=r; r.lang='en-US'; r.interimResults=true; r.continuous=false; r.maxAlternatives=1;
+    let text='', spoke=false, done=false;
+    const fin=v=>{ if(done) return; done=true; curRec=null; clearTimeout(to); clearInterval(ck); res(v); };
+    r.onspeechstart=()=>{ spoke=true; lastTouch=Date.now(); o.onLevel&&o.onLevel(.8); };
+    r.onresult=e=>{ text=[...e.results].map(x=>x[0].transcript).join(' ').trim(); spoke=true; lastTouch=Date.now(); o.onLevel&&o.onLevel(.5+Math.random()*.5); };
+    r.onerror=e=>{ if(done) return; if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){ done=true; curRec=null; clearTimeout(to); clearInterval(ck); rej(e); } else fin({spoke,text}); };
+    r.onend=()=>fin({spoke:spoke||!!text,text});
+    const to=setTimeout(()=>{ try{ r.stop(); }catch(e){} },o.maxMs);
+    const ck=setInterval(()=>{ if(id!==earsId){ try{ r.abort(); }catch(e){} fin({cancel:true}); } },200);
+    try{ r.start(); }catch(e){ done=true; clearTimeout(to); clearInterval(ck); rej(e); }
+  });
+}
+async function listenFor(o){
+  o=Object.assign({min:450,endSilence:800,maxMs:9000},o);
+  const id=++earsId;
+  if(S.ears==='words' && SRC){ try{ return await srListen(o,id); }catch(e){ if(id!==earsId) return {cancel:true}; } }
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); }
+  catch(e){ micBlocked=true; throw e; }
+  if(id!==earsId){ stream.getTracks().forEach(t=>t.stop()); return {cancel:true}; }
+  micStream=stream;
+  const ctx=ac(); const src=ctx.createMediaStreamSource(stream); const an=ctx.createAnalyser(); an.fftSize=1024; src.connect(an);
+  const buf=new Float32Array(an.fftSize);
+  return new Promise(res=>{
+    const t0=Date.now(); let base=0,nb=0,voiced=0,last=0,spoke=false;
+    const end=v=>{ clearInterval(iv); try{ src.disconnect(); }catch(e){} if(micStream===stream){ stream.getTracks().forEach(t=>t.stop()); micStream=null; } res(v); };
+    const iv=setInterval(()=>{
+      if(id!==earsId){ end({cancel:true}); return; }
+      const now=Date.now()-t0;
+      an.getFloatTimeDomainData(buf); let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i];
+      const rms=Math.sqrt(s/buf.length);
+      o.onLevel&&o.onLevel(rms/0.12);
+      if(now<300){ base+=rms; nb++; return; }
+      const thr=Math.max(0.012,(base/Math.max(1,nb))*2.5+0.004);
+      if(rms>thr){ voiced+=50; last=now; lastTouch=Date.now(); }
+      if(voiced>=o.min) spoke=true;
+      if((spoke && now-last>=o.endSilence) || now>=o.maxMs) end({spoke,ms:voiced,text:''});
+    },50);
+  });
+}
+// A listening box: mic meter, "I heard you", plus a grown-up override button.
+function earsBox(host,o){
+  host.innerHTML=`<div class="ears"><div class="earsrow"><span class="earic" aria-hidden="true">🎤</span><span class="earmsg"></span></div>
+    <div class="lvl" aria-hidden="true"><span></span></div><div class="heard" hidden></div>
+    <div class="row"><button class="btn small blue" data-e="again" hidden>🎤 Say it again</button><button class="btn small gu" data-e="skip">${o.skipLabel||'👪 Grown-up: hold if he said it'}</button></div></div>`;
+  const box=host.querySelector('.ears'), msg=t=>box.querySelector('.earmsg').textContent=t, bar=box.querySelector('.lvl span'), again=box.querySelector('[data-e=again]'), skip=box.querySelector('[data-e=skip]');
+  let done=false;
+  const start=()=>{
+    if(done) return;
+    again.hidden=true;
+    if(!earsOn()){ box.querySelector('.lvl').hidden=true; msg(o.say+' 👪 Grown-up: hold the button when he says it.'); return; }
+    msg('Robot ears are listening… '+o.say); box.classList.add('on');
+    listenFor({min:o.min||450,maxMs:o.maxMs||9000,onLevel:v=>{ bar.style.width=Math.min(100,Math.round(v*100))+'%'; }}).then(r=>{
+      box.classList.remove('on'); bar.style.width='0%';
+      if(!r||r.cancel||done) return;
+      if(r.spoke){ done=true; skip.hidden=true; const sc=(o.target&&r.text)?clarity(r.text,o.target):null; recClar(sc);
+        if(sc!=null && sc>=0.6){ msg('Super clear! ✓'); }
+        else msg('I heard you! ✓');
+        if(r.text){ const h=box.querySelector('.heard'); h.hidden=false; h.textContent=`I heard: “${r.text}”`; }
+        if(sc!=null && sc<0.6 && !o.noRetry){ again.hidden=false; again.innerHTML='🎤 Say it extra clear'; again.onclick=()=>{ again.hidden=true; msg('Say it slow and clear…'); box.classList.add('on');
+            listenFor({min:o.min||450,maxMs:o.maxMs||9000,onLevel:v=>{ bar.style.width=Math.min(100,Math.round(v*100))+'%'; }}).then(r2=>{ box.classList.remove('on'); bar.style.width='0%'; if(!r2||r2.cancel) return; const s2=r2.text?clarity(r2.text,o.target):null; recClar(s2);
+              msg(s2!=null&&s2>=0.6?'Super clear! ✓':'Good try! ✓'); if(r2.text){ const h=box.querySelector('.heard'); h.hidden=false; h.textContent=`I heard: “${r2.text}”`; } if(s2!=null&&s2>=0.6) SFX.ok(); }).catch(()=>{}); }; }
+        SFX.ok(); o.onHeard&&o.onHeard(r.text||''); }
+      else { msg("I didn't hear you yet. Tap 🎤 and say it nice and loud!"); again.hidden=false; o.onMiss&&o.onMiss(); }
+    }).catch(()=>{ box.classList.remove('on'); box.querySelector('.lvl').hidden=true; msg('The microphone is off. 👪 Grown-up: hold the button when he says it.'); });
+  };
+  again.onclick=start;
+  holdBtn(skip,1500,()=>{ if(done) return; done=true; stopEars(); box.classList.remove('on'); msg('Thanks, grown-up! ✓'); skip.hidden=true; o.onSkip&&o.onSkip(); });
+  return {start,box};
+}
+const normW=t=>String(t||'').toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean);
+function clarity(text,target){ const tw=normW(target), hw=normW(text); if(!tw.length||!hw.length) return null; const pool=hw.slice(); let hit=0; tw.forEach(w=>{ const k=pool.indexOf(w); if(k>=0){ hit++; pool.splice(k,1); } }); return hit/tw.length; }
+function recClar(sc){ const r=G&&(G.rec||G.lastRec); if(r&&sc!=null){ r.x.clar=Math.max(r.x.clar||0,sc); save(); } }
+function holdBtn(btn,ms,fn){ let t=null; const label=btn.innerHTML;
+  const cancel=()=>{ if(t){ clearTimeout(t); t=null; btn.innerHTML=label; btn.classList.remove('holding'); } };
+  btn.addEventListener('pointerdown',e=>{ e.preventDefault(); if(btn.disabled) return; btn.classList.add('holding'); btn.innerHTML='Keep holding…'; t=setTimeout(()=>{ t=null; btn.classList.remove('holding'); btn.innerHTML=label; fn(); },ms); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,cancel));
+  btn.addEventListener('click',e=>e.preventDefault()); }
+function talkBonus(){ if(!G||G.tb) return; G.tb=1; S.gears++; setGears(true); toast('🎤 Talking bonus! +1 ⚙️'); save(); }
+function setSaid(v,t){ const r=G&&(G.rec||G.lastRec); if(!r) return; if(r.x.said!==1) r.x.said=v; if(t) r.x.heard=(r.x.heard?r.x.heard+' | ':'')+t; save(); }
+function sayBonus(prompt,target){ const st=$('#stage'); if(!st) return; const h=document.createElement('div'); h.id='saybonus'; st.appendChild(h);
+  const bx=earsBox(h,{say:prompt,target,onHeard:t=>{ talkBonus(); setSaid(1,t); },onSkip:()=>{ talkBonus(); setSaid('gu'); }});
+  setSaid(0); whenQuiet(()=>bx.start()); }
+
 /* ================= GAME ENGINE ================= */
 let G=null;
 function startMission(id){
@@ -746,6 +854,7 @@ function nextRound(){
   if(G.round>0 && pendingFull){ const info=pendingFull; pendingFull=null; showCharged(info,nextRound); return; }
   G.round++; G.tries=0; G.stepMiss=0; G.revealed=false; G.locked=false; G.prompt=null;
   G.rec={t:Date.now(),m:G.id,lv:G.level,it:'',h:0,sl:0,mi:[],x:{}};
+  stopEars(); G.tb=0; G.sayDone=0; G.sayOk=true;
   document.querySelectorAll('#pbtns .btn:not(#hear)').forEach(b=>b.remove());
   $('#next').hidden=true; fb('');
   const dots=document.querySelectorAll('#dots .dot');
@@ -774,7 +883,7 @@ function roundDone(sayList, opts){
   if(first) G.firsts++;
   G.earned+=gain; S.gears+=gain;
   const st=S.stats[G.id]; st.rounds++; if(first) st.first++; if(G.revealed) st.shown++;
-  if(G.rec&&!G.rec.done){ const r=G.rec; r.done=1; recFirst(); r.ms=Date.now()-r.t; r.tr=G.tries; r.r=G.revealed?'x':(first?'f':'s'); delete r.done; S.log.push(r); if(S.log.length>4000) S.log.splice(0,S.log.length-4000); G.rec=null; }
+  if(G.rec&&!G.rec.done){ const r=G.rec; r.done=1; recFirst(); r.ms=Date.now()-r.t; r.tr=G.tries; r.r=G.revealed?'x':(first?'f':'s'); delete r.done; S.log.push(r); G.lastRec=r; if(S.log.length>4000) S.log.splice(0,S.log.length-4000); G.rec=null; }
   save();
   const shownNow = G.revealed && !opts.later && opts.gain==null;
   let msg;
@@ -827,9 +936,12 @@ BUILDERS.bricks = {
     const st=$('#stage');
     st.innerHTML=`<div class="big" aria-label="${esc(w.w)}">${w.e}</div>
       <div class="bricks" id="bricks"><span class="bempty">Tap “Drop a brick” for each sound.</span></div>
+      <div id="saybox"></div>
       <div class="row"><button class="btn go" id="drop">🧱 Drop a brick</button><button class="btn" id="undo">↩ Take one off</button><button class="btn blue" id="chk" disabled>✅ Check</button></div>`;
     recSet(w.w,{n:w.s.length,k:w.l});
-    const speak=()=>talk([w.w+'.', `How many sounds in ${w.w}? Drop a brick for each sound.`]);
+    G.sayOk=!earsOn(); if(!G.sayOk) setSaid(0);
+    const sayW=()=>{ earsBox($('#saybox'),{say:'Say it slowly, like a turtle!',min:500,target:w.w,noRetry:true,onHeard:t=>{ G.sayOk=true; talkBonus(); setSaid(1,t); },onSkip:()=>{ G.sayOk=true; talkBonus(); setSaid('gu'); }}).start(); };
+    const speak=()=>{ if(!G.sayOk) stopEars(); return talk([w.w+'.', G.sayOk?`How many sounds in ${w.w}? Drop a brick for each sound.`:`Say ${w.w} slowly, out loud. Then drop a brick for each sound.`]).then(d=>{ if(d&&G&&!G.sayOk&&!G.locked) sayW(); }); };
     G.prompt=speak; bubble(`How many sounds do you hear in this word?`);
     extraBtn('turtle','🐢 Slow',()=>talk([[w.w,slow]]));
     const bricks=$('#bricks');
@@ -838,7 +950,7 @@ BUILDERS.bricks = {
       else bricks.innerHTML=Array.from({length:n},(_,i)=>`<div class="brick${anim&&i===n-1?' drop':''}">${letters?esc(letters[i]||''):''}</div>`).join('');
       $('#chk').disabled = !n || G.locked;
     };
-    $('#drop').onclick=()=>{ if(G.locked||n>=6) return; n++; SFX.brick(); draw(null,true); };
+    $('#drop').onclick=()=>{ if(G.locked||n>=6) return; if(!G.sayOk){ toast('🎤 Say the word slowly first!'); const e=$('#saybox .ears'); if(e){ e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); } return; } n++; SFX.brick(); draw(null,true); };
     $('#undo').onclick=()=>{ if(G.locked||!n) return; n--; SFX.tap(); draw(); };
     const lightUp=()=>{
       const bs=[...bricks.querySelectorAll('.brick')];
@@ -958,13 +1070,13 @@ BUILDERS.code = {
       const o=opts[+b.dataset.i];
       if(o.w===target){
         stepGood(); b.classList.add('glowok');
-        roundDone([`${target}! You read it!`]);
+        roundDone([`${target}! You read it!`]); sayBonus('Now read the word out loud!',target);
       } else {
         b.classList.add('shake','dim'); setTimeout(()=>b.classList.remove('shake'),500);
         recMiss({p:o.w});
         stepMiss(`That one says “${o.w}.” Listen again.`, [`That one says ${o.w}.`, 'Listen.', [target,slow]], ()=>{
           btns[okIdx].classList.add('glowok');
-          roundDone([`This one says ${target}.`,[target,slow]],{note:`This one says “${target}.”`});
+          roundDone([`This one says ${target}.`,[target,slow]],{note:`This one says “${target}.”`}); sayBonus('Now read the word out loud!',target);
         });
       }
     });
@@ -1007,6 +1119,7 @@ BUILDERS.train = {
     const st=$('#stage');
     st.innerHTML=`<div class="coach"><span class="cstep" id="c1">👂 Listen</span><span class="cstep" id="c2">🗣️ Say it back</span><span class="cstep" id="c3">👆 Tap</span></div>
       <div class="train"><span class="engine" aria-hidden="true">🚂</span>${cars.map((c,i)=>`<button class="car" data-i="${i}" aria-label="${c[1]}"><span class="em">${c[0]}</span><span class="lb">${c[1]}</span></button>`).join('')}</div>
+      <div id="saybox"></div>
       <div class="dirtext" id="dirtext" ${S.showWords?'':'hidden'}>${esc(dir)}</div>
       <p class="center hint">Tap ${span} cars in order.</p>`;
     bubble('',!S.showWords); if(S.showWords) bubble('Listen, say it back, then tap.');
@@ -1015,7 +1128,8 @@ BUILDERS.train = {
     let taps=[];
     const btns=[...st.querySelectorAll('.car')];
     const clear=()=>{ taps=[]; btns.forEach(b=>{ const x=b.querySelector('.badge'); if(x) x.remove(); }); };
-    const speak=()=>{ coach(1); return talk(['Listen.',dir]).then(done=>{ if(done&&!G.locked&&!taps.length) coach(2); }); };
+    const sayBack=()=>{ if(!earsOn()){ G.sayOk=true; return; } earsBox($('#saybox'),{say:'Say the order back!',min:600,target:order.map(o=>o[1]).join(' '),onHeard:t=>{ G.sayOk=true; coach(3); talkBonus(); setSaid(1,t); },onSkip:()=>{ G.sayOk=true; coach(3); talkBonus(); setSaid('gu'); }}).start(); };
+    const speak=()=>{ coach(1); G.sayOk=!earsOn(); if(!G.sayOk) setSaid(0); stopEars(); $('#saybox').innerHTML=''; return talk(['Listen.',dir]).then(done=>{ if(done&&!G.locked&&!taps.length){ coach(2); sayBack(); } }); };
     G.prompt=speak;
     // Hear it is the one replay.
     const hear=$('#hear'); hear.innerHTML='🔁 Hear again'; hear.disabled=false;
@@ -1024,6 +1138,7 @@ BUILDERS.train = {
       if(G.locked) return;
       const i=+b.dataset.i;
       if(taps.includes(i)) return;
+      if(!G.sayOk){ toast('🎤 Say it back first, then tap!'); const e=$('#saybox .ears'); if(e){ e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); } return; }
       taps.push(i); SFX.tap(); coach(3);
       const bd=document.createElement('span'); bd.className='badge'; bd.textContent=taps.length; b.appendChild(bd);
       if(taps.length===span){
@@ -1047,7 +1162,7 @@ BUILDERS.train = {
               G_trainSpan=Math.max(L.min,span-1);
               roundDone([dir]);
             });
-            if(!shown){ clear(); coach(1); }
+            if(!shown){ clear(); coach(1); G.sayOk=!earsOn(); $('#saybox').innerHTML=''; whenQuiet(()=>{ if(G&&!G.locked&&!taps.length){ coach(2); sayBack(); } }); }
           }
         },450);
       }
@@ -1099,7 +1214,7 @@ BUILDERS.factory = {
       const bad=line.findIndex((x,i)=>x.t!==target[i]);
       if(bad<0){
         badId=null; stepGood(); draw(); $('#clr').disabled=true;
-        roundDone([sent,'Now you say it!']);
+        roundDone([sent,'Now you say it!']); sayBonus('Say the whole sentence out loud!',sent);
       } else {
         recMiss({at:bad,bt:line.map(x=>x.t),b:line.map(x=>x.t).join(' ').replace(/ \./g,'.')});
         badId=line[bad].id; draw();
@@ -1108,7 +1223,7 @@ BUILDERS.factory = {
           // rebuild the line in the right order
           const used=new Set(); line=target.map(t=>{ const x=tiles.find(y=>y.t===t && !used.has(y.id)); used.add(x.id); return x; });
           badId=null; G.locked=true; draw(); $('#clr').disabled=true;
-          roundDone([sent,'Now you say it!'],{note:'Here is the sentence. Now you say it!'});
+          roundDone([sent,'Now you say it!'],{note:'Here is the sentence. Now you say it!'}); sayBonus('Say the whole sentence out loud!',sent);
         });
       }
     };
@@ -1191,12 +1306,13 @@ BUILDERS.pairs = {
       const s3=document.createElement('div');
       s3.innerHTML=`<div class="frame">The <b>${esc(p.a[1])}</b> and the <b>${esc(p.b[1])}</b> go together because ${esc(p.r[0])}.</div>
         <div class="grownup">👪 Grown-up: have him say the whole sentence. Wait 5 seconds before helping.</div>
-        <div class="row"><button class="btn" id="model">🔊 Read it to me</button><button class="btn go" id="said">🗣️ He said it</button></div>`;
+        <div class="row"><button class="btn" id="model">🔊 Read it to me</button></div><div id="saybox"></div>`;
       $('#step2').appendChild(s3);
       speak=()=>talk(['Now you say it. The '+p.a[1]+' and the '+p.b[1]+' go together because...']);
-      $('#model').onclick=()=>talk([full]);
-      $('#said').onclick=()=>{ if(G.locked) return; $('#said').disabled=true; roundDone(['Great talking!'],{later:true}); };
-      speak();
+      const finP=(v,t)=>{ if(!G||G.locked) return; setSaid(v,t); talkBonus(); roundDone(['Great talking!'],{later:true}); };
+      const bx=earsBox($('#saybox'),{say:'Say the whole sentence!',min:700,maxMs:12000,target:full,onHeard:t=>finP(1,t),onSkip:()=>finP('gu')});
+      $('#model').onclick=()=>{ stopEars(); talk([full]).then(d=>{ if(d&&G&&!G.locked) bx.start(); }); };
+      setSaid(0); speak(); whenQuiet(()=>{ if(G&&!G.locked) bx.start(); });
       try{ s3.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){}
     }
     speak();
@@ -1227,9 +1343,11 @@ function talkSocial(sc,lv){
     bubble('Now say it out loud!');
     $('#said2').innerHTML=`<div class="frame">“${esc(sc.best)}”</div>
       <div class="grownup">👪 Grown-up: have him say it in his own voice${lv>=3?', then say it another way':''}. Wait 5 seconds before helping.</div>
-      <div class="row"><button class="btn go" id="said">🗣️ He said it</button></div>`;
-    $('#said').onclick=()=>{ $('#said').disabled=true; G.locked=false; roundDone(['Great talking!'],{noPraise:true,later:true}); };
-    talk([shown?'Here is a good thing to say.':'Great choice!', sc.best, lv>=3?'Now you say it. Then try saying it another way.':'Now you say it.']);
+      <div id="saybox"></div>`;
+    const finS=(v,t)=>{ if(!G||G.sayDone) return; G.sayDone=1; setSaid(v,t); talkBonus(); G.locked=false; roundDone(['Great talking!'],{noPraise:true,later:true}); };
+    const bx=earsBox($('#saybox'),{say:'Say it out loud!',min:600,maxMs:12000,target:sc.best,onHeard:t=>finS(1,t),onSkip:()=>finS('gu')});
+    setSaid(0);
+    talk([shown?'Here is a good thing to say.':'Great choice!', sc.best, lv>=3?'Now you say it. Then try saying it another way.':'Now you say it.']).then(d=>{ if(d) bx.start(); });
     try{ $('#said2').scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){}
   };
   rb.forEach(b=>b.onclick=()=>{
@@ -1251,15 +1369,18 @@ function talkDescribe(d,lv){
   st.innerHTML=`<div class="big">${d[0]}</div><p class="scene">Tell me ${need} things about ${esc(d[1])}.</p>
     <div class="cues">${CUES.map(c=>`<span class="cue">${c}</span>`).join('')}</div>
     <div class="cues"><span class="cuelab">Sentence starters:</span>${['It is ___.','It has ___.','It can ___.','It goes ___.'].map(f=>`<span class="cue starter">${f}</span>`).join('')}</div>
-    <div class="grownup">👪 Grown-up: tap a star each time he tells you something${lv===3?' in a whole sentence, like “It is red.”':''}. Wait 5 seconds before helping. Point to a picture card if he gets stuck.</div>
+    <div class="grownup">${earsOn()?'🎤 The robot fills a star each time it hears him say something. 👪 Grown-up: if it misses him, press and hold the button.':'👪 Grown-up: tap a star each time he tells you something.'}${lv===3?' Ask for whole sentences, like “It is red.”':''} Wait 5 seconds before helping. Point to a picture card if he gets stuck.</div>
+    <div id="saybox"></div>
     <div class="stars">${Array.from({length:need},(_,i)=>`<button class="star" data-i="${i}" aria-label="Star ${i+1}">⭐</button>`).join('')}</div>
     <div class="row"><button class="btn go" id="done">✅ Done</button></div>`;
   bubble(`Tell me ${need} things about ${d[1]}.`);
   recSet(d[1],{k:'desc',need,stars:0});
   const speak=()=>talk([`Tell me ${need} things about ${d[1]}.`, lv===3?'Use whole sentences.':'You can use the picture cards to help.']);
   G.prompt=speak;
-  st.querySelectorAll('.star').forEach(b=>b.onclick=()=>{
+  const micStars=earsOn(); if(micStars) st.querySelector('.stars').classList.add('robotonly');
+  st.querySelectorAll('.star').forEach(b=>b.onclick=(e)=>{
     if(G.locked) return;
+    if(micStars && e && e.isTrusted){ toast('🎤 Say it out loud. The robot fills the stars!'); return; }
     b.classList.toggle('on'); count=st.querySelectorAll('.star.on').length;
     if(b.classList.contains('on')){ SFX.tap(); tone(660+count*120,.15,'triangle',0,.12); }
     $('#done').classList.toggle('glowok', count>=need);
@@ -1267,12 +1388,22 @@ function talkDescribe(d,lv){
   });
   $('#done').onclick=()=>{
     if(G.locked) return;
+    if(micStars && count<1){ toast('🎤 Tell the robot one thing first!'); return; }
+    stopEars();
     $('#done').disabled=true;
     const full = count>=need;
     if(G.rec) G.rec.x.stars=count;
     roundDone([full?`You told me ${need} things!`:'Good talking!'],{first:full,gain:full?2:1});
   };
-  speak();
+  let fails=0;
+  const addStar=()=>{ const off=st.querySelector('.star:not(.on)'); if(off) off.click(); };
+  const loop=()=>{ if(!G||G.locked||!earsOn()) return; if(st.querySelectorAll('.star.on').length>=need) return;
+    earsBox($('#saybox'),{say:'Tell me one thing!',min:700,maxMs:15000,noRetry:true,skipLabel:'👪 Grown-up: hold for a star',
+      onHeard:t=>{ setSaid(1,t); talkBonus(); addStar(); setTimeout(loop,700); },
+      onSkip:()=>{ setSaid('gu'); addStar(); setTimeout(loop,300); },
+      onMiss:()=>{ if(++fails<3) setTimeout(loop,500); }}).start(); };
+  if(earsOn()) setSaid(0);
+  speak().then(d=>{ if(d) loop(); });
 }
 
 /* ================= BACKGROUND TRACKING + REPORT ================= */
@@ -1386,6 +1517,14 @@ function buildReport(days){
     if(de.length){ const st=de.reduce((a,r)=>a+(r.x.stars||0),0), nd=de.reduce((a,r)=>a+(r.x.need||0),0);
       P(`  Describing: told ${st} of ${nd} things asked for (${pct(st,nd)}); reached the goal in ${de.filter(r=>(r.x.stars||0)>=r.x.need).length} of ${de.length} rounds.`);
       const low=de.filter(r=>(r.x.stars||0)<r.x.need); if(low.length) P(`  Fewer things than asked: ${list(low.map(r=>`${r.it} (${r.x.stars||0} of ${r.x.need})`),8)}`); } }
+  { const asked=L.filter(r=>r.x&&r.x.said!==undefined);
+    if(asked.length){ P(''); P('TALKING (robot ears)');
+      MISSIONS.forEach(m=>{ const g=asked.filter(r=>r.m===m.id); if(!g.length) return;
+        const mic=g.filter(r=>r.x.said===1).length, gu=g.filter(r=>r.x.said==='gu').length, no=g.length-mic-gu;
+        const cl=g.filter(r=>r.x.clar!=null).map(r=>r.x.clar); const cs=cl.length?` Clear-speaking match (words recognized): ${Math.round(100*cl.reduce((a,b)=>a+b,0)/cl.length)}% average over ${cl.length} rounds.`:'';
+        P(`- ${m.name}: asked to talk in ${g.length} rounds. Robot heard him ${mic}, grown-up confirmed ${gu}, no talking ${no}.${cs}`); });
+      const hw=asked.filter(r=>r.x.heard);
+      if(hw.length){ P('What the robot heard (speech recognition, often imperfect with children):'); hw.slice(-15).forEach(r=>P(`- ${MBYID[r.m].name}: "${r.it}" heard as "${r.x.heard}"`)); } } }
   P(''); P('Paste this whole report to Claude and ask: How is Ajay doing, and what should we adjust?');
   return out.join('\n');
 }
@@ -1412,6 +1551,7 @@ function grownups(){
      <li>Help with a hint, not the answer: “Say it slowly,” “Tap your arm for each sound,” “Say it back first.”</li>
      <li>Mistakes cost nothing. After two tries the game shows the answer and moves on.</li>
      <li>The robot charges while he plays missions. The timer only counts while a mission is open and he is tapping, so leaving it idle does not count. He gets +1 gear at one third and two thirds, and when it is full: +5 gears, a mystery prize for his shelf, and a streak bonus for days in a row. Nothing locks; he can keep playing after it is full.</li>
+     <li>🎤 Robot ears: at each “say it” step the robot listens with the microphone. In Memory Train he must say the order back before the cars unlock, and in Sound Bricks he says the word slowly before dropping bricks. Each time the robot hears him he gets a +1 talking bonus. If the mic misses him, tap “👪 He said it.” The first time, Safari asks to use the microphone: tap Allow.</li>
      <li>Stop while he is still having fun. If he says “sheesh,” smile and take a short break.</li>
     </ul>
    </div>
@@ -1419,6 +1559,9 @@ function grownups(){
     <div class="setting"><label for="rate">Robot speech speed: <b id="ratev">${S.rate.toFixed(2)}</b></label><input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${S.rate}"><button class="btn small" id="trate">🔊 Test</button></div>
     <div class="setting"><label>Memory Train: show the words on screen</label><button class="btn small toggle ${S.showWords?'on':''}" id="tw">${S.showWords?'On':'Off'}</button></div>
     <div class="setting"><label>Daily charge goal (mission minutes): <b>${S.timerMin?S.timerMin+' min':'Off'}</b>${S.timerMin?` <span class="hint">· today ${Math.floor(PL().used/60e3)} min${PL().full?', goal reached':''}; streak ${(S.streak&&S.streak.n)||0} days; prizes ${(S.prizes||[]).length}</span>`:''}</label><div class="lvpick">${[0,10,15,20,30].map(m=>`<button class="btn small ${S.timerMin===m?'on':''}" data-tm="${m}">${m?m:'Off'}</button>`).join('')}</div></div>
+    <div class="setting"><label>🎤 Robot ears (microphone): <b>${{off:'Off',listen:'Listen for talking',words:'Listen + write down words'}[S.ears||'listen']}</b><br><span class="hint">Listen: the iPad only checks that he is talking. Nothing is recorded or sent anywhere. Listen + words: uses the iPad's speech recognition (Apple may process the audio), and the words it heard go into the progress report on this iPad. Recognition of children's speech is often wrong, so treat the words as a rough guide.</span></label><div class="lvpick">${[['off','Off'],['listen','Listen'],['words','+ Words']].map(([k,l])=>`<button class="btn small ${(S.ears||'listen')===k?'on':''}" data-ears="${k}">${l}</button>`).join('')}</div></div>
+    ${micBlocked?`<p class="hint" style="color:var(--warm)">⚠️ The microphone is blocked, so talking checks are paused. On the iPad: in Safari tap <b>aA</b> (or the page menu) → <b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>, then reload. Or Settings → Apps → Safari → Microphone → Allow.</p>`:''}
+    <div class="setting"><label>Test the microphone (have him say “hello robot”)</label><div id="mictest" style="flex:1 1 260px"></div></div>
     <div class="setting"><label>Sound effects</label><button class="btn small toggle ${S.sfx?'on':''}" id="ts">${S.sfx?'On':'Off'}</button></div>
     <p class="hint">${synthOK?'Voice: '+esc(VOICE?VOICE.name:'device default')+'. If the robot is silent, check that the iPad’s ring switch is not on silent and the volume is up.':'This browser has no built-in speech, so prompts show as text only.'}</p>
    </div>
@@ -1453,6 +1596,8 @@ function grownups(){
   $('#trate').onclick=()=>talk(['Hello builder! This is how fast I talk.']);
   $('#tw').onclick=()=>{ S.showWords=!S.showWords; save(); grownups(); };
   $('#ts').onclick=()=>{ S.sfx=!S.sfx; save(); grownups(); };
+  app.querySelectorAll('[data-ears]').forEach(b=>b.onclick=()=>{ S.ears=b.dataset.ears; micBlocked=false; save(); grownups(); });
+  { const mt=$('#mictest'); if(mt){ const bx=earsBox(mt,{say:'Say “hello robot!”',skipLabel:'Skip'}); const go=document.createElement('button'); go.className='btn small blue'; go.textContent='🎤 Start test'; go.onclick=()=>{ micBlocked=false; go.remove(); bx.start(); }; mt.prepend(go); } }
   app.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{ S.timerMin=+b.dataset.tm; save(); updBatt(); grownups(); });
   app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ const [id,l]=b.dataset.lv.split(':'); S.levels[id]=+l; save(); grownups(); });
   let armed=false, armT;
@@ -1460,7 +1605,7 @@ function grownups(){
     const b=$('#erase');
     if(!armed){ armed=true; b.textContent='⚠️ Tap again to erase everything'; b.classList.add('go'); armT=setTimeout(()=>{ armed=false; b.textContent='🗑️ Erase all progress'; b.classList.remove('go'); },4000); return; }
     clearTimeout(armT);
-    const keep={rate:S.rate,showWords:S.showWords,sfx:S.sfx,timerMin:S.timerMin};
+    const keep={rate:S.rate,showWords:S.showWords,sfx:S.sfx,timerMin:S.timerMin,ears:S.ears};
     S=Object.assign(fresh(),keep); save(); toast('All progress erased.'); grownups();
   };
   window.scrollTo(0,0);
@@ -1469,7 +1614,7 @@ function grownups(){
 /* ================= START ================= */
 load();
 home();
-window.__RW = {PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
+window.__RW = {earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
 }
 </script>
 
