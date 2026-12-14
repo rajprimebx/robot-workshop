@@ -683,45 +683,47 @@ function revealDraw(){const p=RS.p,v=document.getElementById('vis');if(!v||RS.dr
 function afterPre(line){const p=RS.p;save();if(p.postVis){const v=document.getElementById('vis');v.style.display='';v.innerHTML=p.invite?DRAWBTN:V(p.postVis);}document.getElementById('ans').innerHTML=answerHTML(p);bubble(line);}
 
 /* ---------- explain it ---------- */
-function explainChoices(p){const m=p.math||{},k=m.k,C=(c,w1,w2,q)=>({q:q||'How did you solve it?',c,w:[w1,w2]});
+function explainChoices(p){const m=p.math||{},k=m.k,C=(c,w1,w2,why,q)=>({q:q||'How did you solve it?',c,w:[w1,w2],why:why||''});
  const flip=e=>e.replace(/ ([+−×]) /,(x,o)=>' '+(o==='+'?'−':'+')+' ');
  switch(k){
-  case 'add':return C(`I added ${m.a} and ${m.b}.`,'I took some away.','I counted only one group.');
-  case 'make10':return C('I counted the empty spots.','I added 10 more.','I counted the red drops.');
-  case 'sub':return C(`I took ${m.b} away.`,'I added them.','I counted all of them.');
-  case 'missAdd':return C(`I counted up from ${m.a} to ${m.c}.`,`I added ${m.a} and ${m.c}.`,`I counted to ${m.a}.`);
-  case 'place':case 'placeChoice':return C('I counted the bars by tens. Then the beads.','I counted each bar as one.','I only counted the beads.');
-  case 'build':return C('The first number told me the bars. The second told me the beads.','I used only beads.','I used one bar for each number.');
-  case 'exch':return C('I swapped 10 beads for a bar.','I counted each bead as 10.','I only counted the bars.');
-  case 'onesOf':return C('I opened one bar into 10 beads.','I took away 10.','I only counted the bars.');
-  case 'cmp':return C('The bigger number is heavier.','I picked the side that looked bigger.','I picked the left side.');
-  case 'eq':return C('I made both sides the same.','I added all the numbers.','I picked the biggest number.');
-  case 'sym':return C('I found one of the first thing. Then the other.','I added the numbers.','I guessed.');
-  case 'mul':return C(`I counted by ${m.b}s.`,`I added ${m.a} and ${m.b}.`,'I counted one group.');
-  case 'div':return C('I shared them out fairly.',`I took ${m.d} away.`,`I added ${m.d}.`);
-  case 'missMul':return C('I found how many in one row.',`I took ${m.a} away.`,'I counted the rows.');
-  case 'half':return C('The full part and the empty part are the same size.','I picked the fullest one.','I picked the emptiest one.');
-  case 'showFrac':case 'equalParts':return C('I checked that the parts are all the same size.','I picked the one with the most parts.','I picked the one with the biggest part.');
-  case 'name':return C('Full parts go on top. All the parts go on the bottom.','Full parts go on the bottom.','I counted the empty parts.');
-  case 'cmpUnit':return C('Fewer parts means bigger parts.','More parts means bigger parts.','The bigger number is always more.');
-  case 'ofSet':return C(`I made ${m.d} equal groups.`,`I took ${m.n} drops.`,`I took ${m.d} drops.`);
-  case 'rep':return C('I found the part that repeats.','I picked the first picture.','I picked my favorite.');
-  case 'arith':return C('I found how much it changes each time.','I added 1.','I guessed.');
-  case 'fn':case 'fnRule':return C('I found what the machine does each time.','I added the IN numbers.','I copied the last OUT number.');
-  case 'story':{const o=m.op,big=Math.max(o.a,o.b),sm=Math.min(o.a,o.b),ops={'+':`${o.a} + ${o.b}`,'−':`${big} − ${sm}`,'×':`${o.a} × ${o.b}`};const w=Object.keys(ops).filter(x=>x!==o.o);return C(ops[o.o],ops[w[0]],ops[w[1]],'Which math sentence matches the story?');}
-  case 'story2':{const st=m.steps.map(e=>e.split(' = ')[0]);return C(`${st[0]}, then ${st[1]}`,`${flip(st[0])}, then ${st[1]}`,`${st[0]}, then ${flip(st[1])}`,'Which steps match the story?');}
-  case 'odd':return C('Three go together. This one is different.','I picked the biggest one.','I picked the first one.');
-  case 'riddle':return C('I checked both clues.','I used only one clue.','I picked the biggest bottle.');
-  case 'heavy':return C('I used the scales to put them in order.','I picked what is heavy in real life.','I picked the first one.');
-  case 'sudoku':return C('I looked at its row, column and box.','I only looked at its row.','I picked the one I saw most.');
-  case 'lgrid':return C('I used both clues and crossed things out.','I used one clue.','I guessed.');}
- return C('I looked and checked.','I guessed.','I picked the first one.');}
+  case 'add':return C('I put both groups together.','I took some away.','I counted only one group.',`Putting groups together is adding. ${m.a} plus ${m.b}.`);
+  case 'make10':return C('I counted the empty spots.','I counted the full spots.','I added 10 more.','The empty spots show how many more we need to make 10.');
+  case 'sub':return C('I crossed some out and counted what was left.','I put both groups together.','I counted all of them.',`Crossing out is taking away. ${m.a} minus ${m.b}.`);
+  case 'missAdd':return C('I counted the empty circles.','I counted the red drops.',`I added ${m.a} and ${m.c}.`,`The empty circles show what we still need to get to ${m.c}.`);
+  case 'place':case 'placeChoice':return C('I counted the long bars by tens, then the single beads.','I counted each long bar as one.','I only counted the single beads.','Each long bar is 10. Then we add the single beads.');
+  case 'build':return C('I made the tens with long bars and the ones with beads.','I used only single beads.','I used one bar for each number.','The first number tells the long bars. The second number tells the beads.');
+  case 'exch':return C('I made a new long bar from 10 beads.','I counted each bead as 10.','I only counted the long bars.','10 single beads make one long bar of ten.');
+  case 'onesOf':return C('I broke one long bar into 10 beads.','I took away 10 beads.','I only counted the long bars.','One long bar is the same as 10 single beads.');
+  case 'cmp':return C('The side with more stones is heavier.','The side that looked bigger.','I picked the left side.','More stones means more weight.');
+  case 'eq':return C('I made both sides weigh the same.','I added all the numbers.','I picked the biggest number.','When the scale is level, both sides are equal.');
+  case 'sym':return C('I found one of the first thing. Then the other.','I added the numbers.','I guessed.','First find one. Then use it to find the other.');
+  case 'mul':return C(`I counted by ${m.b}s, one group at a time.`,`I added ${m.a} and ${m.b}.`,'I counted only one group.',`${m.a} groups of ${m.b} is ${m.a} times ${m.b}.`);
+  case 'div':return C('I shared the drops into the bottles, one at a time.',`I took ${m.d} away.`,`I added ${m.d}.`,'Sharing fairly is dividing.');
+  case 'missMul':return C('I counted how many are in one row.',`I took ${m.a} away.`,'I counted the rows.','Each row has the same number.');
+  case 'half':return C('The potion stops at the middle.','I picked the fullest one.','I picked the emptiest one.','Half full means full up to the middle.');
+  case 'showFrac':case 'equalParts':return C('All the parts are the same size.','It has the most parts.','It has the biggest part.','Fractions need equal parts.');
+  case 'name':return C('I counted the full parts, then all the parts.','I counted only the empty parts.','I counted only the lines.','Full parts go on top. All the parts go on the bottom.');
+  case 'cmpUnit':return C('Fewer parts means bigger parts.','More parts means bigger parts.','The bigger number is always more.','Look at the flasks. Fewer parts makes each part bigger.');
+  case 'ofSet':return C(`I made ${m.d} equal groups and took ${m.n}.`,`I took ${m.n} drops.`,`I took ${m.d} drops.`,'Split into equal groups first.');
+  case 'rep':return C('I found the part that repeats.','I picked the first picture.','I picked my favorite.','Patterns repeat the same part again and again.');
+  case 'arith':return C('I saw how much it grows each time.','It grows by 1.','I guessed.','Each jump is the same size.');
+  case 'fn':case 'fnRule':return C('I saw what the machine does each time.','I added the IN numbers.','I copied the last OUT number.','The machine does the same thing every time.');
+  case 'story':{const o=m.op,big=Math.max(o.a,o.b),sm=Math.min(o.a,o.b),ops={'+':`${o.a} + ${o.b}`,'−':`${big} − ${sm}`,'×':`${o.a} × ${o.b}`};const w=Object.keys(ops).filter(x=>x!==o.o);
+   const why={'+':'The parts join together, so we add.','−':'We are finding the missing part, so we subtract.','×':'There are equal groups, so we multiply.'}[o.o];return C(ops[o.o],ops[w[0]],ops[w[1]],why,'Which math sentence matches the story?');}
+  case 'story2':{const st=m.steps.map(e=>e.split(' = ')[0]);return C(`${st[0]}, then ${st[1]}`,`${flip(st[0])}, then ${st[1]}`,`${st[0]}, then ${flip(st[1])}`,'Two steps, one at a time.','Which steps match the story?');}
+  case 'odd':return C('Three go together. This one is different.','I picked the biggest one.','I picked the first one.','Find what three of them share.');
+  case 'riddle':return C('I checked both clues.','I used only one clue.','I picked the biggest bottle.','Only one bottle fits both clues.');
+  case 'heavy':return C('I used the scales to put them in order.','I picked what is heavy in real life.','I picked the first one.','The scales tell us the order.');
+  case 'sudoku':return C('I looked at its row, column and box.','I only looked at its row.','I picked the one I saw most.','Only one ingredient is missing from all three.');
+  case 'lgrid':return C('I used both clues and crossed things out.','I used one clue.','I guessed.','Crossing out what cannot be true leaves the answer.');}
+ return C('I looked and checked.','I guessed.','I picked the first one.','Looking carefully helps.');}
 let XS=null;
 function explainIt(done){RS.explained=true;const p=RS.p,x=explainChoices(p);const opts=shuffle([{t:x.c,ok:1},{t:x.w[0]},{t:x.w[1]}]);
  S.explainT=(S.explainT||0)+1;save();
- XS={opts,tries:0,done:false,q:x.q,openT:performance.now(),end:(first)=>{XS=null;closeOv();if(first){S.explains++;addCoins(3);bubble('Great thinking! Plus 3 coins!',false);}save();done();}};
+ XS={opts,tries:0,done:false,q:x.q,why:x.why,openT:performance.now(),end:(first)=>{XS=null;closeOv();if(first){S.explains++;addCoins(3);bubble('Great thinking! Plus 3 coins!',false);}save();done();}};
  const L='ABC';
- ov(`<div class="fam big bob">${famE()}</div><h2>${esc(x.q)}</h2><p style="font-size:20px;font-weight:600">${esc(strip(p.text))}</p><p style="font-size:19px;color:#8a4fe0">Say your answer out loud, then tap it.</p><div style="display:flex;flex-direction:column;gap:10px;width:100%">${opts.map((o,i)=>`<button class="choice" style="font-size:22px;justify-content:flex-start;text-align:left;width:100%" data-a="xch" data-v="${i}" disabled><b style="color:#8a4fe0;margin-right:10px">${L[i]}</b> ${esc(o.t)}</button>`).join('')}</div><button class="btn ghost" style="color:#555" data-a="xread" data-free="1">🔊 Read it to me</button>`);
+ const pic=V(p.sol&&p.sol.vis)||V(p.vis)||V(p.postVis),story=p.room==='reader';
+ ov(`<div class="fam bob">${famE()}</div><h2>${esc(x.q)}</h2>${story?`<p style="font-size:20px;font-weight:600">${esc(strip(p.text))}</p>`:''}${pic?`<div class="card vis" style="width:100%;max-height:260px;overflow:auto">${pic}</div>`:''}<p style="font-size:19px;color:#8a4fe0">Say your answer out loud, then tap it.</p><div style="display:flex;flex-direction:column;gap:10px;width:100%">${opts.map((o,i)=>`<button class="choice" style="font-size:22px;justify-content:flex-start;text-align:left;width:100%" data-a="xch" data-v="${i}" disabled><b style="color:#8a4fe0;margin-right:10px">${L[i]}</b> ${esc(o.t)}</button>`).join('')}</div><button class="btn ghost" style="color:#555" data-a="xread" data-free="1">🔊 Read it to me</button>`);
  readXS();}
 function lockXS(on){APP.querySelectorAll('[data-a="xch"]').forEach(b=>{b.disabled=on||b.dataset.out==='1';b.style.opacity=b.dataset.out==='1'?'.35':on?'.6':'1';});}
 function readXS(pre){const X=XS;if(!X)return;X.readId=(X.readId||0)+1;const id=X.readId;lockXS(true);clearTimeout(X.safe);
@@ -830,8 +832,8 @@ const ACT={
  nums(){preNums();},sent(v){preSent(Number(v));},
  skipexp(){if(EXPL)EXPL(false);},
  xread(){readXS();},
- xch(v,el){const X=XS;if(!X||X.done)return;const o=X.opts[+v];if(o.ok){X.done=true;lockXS(true);el.style.opacity='1';el.style.borderColor='#43a047';el.style.background='#c8f7c5';SFX.chime();const first=X.tries===0;sayP(first?'Yes! That is how you solved it. Plus 3 coins!':'Yes! That is it. Good thinking.').then(()=>X.end(first));return;}
-  X.tries++;o.out=1;el.dataset.out='1';SFX.tick();readXS('Not that one. Listen again. ');},
+ xch(v,el){const X=XS;if(!X||X.done)return;const o=X.opts[+v];if(o.ok){X.done=true;lockXS(true);el.style.opacity='1';el.style.borderColor='#43a047';el.style.background='#c8f7c5';SFX.chime();const first=X.tries===0;sayP((first?'Yes! ':'Yes! That is it. ')+X.why+(first?' Plus 3 coins!':'')).then(()=>X.end(first));return;}
+  X.tries++;o.out=1;el.dataset.out='1';SFX.tick();readXS('Look at the picture. Not that one. Listen again. ');},
  rush(){showRush();},rushgo(){startRush();},rushans(){rushAns();},
  book(){showBook();},shop(){showShop();},hat(v){buy('hat',v);},col(v){buy('col',v);},
  gateok(){const ok=!!GATE&&Number(ENTRY)===GATE.a;GATE=null;ENTRY='';closeOv();if(ok)showGU();},gateno(){GATE=null;ENTRY='';closeOv();},
