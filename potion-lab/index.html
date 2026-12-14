@@ -123,7 +123,7 @@ button{font:inherit;border:0;cursor:pointer;touch-action:manipulation;color:inhe
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:12px}
 .pot{background:#fffaf0;border-radius:20px;padding:10px;text-align:center;font-weight:800;font-size:17px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .pot.no{background:rgba(255,255,255,.12);color:#fff8}
-.item{background:#fffaf0;border-radius:20px;padding:10px;text-align:center;font-weight:800;font-size:20px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.item{color:#2b1d0e;background:#fffaf0;border-radius:20px;padding:10px;text-align:center;font-weight:800;font-size:20px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
 .item .ie{font-size:56px}
 .item.on{outline:5px solid #7ee081}
 /* fractions */
@@ -197,6 +197,8 @@ table.lg td{background:#fff;cursor:pointer;font-size:34px}
 <div id="app"></div>
 <script>
 'use strict';
+function showErr(m){try{let d=document.getElementById('errnote');if(!d){d=document.createElement('div');d.id='errnote';d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#b71c1c;color:#fff;font:14px/1.3 -apple-system,sans-serif;padding:6px 10px;border-radius:8px;max-width:90%';document.body.appendChild(d);}d.textContent='Oops: '+m;clearTimeout(d._t);d._t=setTimeout(()=>d.remove(),12000);}catch(e){}}
+window.addEventListener('error',e=>showErr(e.message||'error'));window.addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.message||e.reason)));
 /* ================= core ================= */
 const KEY='ajayPotionLab_v1';
 const $=s=>document.querySelector(s);
@@ -804,11 +806,13 @@ const HOLD={gate(){if(!busy)gate();},explained(){if(EXPL)EXPL(true);}};
 
 /* ---------- input, child-proofing ---------- */
 let lastEl=null,lastT=0;
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const t=performance.now();
+let PT=null;
+function activate(el){if(!el||el.disabled)return;const t=performance.now();
  const fast=el.dataset.a==='key'||el.dataset.a==='bld';
  if(el===lastEl&&t-lastT<(fast?110:450))return;if(t-lastT<(fast?40:120))return;lastEl=el;lastT=t;lastAct=NOW();if(paused&&!document.querySelector('[data-a="resume"]'))paused=false;if(busy&&!el.dataset.free)return;ac();
  const a=el.dataset.a;if(a==='lgmark'){const c=['','✗','✓'],cur=c.indexOf(el.textContent);el.textContent=c[(cur+1)%3];SFX.tick();return;}
- if(ACT[a])ACT[a](el.dataset.v,el);});
+ if(ACT[a])ACT[a](el.dataset.v,el);}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a]');if(PT&&PT.el===el){clearTimeout(PT.tm);PT=null;}activate(el);});
 let HT=null;
 function holdStart(e){const el=e.target.closest('[data-hold]');if(!el)return;e.preventDefault();const ms=Number(el.dataset.ms)||2000,bar=el.querySelector('.fillbar');if(bar){bar.style.transition='none';bar.style.width='0';requestAnimationFrame(()=>{bar.style.transition=`width ${ms}ms linear`;bar.style.width='100%';});}
  clearTimeout(HT);HT=setTimeout(()=>{HT=null;if(bar){bar.style.transition='none';bar.style.width='0';}const f=HOLD[el.dataset.hold];if(f)f();},ms);el._hold=1;}
@@ -816,7 +820,11 @@ function holdEnd(e){if(HT){clearTimeout(HT);HT=null;}document.querySelectorAll('
 document.addEventListener('pointerdown',e=>{lastAct=NOW();holdStart(e);});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,e=>{if(n==='pointerleave'&&e.target!==document)return;holdEnd(e);}));
 document.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('[data-hold]')&&!e.target.closest('[data-hold]').contains(e.relatedTarget))holdEnd(e);});
-document.addEventListener('touchmove',e=>{if(!e.target.closest('.scroll'))e.preventDefault();},{passive:false});
+let TS=null;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];TS=t&&e.touches.length===1?{x:t.clientX,y:t.clientY,m:false}:null;if(!window.PointerEvent)holdStart(e);},{passive:false});
+document.addEventListener('touchmove',e=>{const t=e.touches[0];if(TS&&t&&(Math.abs(t.clientX-TS.x)>10||Math.abs(t.clientY-TS.y)>10))TS.m=true;if(TS&&!TS.m&&e.touches.length===1)return;if(!(e.target.closest&&e.target.closest('.scroll')))e.preventDefault();},{passive:false});
+document.addEventListener('touchend',e=>{if(!window.PointerEvent)holdEnd(e);if(!TS||TS.m||e.touches.length)return;const el=e.target.closest&&e.target.closest('[data-a]');TS=null;if(!el)return;if(PT)clearTimeout(PT.tm);PT={el,tm:setTimeout(()=>{if(PT&&PT.el===el){PT=null;activate(el);}},400)};},{passive:true});
+document.addEventListener('touchcancel',e=>{TS=null;if(!window.PointerEvent)holdEnd(e);});
 ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 document.addEventListener('dblclick',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('touchend',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
