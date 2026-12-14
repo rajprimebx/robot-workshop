@@ -258,7 +258,7 @@ function say(text,opt={}){
  hush();const myGen=speechGen;let u=null;
  const done=(canceled)=>{if(opt._d)return;opt._d=1;clearTimeout(endTimer);if(curUtt===u)curUtt=null;if(!canceled)opt.onend&&opt.onend();else opt.oncancel&&opt.oncancel();};
  if(!speechOK||!text){setTimeout(()=>done(false),10);return;}
- u=new SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}☀-➿️‍]/gu,'').replace(/×/g,' times ').replace(/−/g,' minus ').replace(/÷/g,' divided by '));
+ u=new SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}☀-➿️‍]/gu,'').replace(/\bpotions\b/gi,'poe-shuns').replace(/\bpotion\b/gi,'poe-shun').replace(/×/g,' times ').replace(/−/g,' minus ').replace(/÷/g,' divided by '));
  u.rate=S.set.rate||.85;u.pitch=1.05;u.lang='en-US';if(VOICE)u.voice=VOICE;
  if(opt.onboundary)u.onboundary=opt.onboundary;
  u.onend=()=>done(myGen!==speechGen);u.onerror=()=>done(myGen!==speechGen);
@@ -682,11 +682,47 @@ function revealDraw(){const p=RS.p,v=document.getElementById('vis');if(!v||RS.dr
 function afterPre(line){const p=RS.p;save();if(p.postVis){const v=document.getElementById('vis');v.style.display='';v.innerHTML=p.invite?DRAWBTN:V(p.postVis);}document.getElementById('ans').innerHTML=answerHTML(p);bubble(line);}
 
 /* ---------- explain it ---------- */
-function explainIt(done){RS.explained=true;const mic=S.set.mic&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;let fin=false;
- const end=(good)=>{if(fin)return;fin=true;EXPL=null;stopMic();closeOv();if(good){S.explains++;addCoins(3);bubble('Great explaining! Plus 3 coins!');}save();done();};
- ov(`<div class="fam big bob">${famE()}</div><h2>Tell me how you solved it!</h2><p id="ep">${mic?'Talk out loud. I am listening for your voice.':'Tell a grown-up how you solved it.'}</p>${mic?`<div class="ring" id="ring">🎤</div><div class="meter"><i id="vm"></i></div>`:''}<button class="btn gold hold" data-hold="explained" data-ms="1500">Grown-up: hold if he explained<span class="fillbar"></span></button><button class="btn ghost" style="color:#555" data-a="skipexp" data-free="1">Skip</button>`);
- EXPL=end;say('Tell me how you solved it!');
- if(mic)setTimeout(()=>{if(!fin)listen(end,()=>fin);},1700);}
+function explainChoices(p){const m=p.math||{},k=m.k,C=(c,w1,w2,q)=>({q:q||'How did you solve it?',c,w:[w1,w2]});
+ const flip=e=>e.replace(/ ([+−×]) /,(x,o)=>' '+(o==='+'?'−':'+')+' ');
+ switch(k){
+  case 'add':return C(`I added ${m.a} and ${m.b}.`,'I took some away.','I counted only one group.');
+  case 'make10':return C('I counted the empty spots.','I added 10 more.','I counted the red drops.');
+  case 'sub':return C(`I took ${m.b} away.`,'I added them.','I counted all of them.');
+  case 'missAdd':return C(`I counted up from ${m.a} to ${m.c}.`,`I added ${m.a} and ${m.c}.`,`I counted to ${m.a}.`);
+  case 'place':case 'placeChoice':return C('I counted the bars by tens. Then the beads.','I counted each bar as one.','I only counted the beads.');
+  case 'build':return C('The first number told me the bars. The second told me the beads.','I used only beads.','I used one bar for each number.');
+  case 'exch':return C('I swapped 10 beads for a bar.','I counted each bead as 10.','I only counted the bars.');
+  case 'onesOf':return C('I opened one bar into 10 beads.','I took away 10.','I only counted the bars.');
+  case 'cmp':return C('The bigger number is heavier.','I picked the side that looked bigger.','I picked the left side.');
+  case 'eq':return C('I made both sides the same.','I added all the numbers.','I picked the biggest number.');
+  case 'sym':return C('I found one of the first thing. Then the other.','I added the numbers.','I guessed.');
+  case 'mul':return C(`I counted by ${m.b}s.`,`I added ${m.a} and ${m.b}.`,'I counted one group.');
+  case 'div':return C('I shared them out fairly.',`I took ${m.d} away.`,`I added ${m.d}.`);
+  case 'missMul':return C('I found how many in one row.',`I took ${m.a} away.`,'I counted the rows.');
+  case 'half':return C('The full part and the empty part are the same size.','I picked the fullest one.','I picked the emptiest one.');
+  case 'showFrac':case 'equalParts':return C('I checked that the parts are all the same size.','I picked the one with the most parts.','I picked the one with the biggest part.');
+  case 'name':return C('Full parts go on top. All the parts go on the bottom.','Full parts go on the bottom.','I counted the empty parts.');
+  case 'cmpUnit':return C('Fewer parts means bigger parts.','More parts means bigger parts.','The bigger number is always more.');
+  case 'ofSet':return C(`I made ${m.d} equal groups.`,`I took ${m.n} drops.`,`I took ${m.d} drops.`);
+  case 'rep':return C('I found the part that repeats.','I picked the first picture.','I picked my favorite.');
+  case 'arith':return C('I found how much it changes each time.','I added 1.','I guessed.');
+  case 'fn':case 'fnRule':return C('I found what the machine does each time.','I added the IN numbers.','I copied the last OUT number.');
+  case 'story':{const o=m.op,big=Math.max(o.a,o.b),sm=Math.min(o.a,o.b),ops={'+':`${o.a} + ${o.b}`,'−':`${big} − ${sm}`,'×':`${o.a} × ${o.b}`};const w=Object.keys(ops).filter(x=>x!==o.o);return C(ops[o.o],ops[w[0]],ops[w[1]],'Which math sentence matches the story?');}
+  case 'story2':{const st=m.steps.map(e=>e.split(' = ')[0]);return C(`${st[0]}, then ${st[1]}`,`${flip(st[0])}, then ${st[1]}`,`${st[0]}, then ${flip(st[1])}`,'Which steps match the story?');}
+  case 'odd':return C('Three go together. This one is different.','I picked the biggest one.','I picked the first one.');
+  case 'riddle':return C('I checked both clues.','I used only one clue.','I picked the biggest bottle.');
+  case 'heavy':return C('I used the scales to put them in order.','I picked what is heavy in real life.','I picked the first one.');
+  case 'sudoku':return C('I looked at its row, column and box.','I only looked at its row.','I picked the one I saw most.');
+  case 'lgrid':return C('I used both clues and crossed things out.','I used one clue.','I guessed.');}
+ return C('I looked and checked.','I guessed.','I picked the first one.');}
+let XS=null;
+function explainIt(done){RS.explained=true;const p=RS.p,x=explainChoices(p);const opts=shuffle([{t:x.c,ok:1},{t:x.w[0]},{t:x.w[1]}]);
+ S.explainT=(S.explainT||0)+1;save();
+ XS={opts,tries:0,done:false,q:x.q,end:(first)=>{XS=null;closeOv();if(first){S.explains++;addCoins(3);bubble('Great thinking! Plus 3 coins!',false);}save();done();}};
+ const L='ABC';
+ ov(`<div class="fam big bob">${famE()}</div><h2>${esc(x.q)}</h2><p style="font-size:20px;font-weight:600">${esc(strip(p.text))}</p><p style="font-size:19px;color:#8a4fe0">Say your answer out loud, then tap it.</p><div style="display:flex;flex-direction:column;gap:10px;width:100%">${opts.map((o,i)=>`<button class="choice" style="font-size:22px;justify-content:flex-start;text-align:left;width:100%" data-a="xch" data-v="${i}"><b style="color:#8a4fe0;margin-right:10px">${L[i]}</b> ${esc(o.t)}</button>`).join('')}</div><button class="btn ghost" style="color:#555" data-a="xread" data-free="1">🔊 Read it to me</button>`);
+ readXS();}
+function readXS(){if(!XS)return;say(XS.q+' '+XS.opts.map((o,i)=>'ABC'[i]+'. '+o.t).join(' ')+' Say it out loud, then tap your answer.');}
 function stopMic(){if(MICS){try{MICS.src&&MICS.src.disconnect();}catch(e){}try{MICS.stream.getTracks().forEach(t=>t.stop());}catch(e){}clearInterval(MICS.iv);MICS=null;}}
 async function listen(end,isFin){try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
   if(isFin()){stream.getTracks().forEach(t=>t.stop());return;}
@@ -753,7 +789,7 @@ function report(){const L=[];const d=new Date(NOW());L.push(`Ajay's Potion Lab: 
  LR.forEach(r=>{const x=S.rooms[r];L.push(`- ${ROOMS[r].n}: level ${x.lvl}, ${pc(x.first,x.att)} first try (${x.first}/${x.att} problems, ${x.rounds} ${plural(x.rounds,'round')}), hints ${x.hints||0}, worked solutions ${x.worked||0}`);const lvs=Object.keys(x.lv).sort();if(lvs.length)L.push('    by level: '+lvs.map(l=>`L${l} ${pc(x.lv[l].f,x.lv[l].a)} of ${x.lv[l].a}`).join('; '));});
  L.push(`- Mixed Cauldron: ${pc(S.mix.first,S.mix.att)} first try (${S.mix.first}/${S.mix.att})`);
  L.push('',`Recipe Reader before-solving steps:`,`- Finding the question sentence: ${S.pre.qOk}/${S.pre.qT} first try (${pc(S.pre.qOk,S.pre.qT)})`,`- Picking only the needed numbers: ${S.pre.nOk}/${S.pre.nT} first try (${pc(S.pre.nOk,S.pre.nT)})`);
- L.push('',`Hints used: ${S.hints}`,`Worked solutions shown: ${S.worked}`,`Explain-it times: ${S.explains}`,`"Draw it for me" used: ${S.draws||0}`);
+ L.push('',`Hints used: ${S.hints}`,`Worked solutions shown: ${S.worked}`,`How-I-solved-it questions: ${S.explains} right on the first try, out of ${S.explainT||0}`,`"Draw it for me" used: ${S.draws||0}`);
  L.push('','Minutes per day (last 7 days):');for(let k=6;k>=0;k--){const day=dayOf(NOW()-k*864e5);L.push(`- ${day}: ${Math.round((S.daily[day]||0)/60)} min`);}
  L.push('',`Brew Rush: best ${S.rush.best}; last scores: ${S.rush.scores.slice(-10).join(', ')||'none yet'}`);
  L.push(`Potions brewed: ${S.brewed}; Potion Book: ${Object.keys(S.book).length}/${POTIONS.length}; review problems waiting: ${S.review.length}`);
@@ -762,7 +798,6 @@ function showGU(msg){SCREEN='gu';hush();const s=S.set;const sel=(c)=>c?' sel':''
  APP.innerHTML=`<div class="top"><button class="btn small" data-a="home">✅ Done</button><div class="ttl">Grown-ups<small>Settings and progress</small></div></div><div class="gu scroll">${msg?`<p style="font-size:20px;font-weight:800;color:#ffe07a">${esc(msg)}</p>`:''}
  <h3>Daily goal</h3><div class="opt">${[0,10,15,20].map(g=>`<button class="btn small${sel(s.goal===g)}" data-a="setgoal" data-v="${g}">${g?g+' min':'Off'}</button>`).join('')}</div><div class="opt">Today so far: ${Math.round((S.daily[today()]||0)/60)} min${S.unlockDay===today()?' (unlocked for today)':''} <button class="btn small" data-a="unlock">Unlock today</button></div>
  <h3>Voice speed</h3><div class="opt">${[[.7,'Slow'],[.85,'Normal'],[1,'Faster']].map(([r,n])=>`<button class="btn small${sel(s.rate===r)}" data-a="rate" data-v="${r}">${n}</button>`).join('')}<button class="btn small" data-a="testvoice">🔊 Test</button></div>
- <h3>Explain-it microphone</h3><div class="opt"><button class="btn small${sel(s.mic)}" data-a="mic" data-v="1">On</button><button class="btn small${sel(!s.mic)}" data-a="mic" data-v="0">Off</button><span>It only checks loudness. Nothing is recorded, kept or sent.</span></div>
  <h3>Brew Rush (timed fluency)</h3><div class="opt"><button class="btn small${sel(s.rush)}" data-a="rushset" data-v="1">On</button><button class="btn small${sel(!s.rush)}" data-a="rushset" data-v="0">Off</button></div>
  <h3>Levels</h3>${LR.map(r=>`<div class="lvrow"><span class="nm">${ROOMS[r].i} ${ROOMS[r].n}</span><button class="btn small" data-a="lv" data-v="${r}|-1">−</button><span class="v">${S.rooms[r].lvl}</span><button class="btn small" data-a="lv" data-v="${r}|1">+</button></div>`).join('')}
  <h3>Progress report</h3><button class="btn gold" data-a="copy">📋 Copy report</button> <span id="cpm" style="font-weight:800"></span><pre id="rep">${esc(report())}</pre>
@@ -788,6 +823,9 @@ const ACT={
  num(v,el){if(!RS||RS.pre!=='nums')return;if(RS.pickN.has(v)){RS.pickN.delete(v);el.classList.remove('sel');}else{RS.pickN.add(v);el.classList.add('sel');}SFX.tick();},
  nums(){preNums();},sent(v){preSent(Number(v));},
  skipexp(){if(EXPL)EXPL(false);},
+ xread(){readXS();},
+ xch(v,el){const X=XS;if(!X||X.done)return;const o=X.opts[+v];if(o.ok){X.done=true;el.style.borderColor='#43a047';el.style.background='#c8f7c5';SFX.chime();const first=X.tries===0;sayP(first?'Yes! That is how you solved it. Plus 3 coins!':'Yes, that is it!').then(()=>X.end(first));return;}
+  X.tries++;el.style.opacity='.45';el.disabled=true;SFX.tick();if(X.tries>=2){X.done=true;const i=X.opts.findIndex(q=>q.ok),c=APP.querySelectorAll('[data-a="xch"]')[i];if(c){c.style.borderColor='#43a047';c.style.background='#c8f7c5';}sayP('Here is how we solved it. '+X.opts[i].t).then(()=>X.end(false));}else say('Hmm. Think about what you did. Try another one.');},
  rush(){showRush();},rushgo(){startRush();},rushans(){rushAns();},
  book(){showBook();},shop(){showShop();},hat(v){buy('hat',v);},col(v){buy('col',v);},
  gateok(){const ok=!!GATE&&Number(ENTRY)===GATE.a;GATE=null;ENTRY='';closeOv();if(ok)showGU();},gateno(){GATE=null;ENTRY='';closeOv();},
