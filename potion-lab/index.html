@@ -82,6 +82,8 @@ button{font:inherit;border:0;cursor:pointer;touch-action:manipulation;color:inhe
 .choices{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .choice{min-height:84px;min-width:96px;border-radius:22px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);font-size:30px;font-weight:800;padding:8px 14px;display:flex;align-items:center;justify-content:center;border:4px solid transparent}
 .choice:disabled{cursor:default}
+.bridge{margin-top:10px;width:100%;background:#fff;border-radius:16px;padding:8px 12px;font-size:34px;font-weight:900;text-align:center}.bridge span{opacity:.2;transition:opacity .25s,color .25s}.bridge span.on{opacity:1;color:#8a4fe0}
+.ptext .w.cue{background:#c8f7c5;outline:3px solid #43a047}
 .xcard{width:100%;min-height:76px;justify-content:flex-start;gap:14px;font-size:25px;text-align:left}.xcard .xi{font-size:36px;min-width:64px;text-align:center}.xcard.sel{border-color:#f5a300;background:#fff4cc}.xcard.right{border-color:#43a047;background:#c8f7c5}.xcard.glow{border-color:#43a047;animation:xglow 1s ease-in-out infinite alternate}@keyframes xglow{from{box-shadow:0 0 0 3px #66bb6a}to{box-shadow:0 0 0 9px #66bb6a88}}
 .choice.sel{border-color:#f5a300;background:#fff4cc}
 .choice svg{display:block}
@@ -226,7 +228,7 @@ const POTIONS=[['Dragon Fire Fizz','#ff5722','#ffca28'],['Moonbeam Mist','#b0bec
 function freshRoom(){return {lvl:1,strong:0,rough:0,att:0,first:0,hints:0,worked:0,rounds:0,lv:{},demo:{}};}
 function fresh(){const rooms={};LR.forEach(r=>rooms[r]=freshRoom());
  return {v:1,familiar:null,coins:0,hat:null,hats:[],color:'green',colors:['green'],book:{},brewed:0,rooms,
-  mix:{att:0,first:0,rounds:0},pre:{qT:0,qOk:0,nT:0,nOk:0},hints:0,worked:0,explains:0,draws:0,daily:{},missed:[],review:[],
+  mix:{att:0,first:0,rounds:0},pre:{qT:0,qOk:0,nT:0,nOk:0},hints:0,worked:0,explains:0,draws:0,sty:{t:0,ok:0},daily:{},missed:[],review:[],
   rush:{best:0,scores:[]},set:{goal:15,rate:0.85,mic:true,rush:true},unlockDay:null};}
 let S=fresh();
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return;const o=JSON.parse(raw);const f=fresh();
@@ -467,26 +469,26 @@ GEN.pattern={
 function cast(){const n=shuffle(NAMES),it=pick(ITEMS),oth=pick(ITEMS.filter(i=>i!==it));return {A:n[0],B:n[1],Cc:n[2],I:it,O:oth};}
 const nm=(I,n)=>n===1?I.s:I.p;
 const BC=['#b3e5fc','#ffcc80','#c5e1a5'];
-function storyTotal(c,a,b){return {s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.B[0]} has ${b} ${nm(c.I,b)}.`],q:`How many ${c.I.p} do they have in all?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:{rows:[{lab:'',segs:[{v:a,t:a,c:BC[0]},{v:b,t:b,c:BC[1]}]}],total:'?',totalQ:1},pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
-function storyAdd(c,a,b){return {s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.B[1]} gives ${c.A[1]} ${b} more.`],q:`How many ${c.I.p} does ${c.A[1]} have now?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:{rows:[{lab:c.A[1],segs:[{v:a,t:a,c:BC[0]},{v:b,t:b,c:BC[1]}]}],total:'?',totalQ:1},pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
-function storyTake(c,a,b){return {s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.A[1]} puts ${b} into the pot.`],q:`How many ${c.I.p} are left?`,ans:a-b,need:[a,b],op:{a,o:'−',b},bar:{rows:[{lab:c.A[1],segs:[{v:b,t:b,c:'#ffab91'},{v:a-b,q:1}]}],total:a},pics:{groups:[{e:c.I.e,n:a,x:b}]}};}
-function storyPart(c,t,a){return {s:[`${c.A[0]} and ${c.B[0]} have ${t} ${c.I.p} in all.`,`${c.A[1]} has ${a}.`],q:`How many ${c.I.p} does ${c.B[1]} have?`,ans:t-a,need:[t,a],op:{a:t,o:'−',b:a},bar:{rows:[{lab:'',segs:[{v:a,t:a,c:BC[0]},{v:t-a,q:1}]}],total:t},pics:{groups:[{e:c.I.e,n:t,x:a}]}};}
-function storyDiff(c,a,b){const fewer=Math.random()<.4;return {s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.B[0]} has ${b} ${nm(c.I,b)}.`],q:fewer?`How many fewer ${c.I.p} does ${c.B[1]} have than ${c.A[1]}?`:`How many more ${c.I.p} does ${c.A[1]} have than ${c.B[1]}?`,ans:a-b,need:[a,b],op:{a,o:'−',b},bar:{rows:[{lab:c.A[1],segs:[{v:a,t:a,c:BC[0]}]},{lab:c.B[1],segs:[{v:b,t:b,c:BC[1]},{v:a-b,q:1}]}]}};}
-function storyMore(c,b,d){return {s:[`${c.B[0]} has ${b} ${nm(c.I,b)}.`,`${c.A[0]} has ${d} more ${c.I.p} than ${c.B[1]}.`],q:`How many ${c.I.p} does ${c.A[1]} have?`,ans:b+d,need:[b,d],op:{a:b,o:'+',b:d},bar:{rows:[{lab:c.A[1],segs:[{v:b,t:b,c:BC[0]},{v:d,t:d,c:BC[2]}]},{lab:c.B[1],segs:[{v:b,t:b,c:BC[1]}]}],total:'?',totalQ:1}};}
-function storyInc(c,a,d){return {s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.A[1]} has ${d} more ${c.I.p} than ${c.B[0]}.`],q:`How many ${c.I.p} does ${c.B[1]} have?`,ans:a-d,need:[a,d],op:{a,o:'−',b:d},bar:{rows:[{lab:c.A[1],segs:[{v:a-d,t:'',c:BC[0]},{v:d,t:d,c:BC[2]}]},{lab:c.B[1],segs:[{v:a-d,q:1}]}],total:a}};}
-function storyGroups(c,k,n){return {s:[`${c.A[0]} fills ${k} bottles.`,`Each bottle has ${n} ${nm(c.I,n)}.`],q:`How many ${c.I.p} are there in all?`,ans:k*n,need:[k,n],op:{a:k,o:'×',b:n},bar:{rows:[{lab:'',segs:Array.from({length:k},(_,i)=>({v:n,t:n,c:BC[i%2]}))}],total:'?',totalQ:1}};}
+function storyTotal(c,a,b){return {stype:'pt',s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.B[0]} has ${b} ${nm(c.I,b)}.`],q:`How many ${c.I.p} do they have in all?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:{rows:[{lab:'',segs:[{v:a,t:a,c:BC[0]},{v:b,t:b,c:BC[1]}]}],total:'?',totalQ:1},pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
+function storyAdd(c,a,b){return {stype:'ch',s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.B[1]} gives ${c.A[1]} ${b} more.`],q:`How many ${c.I.p} does ${c.A[1]} have now?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:{rows:[{lab:c.A[1],segs:[{v:a,t:a,c:BC[0]},{v:b,t:b,c:BC[1]}]}],total:'?',totalQ:1},pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
+function storyTake(c,a,b){return {stype:'ch',s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.A[1]} puts ${b} into the pot.`],q:`How many ${c.I.p} are left?`,ans:a-b,need:[a,b],op:{a,o:'−',b},bar:{rows:[{lab:c.A[1],segs:[{v:b,t:b,c:'#ffab91'},{v:a-b,q:1}]}],total:a},pics:{groups:[{e:c.I.e,n:a,x:b}]}};}
+function storyPart(c,t,a){return {stype:'pt',s:[`${c.A[0]} and ${c.B[0]} have ${t} ${c.I.p} in all.`,`${c.A[1]} has ${a}.`],q:`How many ${c.I.p} does ${c.B[1]} have?`,ans:t-a,need:[t,a],op:{a:t,o:'−',b:a},bar:{rows:[{lab:'',segs:[{v:a,t:a,c:BC[0]},{v:t-a,q:1}]}],total:t},pics:{groups:[{e:c.I.e,n:t,x:a}]}};}
+function storyDiff(c,a,b){const fewer=Math.random()<.4;return {stype:'cmp',s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.B[0]} has ${b} ${nm(c.I,b)}.`],q:fewer?`How many fewer ${c.I.p} does ${c.B[1]} have than ${c.A[1]}?`:`How many more ${c.I.p} does ${c.A[1]} have than ${c.B[1]}?`,ans:a-b,need:[a,b],op:{a,o:'−',b},bar:{rows:[{lab:c.A[1],segs:[{v:a,t:a,c:BC[0]}]},{lab:c.B[1],segs:[{v:b,t:b,c:BC[1]},{v:a-b,q:1}]}]}};}
+function storyMore(c,b,d){return {stype:'cmp',s:[`${c.B[0]} has ${b} ${nm(c.I,b)}.`,`${c.A[0]} has ${d} more ${c.I.p} than ${c.B[1]}.`],q:`How many ${c.I.p} does ${c.A[1]} have?`,ans:b+d,need:[b,d],op:{a:b,o:'+',b:d},bar:{rows:[{lab:c.A[1],segs:[{v:b,t:b,c:BC[0]},{v:d,t:d,c:BC[2]}]},{lab:c.B[1],segs:[{v:b,t:b,c:BC[1]}]}],total:'?',totalQ:1}};}
+function storyInc(c,a,d){return {stype:'cmp',s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.A[1]} has ${d} more ${c.I.p} than ${c.B[0]}.`],q:`How many ${c.I.p} does ${c.B[1]} have?`,ans:a-d,need:[a,d],op:{a,o:'−',b:d},bar:{rows:[{lab:c.A[1],segs:[{v:a-d,t:'',c:BC[0]},{v:d,t:d,c:BC[2]}]},{lab:c.B[1],segs:[{v:a-d,q:1}]}],total:a}};}
+function storyGroups(c,k,n){return {stype:'eg',s:[`${c.A[0]} fills ${k} bottles.`,`Each bottle has ${n} ${nm(c.I,n)}.`],q:`How many ${c.I.p} are there in all?`,ans:k*n,need:[k,n],op:{a:k,o:'×',b:n},bar:{rows:[{lab:'',segs:Array.from({length:k},(_,i)=>({v:n,t:n,c:BC[i%2]}))}],total:'?',totalQ:1}};}
 function readerPack(st,lvl,extra){const story=extra?extra:st.s.concat([st.q]);const qi=story.indexOf(st.q);
  const eq=`${st.op.a} ${st.op.o} ${st.op.b} = ${st.ans}`;
- return P({kind:'pad',story,qi,text:story.join(' '),ans:st.ans,math:{k:'story',op:st.op,ans:st.ans},need:st.need,
+ return P({kind:'pad',stype:st.stype,story,qi,text:story.join(' '),ans:st.ans,math:{k:'story',op:st.op,ans:st.ans},need:st.need,
   vis:lvl<=2?{t:'pics',groups:st.pics.groups}:(lvl===3?{t:'bar',...st.bar}:null),postVis:lvl>=4?{t:'bar',...st.bar}:null,
   hint:lvl<=2?['Read it again. What is happening to the potion?','Count the pictures.']:['Look at the bar picture. Which part is the question mark?','Is the question asking for the whole, a part, or the difference?'],
   sol:{text:eq,say:`${st.op.a} ${st.op.o==='+'?'plus':st.op.o==='×'?'times':'minus'} ${st.op.b} is ${st.ans}. The answer is ${st.ans}.`,vis:{t:'bar',...st.bar}},invite:lvl>=3});}
 GEN.reader={
 1(){const it=pick(ITEMS),s=R(2,10),a=R(1,s-1),b=s-a;const txt=`${a} ${nm(it,a)} and ${b} ${nm(it,b)}.`;const q=`How many ${it.p}?`;
  const p=P({kind:'pad',story:[txt,q],qi:1,text:txt+' '+q,ans:s,math:{k:'story',op:{a,o:'+',b},ans:s},vis:{t:'pics',groups:[{e:it.e,n:a},{op:'+'},{e:it.e,n:b}]},hint:['Count all the pictures.',`Start at ${a} and count on ${b}.`],sol:{text:`${a} + ${b} = ${s}`,say:`${a} and ${b} make ${s}.`,vis:{t:'pics',groups:[{e:it.e,n:s}]}}});return p;},
-2(){const c=cast();const ty=R(0,2);let st;if(ty===0){const a=R(2,9),b=R(1,Math.min(9,15-a));st={s:[`${c.A[0]} puts ${a} ${nm(c.I,a)} and ${b} more ${nm(c.I,b)} in the pot.`],q:`How many ${c.I.p} are in the pot?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:storyTotal(c,a,b).bar,pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
- else if(ty===1){const a=R(3,12),b=R(1,a-1);st={s:[`${c.A[0]} has ${a} ${c.I.p} and uses ${b} of them.`],q:`How many ${c.I.p} are left?`,ans:a-b,need:[a,b],op:{a,o:'−',b},bar:storyTake(c,a,b).bar,pics:{groups:[{e:c.I.e,n:a,x:b}]}};}
- else{const a=R(1,8),b=R(1,Math.min(8,15-a));st={s:[`${c.A[0]} has ${a} ${nm(c.I,a)}, and ${c.B[0]} has ${b}.`],q:`How many ${c.I.p} do they have in all?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:storyTotal(c,a,b).bar,pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
+2(){const c=cast();const ty=R(0,2);let st;if(ty===0){const a=R(2,9),b=R(1,Math.min(9,15-a));st={stype:'pt',s:[`${c.A[0]} puts ${a} ${nm(c.I,a)} and ${b} more ${nm(c.I,b)} in the pot.`],q:`How many ${c.I.p} are in the pot?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:storyTotal(c,a,b).bar,pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
+ else if(ty===1){const a=R(3,12),b=R(1,a-1);st={stype:'ch',s:[`${c.A[0]} has ${a} ${c.I.p} and uses ${b} of them.`],q:`How many ${c.I.p} are left?`,ans:a-b,need:[a,b],op:{a,o:'−',b},bar:storyTake(c,a,b).bar,pics:{groups:[{e:c.I.e,n:a,x:b}]}};}
+ else{const a=R(1,8),b=R(1,Math.min(8,15-a));st={stype:'pt',s:[`${c.A[0]} has ${a} ${nm(c.I,a)}, and ${c.B[0]} has ${b}.`],q:`How many ${c.I.p} do they have in all?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:storyTotal(c,a,b).bar,pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
  return readerPack(st,2);},
 3(){const c=cast();const ty=R(0,4);let st;if(ty===0){const a=R(5,20),b=R(1,a-1);st=storyDiff(c,a,b);}else if(ty===1){const b=R(2,12),d=R(1,8);st=storyMore(c,b,d);}else if(ty===2){const a=R(5,20),d=R(1,a-1);st=storyInc(c,a,d);}else if(ty===3){const a=R(5,20),b=R(1,a-1);st=storyTake(c,a,b);}else{st=storyGroups(c,R(2,5),R(2,5));}
  st.type=['compare','compare','compare','change','groups'][ty];return readerPack(st,3);},
@@ -609,19 +611,20 @@ function promptHTML(p){if(p.say&&!p.story)return `<div class="ptext" id="pt">${p
 function speakPrompt(){const p=RS.p;hush();if(p.say&&!p.story){say(p.say);return;}const t=RS.tok;if(!t)return;const pt=document.getElementById('pt');let last=null;
  say(t.spoken,{onboundary:e=>{if(!pt||e.name&&e.name!=='word')return;let k=0;while(k+1<t.off.length&&t.off[k+1]<=e.charIndex)k++;if(last)last.classList.remove('hl');last=pt.querySelector(`[data-wi="${k}"]`);if(last)last.classList.add('hl');},onend:()=>{if(last)last.classList.remove('hl');}});}
 function stepsHTML(p){if(!p.steps)return '';return `<div class="card steps" id="steps">${p.steps.map((s,j)=>`<div class="step${j<RS.stepI?' done':j===RS.stepI&&!RS.pre?' now':''}"><span class="bx">${j<RS.stepI?'✓':j+1}</span>${esc(s.lab)}</div>`).join('')}</div>`;}
-function answerHTML(p){if(RS.pre==='nums')return `<button class="btn purple test" data-a="nums">✔ These are the numbers I need</button>`;
+function answerHTML(p){if(RS.pre==='stype')return styHTML(p);if(RS.pre==='nums')return `<button class="btn purple test" data-a="nums">✔ These are the numbers I need</button>`;
  if(RS.pre==='question')return `<div class="res" style="color:#fff">Tap the question in the recipe.</div>`;
  if(p.kind==='choice')return `<div class="choices">${p.choices.map(c=>`<button class="choice" data-a="ch" data-v="${c.id}">${c.h}</button>`).join('')}</div><button class="btn go test" id="tbtn" data-a="test" disabled>🧪 Test the potion!</button>`;
  if(p.kind==='build')return `<div class="disp" id="disp">${RS.bt*10+RS.bu}</div><div class="row"><button class="btn" data-a="bld" data-v="t">➕ ten bar</button><button class="btn" data-a="bld" data-v="u">➕ bead</button><button class="btn ghost" style="color:#fff" data-a="bld" data-v="-t">➖ ten bar</button><button class="btn ghost" style="color:#fff" data-a="bld" data-v="-u">➖ bead</button></div><button class="btn go test" id="tbtn" data-a="test" disabled>🧪 Test the potion!</button>`;
  return `<div class="disp empty" id="disp">?</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="btn" data-a="key" data-v="${n}">${n}</button>`).join('')}<button class="btn" data-a="key" data-v="back">⌫</button><button class="btn" data-a="key" data-v="0">0</button><button class="btn" data-a="key" data-v="clr">✖</button></div><button class="btn go test" id="tbtn" data-a="test" disabled>🧪 Test the potion!</button>`;}
 function showProblem(){SCREEN=RS.mix?'mix':'room';paused=false;const p=RS.probs[RS.i];RS.p=p;RS.miss=0;RS.first=true;RS.sel=null;ENTRY='';RS.stepI=0;RS.bt=0;RS.bu=0;RS.tok=null;RS.preDone=false;RS.preFirst=true;RS.pickN=new Set();RS.state='answer';
- RS.pre=p.pre?p.pre.k:null;const st=roomStat(RS.room);const nm=RS.mix?'Mixed Cauldron':ROOMS[RS.room].n;
- let vis=RS.pre?V(p.vis):(V(p.vis)||V(p.postVis));RS.drawn=false;if(p.invite&&p.room==='reader'&&!RS.pre&&vis)vis=DRAWBTN;
+ RS.pre=p.pre?p.pre.k:null;RS.preNext=null;RS.styTries=0;RS.stySel=null;if(p.stype&&p.room==='reader'&&p.lvl>=2&&p.lvl<=4){RS.preNext=RS.pre;RS.pre='stype';}const st=roomStat(RS.room);const nm=RS.mix?'Mixed Cauldron':ROOMS[RS.room].n;
+ let vis=RS.pre==='stype'?'':RS.pre?V(p.vis):(V(p.vis)||V(p.postVis));RS.drawn=false;if(p.invite&&p.room==='reader'&&!RS.pre&&vis)vis=DRAWBTN;
  APP.innerHTML=`<div class="top"><button class="btn small" data-a="home">🏠</button><div class="ttl">${nm}<small>${RS.mix?ROOMS[p.room].n+' · ':''}Level ${p.lvl}${p._rev?' · Remember this one?':''}</small></div>${dotsHTML()}${coinsHTML()}</div>
  <div class="rm"><div class="rl scroll"><div class="card prompt">${promptHTML(p)}<button class="spk" data-a="spk" data-free="1" aria-label="Read it to me">🔊</button></div>${p.clues?`<div class="card"><ol class="clues">${p.clues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div>`:''}<div class="card vis" id="vis"${vis?'':' style="display:none"'}>${vis}</div>${stepsHTML(p)}</div>
  <div class="rr scroll"><div class="famrow">${famHTML()}<div class="bubble" id="bub"></div></div><div class="caul" id="caul">${cauldronSVG(false)}</div><div id="ans">${answerHTML(p)}</div></div></div>`;
  const readSelf=p.invite&&p.room==='reader';
- if(RS.pre==='nums')bubble('Read the recipe. Tap only the numbers you need. One number is extra!');
+ if(RS.pre==='stype'){if(readSelf)bubble('Read the story. What kind of story is it? Tap a card to hear it.');else{bubble('What kind of story is it? Tap a card to hear it.',false);setTimeout(()=>{if(RS&&RS.p===p)speakPrompt();},250);}}
+ else if(RS.pre==='nums')bubble('Read the recipe. Tap only the numbers you need. One number is extra!');
  else if(RS.pre==='question')bubble('This recipe has two steps. First, tap the question sentence. What does it ask?');
  else if(readSelf)bubble('Try reading it yourself first! Tap the speaker if you want me to read it.');
  else if(p.steps)bubble(`Let's go one step at a time. ${p.steps[0].lab}`,false);
@@ -650,7 +653,8 @@ function onRight(){const p=RS.p;SFX.chime();spark();
  if(p.steps){RS.stepI=p.steps.length;document.getElementById('steps').outerHTML=stepsHTML(p);}
  finishProblem(RS.first?'ok':'half');const pr=praise();bubble(pr,false);
  const needExplain=!RS.explained&&RS.i>=1;
- sayP(pr).then(ok=>{if(!ok||(SCREEN!=='room'&&SCREEN!=='mix'))return;if(needExplain)explainIt(()=>nextBtn());else nextBtn();});}
+ const go=()=>{if((SCREEN!=='room'&&SCREEN!=='mix')||!RS||RS.p!==p)return;if(needExplain)explainIt(()=>nextBtn());else nextBtn();};
+ sayP(pr).then(()=>{if((SCREEN==='room'||SCREEN==='mix')&&RS&&RS.p===p)return bridge(p);}).then(go);}
 function nextBtn(){const a=document.getElementById('ans');if(a)a.innerHTML=`<button class="btn go test" data-a="next">${RS.i>=3?'🧪 Brew the potion!':'Next potion ➜'}</button>`;}
 function finishProblem(r){const p=RS.p;RS.res[RS.i]=r;RS.state='done';recStat('att');if(r==='ok'){recStat('first');RS.ftCount++;}
  if(p._rev){const it=S.review.find(x=>x.id===p._rev);if(it){if(r==='ok'){it.st++;if(it.st>=3)S.review=S.review.filter(x=>x!==it);else it.due=dayNum()+[1,3,7][it.st];}else{it.st=0;it.due=dayNum()+1;}}}
@@ -681,6 +685,27 @@ function preSent(i){const p=RS.p,ok=i===p.qi;if(RS.preFirst){S.pre.qT++;if(ok)S.
  const s=document.getElementById('steps');if(s)s.outerHTML=stepsHTML(p);afterPre(`You found the question! Now step 1: ${p.steps[0].lab}`);}
 const DRAWBTN='<button class="btn purple drawbtn" data-a="drawit">🖼️ Draw it for me</button>';
 function revealDraw(){const p=RS.p,v=document.getElementById('vis');if(!v||RS.drawn)return;RS.drawn=true;const h=V(p.postVis)||V(p.vis);if(!h)return;v.style.display='';v.innerHTML=h;}
+const STY={pt:['🫧➕🫧','Put together','Two parts make one whole.'],ch:['➡️🧪','Add to or take away','Some get added, or some get taken away.'],cmp:['📊','Compare','We compare two amounts.'],eg:['🔢🔢🔢','Equal groups','Groups that are all the same size.']};
+const CUES={pt:['in all','and'],ch:['gives','more','uses','puts','left','now'],cmp:['more than','fewer than','than'],eg:['each','bottles']};
+function styHTML(p){const keys=p.lvl<=2?['pt','ch','cmp']:['pt','ch','cmp','eg'];return `<div class="res" style="color:#fff;font-size:22px">What kind of story is it?</div><div style="display:flex;flex-direction:column;gap:8px">${keys.map(k=>`<button class="choice xcard" data-a="sty" data-v="${k}"><span class="xi">${STY[k][0]}</span><span class="xl">${STY[k][1]}</span></button>`).join('')}</div><button class="btn go test" id="styok" data-a="styok" disabled>✔ This kind!</button>`;}
+function cueMark(p){const pt=document.getElementById('pt');if(!pt)return [];const sp=[...pt.querySelectorAll('.w')],w=sp.map(e=>e.textContent.toLowerCase().replace(/[^a-z0-9]/g,''));const found=[];
+ (CUES[p.stype]||[]).forEach(ph=>{const pw=ph.split(' ');for(let i=0;i+pw.length<=w.length;i++){if(pw.every((x,j)=>w[i+j]===x)&&!sp[i].classList.contains('cue')){for(let j=0;j<pw.length;j++)sp[i+j].classList.add('cue');if(!found.includes(ph))found.push(ph);}}});return found;}
+function styChoose(k){const p=RS.p,cards=[...APP.querySelectorAll('[data-a="sty"]')],el=cards.find(c=>c.dataset.v===k);
+ if(k===p.stype){if(RS.styTries===0){S.sty=S.sty||{t:0,ok:0};S.sty.ok++;}S.sty.t++;save();cards.forEach(c=>c.disabled=true);if(el){el.classList.remove('glow','sel');el.classList.add('right');}SFX.chime();
+  const f=cueMark(p);const cue=f.length?` The words ${f.slice(0,2).map(x=>x).join(' and ')} told us.`:'';busy=true;
+  sayP(`Yes! It is a ${STY[k][1].toLowerCase()} story.${cue}`).then(()=>sleep(500)).then(()=>{busy=false;if(RS&&RS.p===p)styDone(p);});return;}
+ RS.styTries++;SFX.tick();if(el){el.disabled=true;el.style.opacity='.35';el.classList.remove('sel');}RS.stySel=null;const ok=document.getElementById('styok');if(ok)ok.disabled=true;
+ cards.forEach(c=>{if(c.dataset.v!==p.stype)c.disabled=true;});const rc=cards.find(c=>c.dataset.v===p.stype);if(rc)rc.classList.add('glow');cueMark(p);
+ say(`Let's look. This is a ${STY[p.stype][1].toLowerCase()} story. ${STY[p.stype][2]} Tap it.`);}
+function styDone(p){RS.pre=RS.preNext;RS.preNext=null;const pt=document.getElementById('pt');
+ if(RS.pre==='nums'){if(pt)pt.outerHTML=promptHTML(p);document.getElementById('ans').innerHTML=answerHTML(p);bubble('Now tap only the numbers you need. One number is extra!');return;}
+ const v=document.getElementById('vis');let h=V(p.vis)||V(p.postVis);if(h&&p.invite)h=DRAWBTN;if(v){v.style.display=h?'':'none';v.innerHTML=h||'';}
+ document.getElementById('ans').innerHTML=answerHTML(p);bubble('Now solve it!');}
+function bridge(p){const vis=document.getElementById('vis');if(!vis||!p.sol)return Promise.resolve();const txt=strip(p.sol.text);if(!txt||txt.length>70)return Promise.resolve();
+ if(vis.querySelector('[data-a="drawit"]')||!vis.innerHTML.trim())vis.innerHTML=V(p.postVis)||V(p.vis)||V(p.sol.vis)||'';vis.style.display='';
+ const d=document.createElement('div');d.className='bridge';d.innerHTML=txt.split(' ').map(w=>`<span>${esc(w)}</span>`).join(' ');vis.appendChild(d);
+ const sp=[...d.children];let i=0;const iv=setInterval(()=>{if(i<sp.length)sp[i].classList.add('on');i++;if(i>=sp.length)clearInterval(iv);},Math.max(250,Math.min(650,2800/sp.length)));
+ return sayP('Say it with me. '+p.sol.say).then(()=>{clearInterval(iv);sp.forEach(x=>x.classList.add('on'));return sleep(500);});}
 function afterPre(line){const p=RS.p;save();if(p.postVis){const v=document.getElementById('vis');v.style.display='';v.innerHTML=p.invite?DRAWBTN:V(p.postVis);}document.getElementById('ans').innerHTML=answerHTML(p);bubble(line);}
 
 /* ---------- explain it ---------- */
@@ -736,7 +761,7 @@ function explainIt(done){RS.explained=true;const p=RS.p,x=explainChoices(p),lv=M
  else say(`${x.q} Tap a card to hear it.`);}
 function xChoose(i){const X=XS;if(!X||X.done)return;const o=X.opts[i],cards=APP.querySelectorAll('.xcard'),el=cards[i];
  if(o.ok){X.done=true;cards.forEach(c=>c.disabled=true);el.classList.remove('glow');el.classList.add('right');SFX.chime();const first=X.tries===0&&!X.reveal;
-  sayP(first?`Yes! ${X.why}`:'Yes! That is it.').then(()=>X.end(first));return;}
+  const lab=X.opts[i].c[1];sayP((first?`Yes! ${X.why} `:'Yes! That is it. ')+`Now you say it. ${lab}.`).then(()=>{const h=APP.querySelector('#ov h2');if(h)h.textContent='🗣️ Your turn! Say it out loud.';return sleep(2800);}).then(()=>X.end(first));return;}
  X.tries++;X.reveal=true;X.sel=null;S.xWrong=S.xWrong||{};S.xWrong[o.c[1]]=(S.xWrong[o.c[1]]||0)+1;SFX.tick();
  el.disabled=true;el.classList.remove('sel');el.style.opacity='.35';const b=document.getElementById('xok');if(b)b.disabled=true;
  const ri=X.opts.findIndex(q=>q.ok);cards.forEach((c,j)=>{if(j!==ri)c.disabled=true;});const rc=cards[ri];if(rc)rc.classList.add('glow');
@@ -807,7 +832,7 @@ function report(){const L=[];const d=new Date(NOW());L.push(`Ajay's Potion Lab: 
  LR.forEach(r=>{const x=S.rooms[r];L.push(`- ${ROOMS[r].n}: level ${x.lvl}, ${pc(x.first,x.att)} first try (${x.first}/${x.att} problems, ${x.rounds} ${plural(x.rounds,'round')}), hints ${x.hints||0}, worked solutions ${x.worked||0}`);const lvs=Object.keys(x.lv).sort();if(lvs.length)L.push('    by level: '+lvs.map(l=>`L${l} ${pc(x.lv[l].f,x.lv[l].a)} of ${x.lv[l].a}`).join('; '));});
  L.push(`- Mixed Cauldron: ${pc(S.mix.first,S.mix.att)} first try (${S.mix.first}/${S.mix.att})`);
  L.push('',`Recipe Reader before-solving steps:`,`- Finding the question sentence: ${S.pre.qOk}/${S.pre.qT} first try (${pc(S.pre.qOk,S.pre.qT)})`,`- Picking only the needed numbers: ${S.pre.nOk}/${S.pre.nT} first try (${pc(S.pre.nOk,S.pre.nT)})`);
- L.push('',`Hints used: ${S.hints}`,`Worked solutions shown: ${S.worked}`,`How-I-solved-it: ladder step ${S.explainLv||2} of 3 (1 hear it, 2 pick from 2, 3 pick from 3); picked right first try ${S.explains} of ${S.explainT||0}; hear-it rounds ${S.explainHear||0}`,`Wrong explanation picks he chooses most: ${Object.entries(S.xWrong||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,n])=>t+' ('+n+')').join(', ')||'none yet'}`,`"Draw it for me" used: ${S.draws||0}`);
+ L.push('',`Hints used: ${S.hints}`,`Worked solutions shown: ${S.worked}`,`How-I-solved-it: ladder step ${S.explainLv||2} of 3 (1 hear it, 2 pick from 2, 3 pick from 3); picked right first try ${S.explains} of ${S.explainT||0}; hear-it rounds ${S.explainHear||0}`,`Wrong explanation picks he chooses most: ${Object.entries(S.xWrong||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,n])=>t+' ('+n+')').join(', ')||'none yet'}`,`"Draw it for me" used: ${S.draws||0}`,`Story type picked right first try (before solving word problems): ${(S.sty||{}).ok||0} of ${(S.sty||{}).t||0}`);
  L.push('','Minutes per day (last 7 days):');for(let k=6;k>=0;k--){const day=dayOf(NOW()-k*864e5);L.push(`- ${day}: ${Math.round((S.daily[day]||0)/60)} min`);}
  L.push('',`Brew Rush: best ${S.rush.best}; last scores: ${S.rush.scores.slice(-10).join(', ')||'none yet'}`);
  L.push(`Potions brewed: ${S.brewed}; Potion Book: ${Object.keys(S.book).length}/${POTIONS.length}; review problems waiting: ${S.review.length}`);
@@ -841,6 +866,8 @@ const ACT={
  num(v,el){if(!RS||RS.pre!=='nums')return;if(RS.pickN.has(v)){RS.pickN.delete(v);el.classList.remove('sel');}else{RS.pickN.add(v);el.classList.add('sel');}SFX.tick();},
  nums(){preNums();},sent(v){preSent(Number(v));},
  skipexp(){if(EXPL)EXPL(false);},
+ sty(v,el){if(!RS||RS.pre!=='stype')return;const now=performance.now();if(RS.stySel===v&&now-RS.stySelT>900)return styChoose(v);RS.stySel=v;RS.stySelT=now;APP.querySelectorAll('[data-a="sty"]').forEach(c=>c.classList.toggle('sel',c===el));SFX.tick();say(`${STY[v][1]}. ${STY[v][2]}`);const b=document.getElementById('styok');if(b)b.disabled=false;},
+ styok(){if(!RS||RS.pre!=='stype'||RS.stySel==null||performance.now()-RS.stySelT<600)return;styChoose(RS.stySel);},
  xread(){const X=XS;if(!X)return;if(X.lv===1)say(`${X.opts[0].c[1]}. ${X.why}`);else if(X.sel!=null)say(X.opts[X.sel].c[1]);else say(`${X.q} Tap a card to hear it.`);},
  xch(v,el){const X=XS;if(!X||X.done)return;const i=+v,now=performance.now();if(X.lv===1)return ACT.xok();
   if(X.sel===i&&now-X.selT>900)return xChoose(i);
