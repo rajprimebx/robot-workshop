@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Potion Lab</title>
+<meta name="claude:search" content="A colorful potion-brewing learning game for a first grader on iPad. Each potion is a math, reading or logic puzzle shown with pictures first: drops, bead bars, a balance scale, flasks and patterns. A pet familiar reads everything aloud, gives hints and cheers, and finished potions fill a potion book.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Potion Lab">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1036">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;background:#1b1036;font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;color:#2b1d0e}
+body{position:fixed;inset:0}
+#app{position:absolute;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(circle at 50% -10%,#4b3587,#1b1036 72%);overflow:hidden}
+button{font:inherit;border:0;cursor:pointer;touch-action:manipulation;color:inherit}
+.btn{min-height:64px;min-width:64px;border-radius:20px;padding:8px 18px;font-size:26px;font-weight:800;background:#fff;color:#2b1d0e;box-shadow:0 5px 0 rgba(0,0,0,.28);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.btn:disabled{opacity:.4;transform:none}
+.btn.go{background:linear-gradient(#8fe58f,#3fae4a);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.btn.purple{background:linear-gradient(#c79cff,#8a4fe0);color:#fff}
+.btn.gold{background:linear-gradient(#ffe07a,#f5b21b)}
+.btn.small{font-size:22px;min-height:64px}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.top{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#fff;flex:none}
+.top .ttl{flex:1;font-size:26px;font-weight:800;line-height:1.1;min-width:0}
+.top .ttl small{display:block;font-size:17px;font-weight:600;opacity:.8}
+.coins{background:rgba(0,0,0,.3);border-radius:18px;padding:10px 14px;font-size:24px;font-weight:800;color:#ffe07a;min-height:56px;display:flex;align-items:center}
+.card{background:#fffaf0;border-radius:24px;padding:14px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* familiar */
+.fam{position:relative;display:inline-block;font-size:64px;line-height:1;width:84px;text-align:center;flex:none}
+.fam .hat{position:absolute;left:50%;top:-30px;transform:translateX(-50%) rotate(-8deg);font-size:42px}
+.fam.big{font-size:120px;width:150px}.fam.big .hat{font-size:76px;top:-56px}
+.fam.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.famrow{display:flex;align-items:flex-end;gap:10px;padding-top:26px}
+.bubble{position:relative;background:#fff;border-radius:20px;padding:12px 16px;font-size:22px;font-weight:700;line-height:1.3;flex:1;min-height:56px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.bubble:before{content:"";position:absolute;left:-12px;bottom:14px;border:10px solid transparent;border-right:14px solid #fff;border-left:0}
+/* home */
+.home{flex:1;display:flex;flex-direction:column;min-height:0}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:12px 14px 24px}
+.door{position:relative;min-height:150px;border-radius:26px 26px 18px 18px;background:linear-gradient(#a0703f,#6b4423);color:#fff;font-weight:800;font-size:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;box-shadow:0 6px 0 rgba(0,0,0,.35);text-align:center}
+.door .di{font-size:54px}
+.door .lv{font-size:17px;color:#ffe07a;letter-spacing:2px}
+.door.locked{filter:grayscale(.8);opacity:.6}
+.door .why{font-size:15px;font-weight:600}
+.homefam{display:flex;align-items:flex-end;gap:12px;padding:30px 18px 6px}
+/* room */
+.rm{flex:1;display:flex;gap:12px;padding:6px 12px 12px;min-height:0}
+.rl{flex:1.45;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.rr{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+@media (orientation:portrait){.rm{flex-direction:column}.rl{flex:1 1 auto}.rr{flex:none}}
+.prompt{display:flex;gap:10px;align-items:flex-start}
+.ptext{flex:1;font-size:27px;font-weight:700;line-height:1.45}
+.ptext .w{border-radius:8px;padding:0 2px;transition:background .1s}
+.ptext .w.hl{background:#ffe066}
+.ptext .sent{display:inline;border-radius:10px;padding:2px 2px}
+.ptext.tapq .sent{background:#efe3ff;outline:3px dashed #a77de8;margin:3px;display:inline-block;padding:4px 8px;cursor:pointer}
+.ptext.tapq .sent.sel{background:#ffd54f;outline-color:#f5a300}
+.num{display:inline-block;min-width:44px;text-align:center;border-radius:12px}
+.ptext.tapn .num{background:#e1f5fe;outline:3px dashed #29b6f6;padding:2px 8px;margin:2px;cursor:pointer;min-height:44px}
+.ptext.tapn .num.sel{background:#ffd54f;outline:3px solid #f5a300}
+.num.good{background:#c8f7c5;outline:3px solid #43a047}
+.spk{flex:none;width:64px;height:64px;border-radius:50%;background:#ffe07a;font-size:30px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.vis{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;min-height:120px;overflow:auto}
+.vsvg{width:100%;height:auto;display:block}
+.vbox{flex:1 1 auto;display:flex;justify-content:center;max-width:100%}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;gap:10px;align-items:center;font-size:22px;font-weight:700;background:#fff;border-radius:14px;padding:8px 12px;border:3px solid #e0d6c3}
+.step .bx{width:36px;height:36px;border-radius:10px;border:3px solid #8a6d3b;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;background:#fff}
+.step.now{border-color:#8a4fe0;background:#f4ecff}
+.step.done{opacity:.75}.step.done .bx{background:#66bb6a;border-color:#2e7d32;color:#fff}
+/* answer */
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.pad .btn{font-size:36px;min-height:70px;padding:0}
+.disp{background:#fff;border:4px solid #8a4fe0;border-radius:20px;min-height:76px;font-size:46px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:2px}
+.disp.empty{color:#bbb}
+.choices{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.choice{min-height:84px;min-width:96px;border-radius:22px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);font-size:30px;font-weight:800;padding:8px 14px;display:flex;align-items:center;justify-content:center;border:4px solid transparent}
+.choice.sel{border-color:#f5a300;background:#fff4cc}
+.choice svg{display:block}
+#ans{display:flex;flex-direction:column;gap:8px}
+.test{min-height:88px;font-size:31px;border-radius:26px;width:100%}
+.caul{display:flex;justify-content:center;position:relative;height:120px;flex:none}
+.caul svg{height:120px;width:auto;overflow:visible}
+.caul .cnt{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:40px;font-weight:900;color:#fff;text-shadow:0 3px 0 #000a}
+.boil .bub{animation:rise 0.9s ease-in infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-40px);opacity:0}}
+.fall{position:absolute;font-size:34px;animation:fall .5s ease-in forwards;left:50%}
+@keyframes fall{0%{transform:translate(-50%,-90px);opacity:1}100%{transform:translate(-50%,10px);opacity:0}}
+.smoke{position:absolute;left:50%;top:-20px;font-size:90px;animation:smoke 1.2s ease-out forwards;pointer-events:none}
+@keyframes smoke{0%{transform:translate(-50%,20px) scale(.4);opacity:0}30%{opacity:1}100%{transform:translate(-50%,-70px) scale(1.6);opacity:0}}
+.achoo{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:34px;font-weight:900;color:#fff;text-shadow:0 3px 0 #000;animation:pop .9s ease-out forwards;white-space:nowrap}
+@keyframes pop{0%{transform:translateX(-50%) scale(.3)}40%{transform:translateX(-50%) scale(1.25)}100%{transform:translateX(-50%) scale(1)}}
+.spark{position:absolute;left:50%;top:-10px;font-size:60px;animation:smoke 1.2s ease-out forwards;pointer-events:none}
+.res{font-size:24px;font-weight:800;text-align:center}
+.sol{background:#fff;border:4px solid #66bb6a;border-radius:20px;padding:12px;font-size:23px;font-weight:700;line-height:1.4}
+/* rounds */
+.dots{display:flex;gap:6px}
+.dots span{width:26px;height:34px;border-radius:6px 6px 12px 12px;border:3px solid #fff8;background:rgba(255,255,255,.1)}
+.dots span.ok{background:#7ee081;border-color:#fff}.dots span.half{background:#ffd54f;border-color:#fff}.dots span.cur{border-color:#ffe07a;box-shadow:0 0 10px #ffe07a}
+/* overlays */
+.ov{position:absolute;inset:0;background:rgba(18,8,40,.82);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
+.ovc{background:#fffaf0;border-radius:30px;padding:22px;max-width:640px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;max-height:100%;overflow:auto}
+.ovc h2{margin:0;font-size:32px}
+.ovc p{margin:0;font-size:23px;font-weight:700;line-height:1.35}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.hold{position:relative;overflow:hidden}
+.hold .fillbar{position:absolute;left:0;bottom:0;height:100%;width:0;background:rgba(255,200,0,.45);pointer-events:none}
+.meter{width:100%;height:30px;border-radius:15px;background:#e7dcc8;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7ee081,#3fae4a);transition:width .1s}
+.ring{width:140px;height:140px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:70px;background:#f4ecff;transition:box-shadow .08s}
+/* brew */
+.brewbox{position:relative;width:260px;height:260px}
+.swirl{position:absolute;left:30px;top:20px;width:200px;height:120px;border-radius:50%;animation:spin 1s linear infinite;opacity:.9}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fly{position:fixed;z-index:30;font-size:80px;transition:all .9s cubic-bezier(.5,-0.3,.6,1)}
+/* book & shop */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:12px}
+.pot{background:#fffaf0;border-radius:20px;padding:10px;text-align:center;font-weight:800;font-size:17px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pot.no{background:rgba(255,255,255,.12);color:#fff8}
+.item{background:#fffaf0;border-radius:20px;padding:10px;text-align:center;font-weight:800;font-size:20px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.item .ie{font-size:56px}
+.item.on{outline:5px solid #7ee081}
+/* fractions */
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;font-weight:900;margin:0 4px}
+.fr b{display:block;padding:0 4px 3px;border-bottom:4px solid currentColor}.fr i{display:block;font-style:normal;padding-top:3px}
+/* bar model */
+.bm{display:flex;flex-direction:column;gap:10px;width:100%;max-width:560px}
+.bmr{display:flex;align-items:center;gap:8px}
+.bmr .lab{width:110px;font-size:20px;font-weight:800;text-align:right;flex:none}
+.bmr .bars{flex:1;display:flex;height:54px}
+.seg{border:3px solid #5d4037;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;margin-left:-3px;border-radius:6px;min-width:44px}
+.seg.q{border-style:dashed;background:#fff3c4}
+.bmt{display:flex;align-items:center;gap:8px}.bmt .lab{width:110px;flex:none}
+.brace{flex:none;border:3px solid #5d4037;border-bottom:0;height:16px;border-radius:10px 10px 0 0;text-align:center;position:relative}
+.brace span{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:24px;font-weight:900;background:#fffaf0;padding:0 6px}
+/* machine / table */
+.mach{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mbox{background:linear-gradient(#b388ff,#7c4dff);color:#fff;border-radius:20px;padding:10px 20px;font-size:28px;font-weight:900}
+table.io{border-collapse:separate;border-spacing:0 6px;font-size:28px;font-weight:800}
+table.io td{background:#fff;padding:6px 22px;border:3px solid #d1c4e9;text-align:center}
+table.io td:first-child{border-radius:14px 0 0 14px}table.io td:last-child{border-radius:0 14px 14px 0}
+table.io th{font-size:18px;color:#7c4dff;padding:0 10px}
+/* sudoku & logic grid */
+.sdk{display:grid;grid-template-columns:repeat(4,68px);grid-template-rows:repeat(4,68px);border:5px solid #4e342e;border-radius:12px;overflow:hidden;background:#4e342e;gap:2px}
+.sdk div{background:#fff;display:flex;align-items:center;justify-content:center;font-size:38px}
+.sdk div.t{background:#fff3c4;font-size:40px;font-weight:900;color:#8a4fe0;box-shadow:inset 0 0 0 4px #f5a300}
+.sdk div.hi{background:#f1e9ff}
+.sdk div.br{margin-right:3px}.sdk div.bb{margin-bottom:3px}
+table.lg{border-collapse:collapse;font-size:24px;font-weight:800}
+table.lg td,table.lg th{border:3px solid #8d6e63;width:78px;height:70px;text-align:center}
+table.lg th{background:#f3e5d0}
+table.lg td{background:#fff;cursor:pointer;font-size:34px}
+.clues{font-size:24px;font-weight:700;line-height:1.5;text-align:left;margin:0;padding-left:26px}
+.seq{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.seq span{width:70px;height:70px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.seq span.q{background:#fff3c4;border:4px dashed #f5a300;font-weight:900;color:#8a4fe0}
+.pics{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;font-size:40px}
+.pics .g{display:flex;flex-wrap:wrap;max-width:260px;gap:2px;justify-content:center}
+.pics .x{position:relative;opacity:.45}.pics .x:after{content:"✕";position:absolute;left:0;right:0;top:-6px;color:#d32f2f;font-weight:900;text-align:center}
+.pics .op{font-size:40px;font-weight:900;color:#8a4fe0}
+.closed{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;gap:16px;padding:20px}
+.closed h1{font-size:40px;margin:0}
+.closed p{font-size:24px;font-weight:700;margin:0;max-width:560px}
+/* grown-ups */
+.gu{flex:1;padding:12px 16px 30px;color:#fff}
+.gu h3{font-size:26px;margin:18px 0 8px}
+.gu .opt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0;font-size:20px;font-weight:700}
+.gu .btn.sel{background:#ffe07a}
+.gu pre{background:#fffaf0;color:#2b1d0e;border-radius:16px;padding:14px;font-size:15px;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;-webkit-user-select:text;user-select:text}
+.lvrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:20px;font-weight:700}
+.lvrow .nm{width:210px}
+.lvrow .v{width:40px;text-align:center;font-size:26px;font-weight:900}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding:6px 10px;background:rgba(255,255,255,.12);border-radius:16px}
+.chart div{flex:1;background:linear-gradient(#ffe07a,#f5a300);border-radius:8px 8px 0 0;position:relative;min-height:4px}
+.chart div span{position:absolute;top:-24px;left:0;right:0;text-align:center;font-size:16px;font-weight:800;color:#fff}
+.rushq{font-size:64px;font-weight:900;text-align:center}
+.tbar{height:22px;border-radius:11px;background:rgba(255,255,255,.2);overflow:hidden}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#ffe07a,#ff8a65);width:100%}
+.hidden{display:none!important}
+@media (orientation:landscape) and (max-height:860px){.rr .famrow{padding-top:18px}.rr .fam{font-size:50px;width:64px}.rr .fam .hat{font-size:32px;top:-22px}.rr .bubble{font-size:19px;padding:9px 13px;min-height:48px}.caul{height:80px}.caul svg{height:80px!important}.pad{gap:7px}.pad .btn{min-height:58px;font-size:32px}.disp{min-height:62px;font-size:40px}.test{min-height:72px;font-size:28px}.rr{gap:9px}}
+.drawbtn{font-size:24px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="dp" viewBox="-10 -12 20 24"><path d="M0,-11 C5,-4 9,1 9,5 A9,9 0 1 1 -9,5 C-9,1 -5,-4 0,-11Z"/><ellipse cx="-3.5" cy="3" rx="2" ry="3.2" fill="#fff" opacity=".55"/></symbol>
+<symbol id="bd" viewBox="-10 -10 20 20"><circle r="8.5" fill="#f9b81b" stroke="#b77900" stroke-width="2"/><circle cx="-3" cy="-3" r="2.6" fill="#fff" opacity=".6"/></symbol>
+</defs>
+</svg>
+<div id="app"></div>
+<script>
+'use strict';
+/* ================= core ================= */
+const KEY='ajayPotionLab_v1';
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let CLOCK_OFFSET=0;
+const NOW=()=>Date.now()+CLOCK_OFFSET;
+const dayOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const today=()=>dayOf(NOW());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const plural=(n,w,ws)=>n===1?w:(ws||w+'s');
+
+const C={R:'#ef5350',B:'#42a5f5',G:'#66bb6a',P:'#ab47bc',Y:'#ffca28',O:'#ffa726',K:'#8d6e63',T:'#26c6da'};
+const LR=['drop','beads','scale','groups','frac','pattern','reader','mystery'];
+const ROOMS={drop:{n:'Drop Mixer',i:'💧'},beads:{n:'Bead Bottles',i:'🧮'},scale:{n:'Balance Scale',i:'⚖️'},groups:{n:'Potion Groups',i:'🧴'},frac:{n:'Fraction Flasks',i:'🧪'},pattern:{n:'Pattern Brew',i:'🌀'},reader:{n:'Recipe Reader',i:'📜'},mystery:{n:'Mystery Ingredient',i:'🔍'},rush:{n:'Brew Rush',i:'⚡'},mix:{n:'Mixed Cauldron',i:'🔮'}};
+const FAMS={dragon:{e:'🐉',n:'Dragon'},owl:{e:'🦉',n:'Owl'},cat:{e:'🐈‍⬛',n:'Cat'},frog:{e:'🐸',n:'Frog'}};
+const HATS=[{id:'bow',e:'🎀',n:'Bow',p:10},{id:'cap',e:'🧢',n:'Cap',p:15},{id:'top',e:'🎩',n:'Top hat',p:20},{id:'helmet',e:'⛑️',n:'Rescue helmet',p:25},{id:'grad',e:'🎓',n:'Smart cap',p:30},{id:'star',e:'🌟',n:'Star hat',p:35},{id:'crown',e:'👑',n:'Crown',p:40}];
+const CCOL=[{id:'green',n:'Swamp green',c:'#5ccf6a',p:0},{id:'purple',n:'Magic purple',c:'#a066e0',p:15},{id:'blue',n:'Ocean blue',c:'#4aa8f0',p:15},{id:'pink',n:'Bubblegum pink',c:'#f06ab0',p:20},{id:'gold',n:'Gold',c:'#f5c542',p:30},{id:'rainbow',n:'Rainbow',c:'rainbow',p:50}];
+const POTIONS=[['Dragon Fire Fizz','#ff5722','#ffca28'],['Moonbeam Mist','#b0bec5','#e3f2fd'],['Thunder Tonic','#3949ab','#ffee58'],['Frosty Sparkle Soup','#81d4fa','#ffffff'],['Rainbow Bubble Brew','#ec407a','#42a5f5'],['Giggle Juice','#f48fb1','#fff176'],['Invisible Ink Elixir','#cfd8dc','#90a4ae'],['Super Bounce Syrup','#66bb6a','#c6ff00'],['Glow Worm Glimmer','#c6ff00','#76ff03'],['Starlight Soda','#311b92','#ffd54f'],['Volcano Burp','#d84315','#4e342e'],['Mermaid Splash','#26a69a','#80deea'],['Robot Oil Shake','#78909c','#ffb300'],['Jungle Jump Juice','#2e7d32','#aed581'],['Cloud Puff Potion','#e1f5fe','#b3e5fc'],['Lightning Lemonade','#fff176','#fbc02d'],['Pirate Gold Punch','#ffb300','#6d4c41'],['Comet Tail Tea','#7e57c2','#ff8a65'],['Snowflake Slush','#e0f7fa','#4dd0e1'],['Rocket Fuel Fizz','#ff7043','#9e9e9e'],['Wizard Whisper Water','#9575cd','#e1bee7'],['Tiny Shrink Drops','#80cbc4','#004d40'],['Giant Grow Goo','#8bc34a','#33691e'],['Lucky Clover Cocoa','#795548','#4caf50']];
+
+function freshRoom(){return {lvl:1,strong:0,rough:0,att:0,first:0,hints:0,worked:0,rounds:0,lv:{},demo:{}};}
+function fresh(){const rooms={};LR.forEach(r=>rooms[r]=freshRoom());
+ return {v:1,familiar:null,coins:0,hat:null,hats:[],color:'green',colors:['green'],book:{},brewed:0,rooms,
+  mix:{att:0,first:0,rounds:0},pre:{qT:0,qOk:0,nT:0,nOk:0},hints:0,worked:0,explains:0,draws:0,daily:{},missed:[],review:[],
+  rush:{best:0,scores:[]},set:{goal:15,rate:0.85,mic:true,rush:true},unlockDay:null};}
+let S=fresh();
+function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return;const o=JSON.parse(raw);const f=fresh();
+  S=Object.assign(f,o);S.set=Object.assign(fresh().set,o.set||{});S.pre=Object.assign(fresh().pre,o.pre||{});S.mix=Object.assign(fresh().mix,o.mix||{});S.rush=Object.assign(fresh().rush,o.rush||{});
+  LR.forEach(r=>{S.rooms[r]=Object.assign(freshRoom(),(o.rooms||{})[r]||{});});
+  ['daily','book'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={};});
+  ['missed','review','hats','colors'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=k==='colors'?['green']:[];});
+ }catch(e){S=fresh();}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ================= audio ================= */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}if(AC&&AC.state==='suspended'){try{AC.resume();}catch(e){}}return AC;}
+function tone(f,dur,type='sine',vol=.12,when=0,slide=0){const a=ac();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);}
+function noise(dur,freq,vol=.2,when=0){const a=ac();if(!a)return;const t=a.currentTime+when,len=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=.8;const g=a.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);}
+const SFX={bubble(){for(let i=0;i<6;i++)tone(260+Math.random()*420,.13,'sine',.1,i*.12,280);},
+ fizz(){noise(.7,2600,.22);tone(520,.55,'sawtooth',.03,0,-380);},
+ sneeze(){noise(.15,1100,.14,.05);noise(.35,3200,.3,.4);},
+ chime(){[523,659,784,1047].forEach((f,i)=>tone(f,.4,'triangle',.11,i*.09));},
+ coin(){tone(988,.08,'square',.04);tone(1319,.22,'square',.04,.08);},
+ tick(){tone(700,.05,'sine',.04);},
+ drip(){tone(900,.09,'sine',.07,0,-500);}};
+
+/* ================= speech ================= */
+let VOICE=null,speechOK='speechSynthesis' in window,speakTimer=null,endTimer=null,curUtt=null,speechGen=0;
+function pickVoice(){if(!speechOK)return;const vs=speechSynthesis.getVoices()||[];const en=vs.filter(v=>/^en[-_]US/i.test(v.lang));
+ VOICE=en.find(v=>/Samantha/.test(v.name))||en.find(v=>/Ava|Allison|Susan|Karen|Nicky/.test(v.name))||en.find(v=>v.localService)||en[0]||vs.find(v=>/^en/i.test(v.lang))||null;}
+if(speechOK){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}}
+function hush(){speechGen++;clearTimeout(speakTimer);clearTimeout(endTimer);curUtt=null;if(speechOK){try{speechSynthesis.cancel();}catch(e){}}}
+function say(text,opt={}){
+ hush();const myGen=speechGen;let u=null;
+ const done=(canceled)=>{if(opt._d)return;opt._d=1;clearTimeout(endTimer);if(curUtt===u)curUtt=null;if(!canceled)opt.onend&&opt.onend();else opt.oncancel&&opt.oncancel();};
+ if(!speechOK||!text){setTimeout(()=>done(false),10);return;}
+ u=new SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}☀-➿️‍]/gu,'').replace(/×/g,' times ').replace(/−/g,' minus ').replace(/÷/g,' divided by '));
+ u.rate=S.set.rate||.85;u.pitch=1.05;u.lang='en-US';if(VOICE)u.voice=VOICE;
+ if(opt.onboundary)u.onboundary=opt.onboundary;
+ u.onend=()=>done(myGen!==speechGen);u.onerror=()=>done(myGen!==speechGen);
+ curUtt=u;
+ const est=1500+String(text).length*95/(u.rate||1);
+ const go=()=>{if(myGen!==speechGen)return;try{speechSynthesis.speak(u);}catch(e){done(false);}};
+ if(opt.sync)go();else speakTimer=setTimeout(go,40);
+ if(opt.onend)endTimer=setTimeout(()=>done(myGen!==speechGen),est+2500);
+ return u;}
+function sayP(text){return new Promise(r=>say(text,{onend:()=>r(true),oncancel:()=>r(false)}));}
+
+/* ================= fractions ================= */
+const NW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const DW={2:['half','halves'],3:['third','thirds'],4:['fourth','fourths'],5:['fifth','fifths'],6:['sixth','sixths'],7:['seventh','sevenths'],8:['eighth','eighths']};
+const fracW=(n,d)=>NW[n]+' '+DW[d][n===1?0:1];
+const fracH=(n,d)=>`<span class="fr"><b>${n}</b><i>${d}</i></span>`;
+
+/* ================= visuals ================= */
+function drop(x,y,s,col){return `<use href="#dp" x="${x-s/2}" y="${y-s*.6}" width="${s}" height="${s*1.2}" fill="${col}" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`;}
+function bead(x,y,s){return `<use href="#bd" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`;}
+function svgWrap(w,h,inner,maxw){return `<div class="vbox"><svg class="vsvg" viewBox="0 0 ${w} ${h}" style="max-width:${maxw||w}px">${inner}</svg></div>`;}
+function vFrames(v){const cw=46,fw=cw*5,gap=24;let s='';v.frames.forEach((f,fi)=>{const ox=6+fi*(fw+gap);s+=`<rect x="${ox}" y="6" width="${fw}" height="${cw*2}" rx="10" fill="#fff8e7" stroke="#6d4c41" stroke-width="3"/>`;
+ for(let i=1;i<5;i++)s+=`<line x1="${ox+i*cw}" y1="6" x2="${ox+i*cw}" y2="${6+cw*2}" stroke="#6d4c41" stroke-width="2"/>`;
+ s+=`<line x1="${ox}" y1="${6+cw}" x2="${ox+fw}" y2="${6+cw}" stroke="#6d4c41" stroke-width="2"/>`;
+ f.forEach((c,i)=>{if(!c)return;const x=ox+(i%5)*cw+cw/2,y=6+Math.floor(i/5)*cw+cw/2;
+  if(c==='g'){s+=`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="#8a4fe0" stroke-width="3" stroke-dasharray="5 4"/>`;return;}
+  const xd=c[0]==='x';s+=drop(x,y,30,C[xd?c[1]:c]);if(xd)s+=`<path d="M${x-15},${y-15}L${x+15},${y+15}M${x+15},${y-15}L${x-15},${y+15}" stroke="#222" stroke-width="5" stroke-linecap="round"/>`;});});
+ const W=12+v.frames.length*(fw+gap)-gap;return svgWrap(W,cw*2+12,s,Math.min(W,560));}
+function frameCells(spec){const out=[];spec.forEach(([n,c])=>{for(let i=0;i<n;i++)out.push(c);});while(out.length<10)out.push('');return out;}
+function tenBar(x,y,col){let s=`<rect x="${x-12}" y="${y}" width="24" height="132" rx="12" fill="#fff" stroke="#6d4c41" stroke-width="2.5"/>`;for(let i=0;i<10;i++)s+=drop(x,y+10+i*12.4,11,col);return s;}
+function vPV(v){/* parts: [{t,u,c},'+',{..}] */let x=10,s='';const H=180;v.parts.forEach(p=>{if(typeof p==='string'){s+=`<text x="${x+16}" y="96" font-size="48" font-weight="900" fill="#8a4fe0" text-anchor="middle">${p==='-'?'−':p}</text>`;x+=40;return;}
+ const x0=x;for(let i=0;i<p.t;i++){s+=tenBar(x+14,14,C[p.c]);x+=32;}
+ const cols=Math.ceil(p.u/5);for(let c=0;c<cols;c++){for(let r=0;r<5&&c*5+r<p.u;r++)s+=drop(x+14,30+r*24,20,C[p.c]);x+=28;}
+ if(p.t+p.u===0)x+=20;s+=`<text x="${(x0+x)/2}" y="${H-6}" font-size="30" font-weight="900" text-anchor="middle" fill="#2b1d0e">${p.t*10+p.u}</text>`;x+=18;});
+ return svgWrap(x,H,s,Math.min(x*1.1,600));}
+function vBeads(v){let x=8,s='';const sp=13.2;for(let h=0;h<v.h;h++){s+=`<rect x="${x-2}" y="4" width="${sp*10+4}" height="${sp*10+4}" rx="4" fill="#fff3c4"/>`;for(let r=0;r<10;r++)for(let c=0;c<10;c++)s+=bead(x+sp/2+c*sp,6+sp/2+r*sp,12);x+=sp*10+16;}
+ for(let t=0;t<v.t;t++){s+=`<line x1="${x+7}" y1="2" x2="${x+7}" y2="${sp*10+10}" stroke="#8d6e63" stroke-width="2"/>`;for(let r=0;r<10;r++)s+=bead(x+7,6+sp/2+r*sp,12.5);x+=22;}
+ if(v.t||v.h)x+=8;const per=v.loose?5:10;const cols=Math.ceil(v.u/per);for(let c=0;c<cols;c++){for(let r=0;r<per&&c*per+r<v.u;r++)s+=bead(x+8,8+sp/2+r*(v.loose?sp*2:sp),12.5);x+=v.loose?24:22;}
+ if(!v.h&&!v.t&&!v.u)x+=30;return svgWrap(x+6,sp*10+14,s,Math.min((x+6)*1.15,620));}
+function sideStones(n,cx,baseY,col){let s='';const per=Math.min(n,10),rows=Math.ceil(n/10);for(let i=0;i<n;i++){const r=Math.floor(i/10),c=i%10,inRow=r===rows-1?n-r*10:10;s+=`<circle cx="${cx+(c-(inRow-1)/2)*13}" cy="${baseY-8-r*13}" r="6.2" fill="${col||'#78909c'}" stroke="#37474f" stroke-width="1.5"/>`;}return s;}
+function vScale(v,sm){/* v.L,v.R: {txt,st} tilt deg */const t=v.tilt||0;const W=460,H=250;
+ const pan=(x,side)=>{let s=`<g class="pan" style="transform-origin:${x}px 60px;transform:rotate(${-t}deg)"><line x1="${x}" y1="60" x2="${x-56}" y2="160" stroke="#6d4c41" stroke-width="2"/><line x1="${x}" y1="60" x2="${x+56}" y2="160" stroke="#6d4c41" stroke-width="2"/><path d="M${x-72},160 Q${x},196 ${x+72},160Z" fill="#d7a35b" stroke="#6d4c41" stroke-width="3"/>`;
+  if(side.st)s+=sideStones(side.st,x,160,side.col);
+  if(side.txt)s+=`<text x="${x}" y="${side.st?(side.st>10?118:136):150}" font-size="${side.txt.length>8?26:34}" font-weight="900" text-anchor="middle" fill="#2b1d0e" stroke="#fffaf0" stroke-width="5" paint-order="stroke">${esc(side.txt)}</text>`;return s+'</g>';};
+ let s=`<path d="M200,240 L230,70 L260,240Z" fill="#a1887f" stroke="#5d4037" stroke-width="3"/><rect x="170" y="232" width="120" height="14" rx="7" fill="#795548"/>`;
+ s+=`<g class="beam" style="transform-origin:230px 60px;transform:rotate(${t}deg)"><rect x="50" y="54" width="360" height="12" rx="6" fill="#8d6e63" stroke="#4e342e" stroke-width="2"/>${pan(60,v.L)}${pan(400,v.R)}</g><circle cx="230" cy="60" r="10" fill="#ffca28" stroke="#5d4037" stroke-width="3"/>`;
+ return `<div class="vbox scalebox">${`<svg class="vsvg" viewBox="0 0 ${W} ${H}" style="max-width:${sm?260:460}px;overflow:visible">${s}</svg>`}</div>`;}
+function setTilt(root,deg){const b=root.querySelectorAll('.beam');b.forEach(g=>{g.style.transition='transform 1s cubic-bezier(.3,1.5,.5,1)';g.style.transform=`rotate(${deg}deg)`;g.querySelectorAll('.pan').forEach(p=>{p.style.transition='transform 1s cubic-bezier(.3,1.5,.5,1)';p.style.transform=`rotate(${-deg}deg)`;});});}
+function bottle(x,y,n,col,w=74){let s=`<path d="M${x-12},${y} h24 v18 q${w/2-12},10 ${w/2-12},34 v${50} q0,14 -14,14 h-${w-28} q-14,0 -14,-14 v-50 q0,-24 ${w/2-12},-34 z" fill="#e3f2fd" stroke="#455a64" stroke-width="3"/><rect x="${x-14}" y="${y-8}" width="28" height="10" rx="3" fill="#8d6e63"/>`;
+ const cols=3;for(let i=0;i<n;i++){const r=Math.floor(i/cols),c=i%cols;s+=drop(x+(c-1)*19,y+104-r*20,16,col);}return s;}
+function vBottles(v){const k=v.counts.length,w=92;let s='';v.counts.forEach((n,i)=>{s+=bottle(48+i*w,14,n,C[v.c||'B']);});const W=k*w+12;return svgWrap(W,140,s,Math.min(W*1.25,640));}
+function vArray(v){const big=v.r>6||v.c>6,sp=big?24:38,ds=big?19:30;let s='';for(let r=0;r<v.r;r++)for(let c=0;c<v.c;c++)s+=drop(24+c*sp,24+r*sp,ds,C[r%2?'B':'T']);const W=24*2+(v.c-1)*sp,H=24*2+(v.r-1)*sp;return svgWrap(W,H,s,Math.min(W*1.3,520));}
+function vShare(v){let s='';const per=10;for(let i=0;i<v.t;i++)s+=drop(22+(i%per)*30,24+Math.floor(i/per)*32,24,C.P);const rows=Math.ceil(v.t/per);const y0=24+rows*32;for(let i=0;i<v.k;i++)s+=bottle(48+i*92,y0,0,C.P);const W=Math.max(per*30+20,v.k*92+12),H=y0+130;return svgWrap(W,H,s,Math.min(W*1.2,600));}
+function flaskSVG(f,w=86,h=170){/* f.parts sizes from bottom (sum 1) , f.sh shaded count , or f.fill level */const x=8,y=10,bw=w-16,bh=h-24;let s=`<defs><clipPath id="fc${f.id}"><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="18"/></clipPath></defs>`;
+ s+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="18" fill="#fff"/>`;
+ const col=f.col||'#8e5bd8';
+ if(f.parts){let acc=0;f.parts.forEach((p,i)=>{const top=y+bh-(acc+p)*bh;if(i<f.sh)s+=`<rect clip-path="url(#fc${f.id})" x="${x}" y="${top}" width="${bw}" height="${p*bh+.5}" fill="${col}"/>`;acc+=p;});acc=0;f.parts.forEach((p,i)=>{acc+=p;if(i<f.parts.length-1){const ly=y+bh-acc*bh;s+=`<line x1="${x}" y1="${ly}" x2="${x+bw}" y2="${ly}" stroke="#37474f" stroke-width="3"/>`;}});}
+ else if(f.fill){s+=`<rect clip-path="url(#fc${f.id})" x="${x}" y="${y+bh-f.fill*bh}" width="${bw}" height="${f.fill*bh}" fill="${col}"/>`;}
+ s+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="18" fill="none" stroke="#37474f" stroke-width="4"/><rect x="${x-6}" y="${y-6}" width="${bw+12}" height="10" rx="5" fill="#90a4ae"/>`;
+ return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${s}</svg>`;}
+let FID=0;const fl=o=>flaskSVG(Object.assign({id:'f'+(FID++)},o));
+function vFlasks(v){return `<div class="row">${v.list.map(o=>`<div style="text-align:center">${fl(o)}${o.lab?`<div style="font-size:26px;font-weight:900">${o.lab}</div>`:''}</div>`).join('')}</div>`;}
+function vSet(v){/* total drops; if groups: d boxes of k, first n highlighted */let s='';const k=v.total/v.d;if(v.groups){let x=8;for(let g=0;g<v.d;g++){const on=g<v.n;const cols=Math.min(k,3),rows=Math.ceil(k/3);const bw=cols*26+16,bh=rows*28+16;s+=`<rect x="${x}" y="8" width="${bw}" height="${bh}" rx="14" fill="${on?'#fff3c4':'#fff'}" stroke="${on?'#f5a300':'#90a4ae'}" stroke-width="${on?4:2.5}"/>`;for(let i=0;i<k;i++)s+=drop(x+21+(i%3)*26,30+Math.floor(i/3)*28,22,on?C.O:C.B);x+=bw+12;}return svgWrap(x,Math.ceil(k/3)*28+32,s,Math.min(x*1.2,620));}
+ for(let i=0;i<v.total;i++)s+=drop(22+(i%10)*30,24+Math.floor(i/10)*32,24,C.B);return svgWrap(Math.min(v.total,10)*30+16,Math.ceil(v.total/10)*32+16,s,360);}
+function vSeq(v){return `<div class="seq">${v.items.map(x=>x==='?'?'<span class="q">?</span>':`<span>${x}</span>`).join('')}</div>`;}
+function vNumLine(v){const vals=v.vals,min=vals[0],max=vals[vals.length-1],W=600,pad=40,sc=(W-2*pad)/(max-min||1);let s=`<line x1="${pad-20}" y1="110" x2="${W-pad+20}" y2="110" stroke="#4e342e" stroke-width="4"/>`;
+ vals.forEach((val,i)=>{const x=pad+(val-min)*sc;s+=`<line x1="${x}" y1="98" x2="${x}" y2="122" stroke="#4e342e" stroke-width="4"/>`;s+=i===v.miss?`<rect x="${x-26}" y="128" width="52" height="40" rx="10" fill="#fff3c4" stroke="#f5a300" stroke-width="3" stroke-dasharray="6 4"/><text x="${x}" y="158" font-size="28" font-weight="900" text-anchor="middle" fill="#8a4fe0">?</text>`:`<text x="${x}" y="158" font-size="28" font-weight="900" text-anchor="middle">${val}</text>`;
+  if(i>0){const x0=pad+(vals[i-1]-min)*sc;s+=`<path d="M${x0},96 Q${(x0+x)/2},40 ${x},96" fill="none" stroke="#8a4fe0" stroke-width="3"/><text x="${(x0+x)/2}" y="54" font-size="22" font-weight="800" text-anchor="middle" fill="#8a4fe0">+${v.step}</text>`;}});
+ return svgWrap(W,172,s,600);}
+function vTowers(v){const unit=v.max>20?6:9,H=v.max*unit+70;let s='';v.vals.forEach((val,i)=>{const x=30+i*80;if(i===v.miss){s+=`<rect x="${x}" y="${H-50-40}" width="44" height="40" rx="8" fill="#fff3c4" stroke="#f5a300" stroke-width="3" stroke-dasharray="6 4"/><text x="${x+22}" y="${H-12}" font-size="28" font-weight="900" text-anchor="middle" fill="#8a4fe0">?</text>`;return;}
+ s+=`<rect x="${x}" y="${H-50-val*unit}" width="44" height="${val*unit}" rx="6" fill="${C.T}" stroke="#00838f" stroke-width="2"/>`;for(let j=1;j<val;j++)s+=`<line x1="${x}" y1="${H-50-j*unit}" x2="${x+44}" y2="${H-50-j*unit}" stroke="#00838f" stroke-width="${unit>7?1:.5}"/>`;s+=`<text x="${x+22}" y="${H-12}" font-size="28" font-weight="900" text-anchor="middle">${val}</text>`;});
+ const W=30+v.vals.length*80;return svgWrap(W,H,s,Math.min(W*1.1,560));}
+function vMachine(v){return `<div class="mach"><div class="mbox">⚙️ Potion Machine ${v.rule?esc(v.rule):'?'} ⚙️</div><table class="io"><tr><th>IN</th><th></th><th>OUT</th></tr>${v.rows.map(r=>`<tr><td>${r[0]}</td><th>➜</th><td${r[1]==='?'?' style="background:#fff3c4;color:#8a4fe0"':''}>${r[1]}</td></tr>`).join('')}</table></div>`;}
+function vBar(v){/* rows:[{lab,segs:[{v,t,q}],brace}] */const maxT=Math.max(...v.rows.map(r=>r.segs.reduce((a,b)=>a+b.v,0)),Number(v.total)||0,1);let h='<div class="bm">';
+ if(v.total!=null){h+=`<div class="bmt" style="margin-top:30px"><span class="lab"></span><div style="flex:1;display:flex"><div class="brace" style="width:${(v.totalW||1)*100}%"><span${v.totalQ?' style="color:#8a4fe0"':''}>${v.totalQ?'?':v.total}</span></div></div></div>`;}
+ v.rows.forEach(r=>{h+=`<div class="bmr"><span class="lab">${esc(r.lab)}</span><div class="bars">`;r.segs.forEach(sg=>{h+=`<div class="seg${sg.q?' q':''}" style="width:${sg.v/maxT*100}%;background:${sg.q?'':sg.c||'#b3e5fc'}">${sg.q?'?':esc(sg.t)}</div>`;});h+='</div></div>';});return h+'</div>';}
+function vPics(v){return `<div class="pics">${v.groups.map(g=>{if(g.op)return `<span class="op">${g.op}</span>`;let s='<span class="g">';for(let i=0;i<g.n;i++)s+=`<span${i>=g.n-(g.x||0)?' class="x"':''}>${g.e}</span>`;return s+'</span>';}).join('')}</div>`;}
+function vSudoku(v){let h='<div class="sdk">';for(let r=0;r<4;r++)for(let c=0;c<4;c++){const isT=r===v.target[0]&&c===v.target[1];const inLine=!isT&&(r===v.target[0]||c===v.target[1]||(Math.floor(r/2)===Math.floor(v.target[0]/2)&&Math.floor(c/2)===Math.floor(v.target[1]/2)));const st=(c===1?'border-right:4px solid #4e342e;':'')+(r===1?'border-bottom:4px solid #4e342e;':'');h+=`<div class="${isT?'t':''}${v.hl&&inLine?' hi':''}" style="${st}">${isT?(v.show||'?'):(v.grid[r][c]||'')}</div>`;}return `<div class="vbox">${h}</div></div>`;}
+function vLGrid(v){let h=`<table class="lg"><tr><th></th>${v.pots.map(p=>`<th><span style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${p.c};border:3px solid #333"></span><div style="font-size:16px">${p.n}</div></th>`).join('')}</tr>`;
+ v.cre.forEach((c,ri)=>{h+=`<tr><th style="font-size:30px">${c.e}<div style="font-size:15px">${c.n}</div></th>${v.pots.map((p,ci)=>`<td data-a="lgmark" data-v="${ri}_${ci}">${(v.marks&&v.marks[ri+'_'+ci])||''}</td>`).join('')}</tr>`;});return `<div class="vbox"><div>${h}</table><div style="font-size:16px;font-weight:700;text-align:center;margin-top:4px">Tap a box to mark ✗ or ✓</div></div></div>`;}
+function vMini(v){return `<div class="row">${v.rels.map(([a,b])=>`<div style="width:220px">${vScale({L:{txt:a},R:{txt:b},tilt:-12},true)}<div style="font-size:18px;font-weight:800;text-align:center">${a} is heavier than ${b}</div></div>`).join('')}</div>`;}
+function vShapes(v){return `<div class="row">${v.items.map(it=>shapeSVG(it)).join('')}</div>`;}
+function shapeSVG(it,sz=70){const c=it.col,s=sz;let sh='';if(it.sh==='circle')sh=`<circle cx="${s/2}" cy="${s/2}" r="${s*.4}" fill="${c}" stroke="#333" stroke-width="3"/>`;else if(it.sh==='square')sh=`<rect x="${s*.12}" y="${s*.12}" width="${s*.76}" height="${s*.76}" rx="6" fill="${c}" stroke="#333" stroke-width="3"/>`;else if(it.sh==='triangle')sh=`<path d="M${s/2},${s*.08} L${s*.93},${s*.88} L${s*.07},${s*.88}Z" fill="${c}" stroke="#333" stroke-width="3" stroke-linejoin="round"/>`;else sh=`<path d="${starPath(s/2,s/2,s*.45,s*.2)}" fill="${c}" stroke="#333" stroke-width="3" stroke-linejoin="round"/>`;return `<svg viewBox="0 0 ${s} ${s}" width="${s}" height="${s}">${sh}</svg>`;}
+function starPath(cx,cy,R1,r1){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r1:R1;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1);}return d+'Z';}
+function potBottle(it){/* riddle bottle: col,big,star */const sc=it.big?1:.62,w=90,h=130;const g=`<g transform="translate(${w/2},${h}) scale(${sc}) translate(${-w/2},${-h})"><path d="M35,8 h20 v22 q30,12 30,46 v34 q0,16 -16,16 h-48 q-16,0 -16,-16 v-34 q0,-34 30,-46z" fill="${it.col}" stroke="#333" stroke-width="3"/><rect x="31" y="0" width="28" height="12" rx="3" fill="#8d6e63"/>${it.star?`<path d="${starPath(45,86,16,7)}" fill="#fff59d" stroke="#333" stroke-width="2"/>`:''}</g>`;return `<svg viewBox="0 0 ${w} ${h+4}" width="${w}" height="${h+4}">${g}</svg>`;}
+function V(v){if(!v)return '';switch(v.t){case 'frames':return vFrames(v);case 'pv':return vPV(v);case 'beads':return vBeads(v);case 'scale':return vScale(v);case 'scales2':return `<div class="row">${v.list.map(x=>`<div style="flex:1;min-width:220px">${vScale(x,true)}</div>`).join('')}</div>`;
+ case 'bottles':return vBottles(v);case 'array':return vArray(v);case 'share':return vShare(v);case 'flasks':return vFlasks(v);case 'set':return vSet(v);case 'seq':return vSeq(v);case 'numline':return vNumLine(v);case 'towers':return vTowers(v);case 'machine':return vMachine(v);case 'bar':return vBar(v);case 'pics':return vPics(v);case 'sudoku':return vSudoku(v);case 'lgrid':return vLGrid(v);case 'mini':return vMini(v);case 'shapes':return vShapes(v);case 'html':return v.h;
+ case 'multi':return v.list.map(V).join('');case 'text':return `<div style="font-size:30px;font-weight:900;text-align:center;width:100%">${v.h}</div>`;}return '';}
+/* ================= problem generators ================= */
+function P(o){return Object.assign({kind:'pad',check:'pour',hint:['Look again carefully.','Try counting slowly.']},o);}
+function mkChoices(list,correctIdx){/* list: [{h,s,val}] */const ids='abcdef';const sh=shuffle(list.map((x,i)=>Object.assign({},x,{_c:i===correctIdx})));sh.forEach((x,i)=>x.id=ids[i]);return {choices:sh.map(x=>({id:x.id,h:x.h,s:x.s,val:x.val})),ans:sh.find(x=>x._c).id};}
+function numChoices(ans,cands,n,lo,hi,fmt){const set=[ans];shuffle(cands).forEach(c=>{if(set.length<n&&c>=lo&&c<=hi&&!set.includes(c))set.push(c);});let g=1;while(set.length<n){const c=ans+(g%2?g:-g);if(c>=lo&&c<=hi&&!set.includes(c))set.push(c);g++;}
+ return mkChoices(set.map(v=>({h:fmt?fmt(v):String(v),s:String(v),val:v})),0);}
+const ITEMS=[{s:'moon drop',p:'moon drops',e:'💧'},{s:'glow star',p:'glow stars',e:'⭐'},{s:'mushroom',p:'mushrooms',e:'🍄'},{s:'snail shell',p:'snail shells',e:'🐚'},{s:'magic gem',p:'magic gems',e:'💎'},{s:'acorn',p:'acorns',e:'🌰'},{s:'leaf',p:'leaves',e:'🍃'},{s:'strawberry',p:'strawberries',e:'🍓'}];
+const NAMES=[['Pip the frog','Pip','🐸'],['Ollie the owl','Ollie','🦉'],['Ziggy the dragon','Ziggy','🐉'],['Luna the cat','Luna','🐈'],['Bo the bat','Bo','🦇']];
+
+const GEN={};
+/* ---------- Drop Mixer ---------- */
+GEN.drop={
+1(){const s=R(2,10),a=R(1,s-1),b=s-a;const f=[frameCells([[a,'R'],[b,'B']])];return P({text:`${a} red ${plural(a,'drop')} and ${b} blue ${plural(b,'drop')}. How many drops in all?`,vis:{t:'frames',frames:f},ans:s,math:{k:'add',a,b},
+ hint:['Count every drop in the frame.',`Start at ${a} and count on ${b} more.`],sol:{text:`${a} + ${b} = ${s}`,say:`${a} plus ${b} makes ${s}.`,vis:{t:'frames',frames:f}}});},
+2(){const h=R(1,9);return P({text:`The potion needs 10 drops. It has ${h}. How many more drops does it need?`,vis:{t:'frames',frames:[frameCells([[h,'R'],[10-h,'g']])]},ans:10-h,math:{k:'make10',h},
+ hint:['Look at the empty spaces in the frame.',`Count the empty spaces. Each one needs a drop.`],sol:{text:`${h} + ${10-h} = 10`,say:`${h} and ${10-h} make 10. It needs ${10-h} more drops.`,vis:{t:'frames',frames:[frameCells([[h,'R'],[10-h,'B']])]}}});},
+3(){const a=R(6,9),b=R(11-a,9),move=10-a,rest=b-move;return P({text:`${a} + ${b} = ?`,say:`${a} plus ${b}. How many drops in all?`,vis:{t:'frames',frames:[frameCells([[a,'R']]),frameCells([[b,'B']])]},ans:a+b,math:{k:'add',a,b},
+ hint:['Fill the first frame to make 10.',`${a} needs ${move} more to make 10. Move ${move} blue drops over.`],sol:{text:`${a} + ${b} = 10 + ${rest} = ${a+b}`,say:`Move ${move} blue drops to fill the first frame. That makes 10, and ${rest} more is ${a+b}.`,vis:{t:'frames',frames:[frameCells([[a,'R'],[move,'B']]),frameCells([[rest,'B']])]}}});},
+4(){if(Math.random()<.55){const a=R(11,19),b=R(2,9),r=a-b;const cells=[];for(let i=0;i<a;i++)cells.push(i>=a-b?'xR':'R');while(cells.length<20)cells.push('');
+  return P({text:`${a} − ${b} = ?`,say:`${a} take away ${b}. How many drops are left?`,vis:{t:'frames',frames:[frameCells([[10,'R']]),frameCells([[a-10,'R']])]},ans:r,math:{k:'sub',a,b},
+  hint:[`Start with ${a} drops. Take away ${b}.`,a-10<b?`First take away ${a-10} to get to 10. Then take away ${b-(a-10)} more.`:`Take ${b} from the second frame.`],sol:{text:`${a} − ${b} = ${r}`,say:`${a} take away ${b} leaves ${r}.`,vis:{t:'frames',frames:[cells.slice(0,10),cells.slice(10,20)]}}});}
+ const c=R(11,20),a=R(Math.max(1,c-9),c-1),x=c-a;const ghost=[];for(let i=0;i<c;i++)ghost.push(i<a?'R':'g');while(ghost.length<20)ghost.push('');const full=ghost.map(g=>g==='g'?'B':g);
+ return P({text:`${a} + ? = ${c}`,say:`${a} plus how many makes ${c}?`,vis:{t:'frames',frames:[ghost.slice(0,10),ghost.slice(10,20)]},ans:x,math:{k:'missAdd',a,c},
+  hint:['Count the empty circles. They are the drops we still need.',`Count on from ${a} up to ${c}.`],sol:{text:`${a} + ${x} = ${c}`,say:`${a} plus ${x} makes ${c}.`,vis:{t:'frames',frames:[full.slice(0,10),full.slice(10,20)]}}});},
+5(){const add=Math.random()<.5,want=Math.random()<.5;let a,b,tries=0;
+ if(add){do{a=R(10,89);b=R(10,99-a);tries++;}while(b<10||(((a%10)+(b%10)>=10)!==want&&tries<200));if(b<10){a=25;b=17;}
+  const r=a+b,ones=a%10+b%10,ex=ones>=10;const parts=[{t:Math.floor(a/10),u:a%10,c:'B'},'+',{t:Math.floor(b/10),u:b%10,c:'P'}];
+  return P({text:`${a} + ${b} = ?`,say:`${a} plus ${b}.`,vis:{t:'pv',parts},ans:r,math:{k:'add',a,b},hint:['Add the tens bars first. Then add the single drops.',ex?`The single drops make ${ones}. That is one more ten and ${ones-10}.`:`Tens: ${Math.floor(a/10)} plus ${Math.floor(b/10)}. Ones: ${a%10} plus ${b%10}.`],
+  sol:{text:`Tens: ${Math.floor(a/10)*10} + ${Math.floor(b/10)*10} = ${(Math.floor(a/10)+Math.floor(b/10))*10}. Ones: ${a%10} + ${b%10} = ${ones}.${ex?` Swap 10 ones for a ten.`:''} Total ${r}.`,say:`The tens make ${(Math.floor(a/10)+Math.floor(b/10))*10}. The ones make ${ones}.${ex?' Ten ones make a new ten bar.':''} So ${a} plus ${b} is ${r}.`,vis:{t:'pv',parts:[{t:Math.floor(r/10),u:r%10,c:'G'}]}}});}
+ do{a=R(20,99);b=R(10,a-1);tries++;}while(((a%10)<(b%10))!==want&&tries<200);const r=a-b,ex=(a%10)<(b%10);
+ return P({text:`${a} − ${b} = ?`,say:`${a} minus ${b}.`,vis:{t:'pv',parts:[{t:Math.floor(a/10),u:a%10,c:'B'},'-',{t:Math.floor(b/10),u:b%10,c:'P'}]},ans:r,math:{k:'sub',a,b},hint:['Take away the tens, then the single drops.',ex?`There are not enough single drops. Open one ten bar into 10 drops first.`:`Tens: ${Math.floor(a/10)} take away ${Math.floor(b/10)}. Ones: ${a%10} take away ${b%10}.`],
+  sol:{text:ex?`Open a ten: ${a} = ${Math.floor(a/10)-1} tens and ${a%10+10} ones. Ones: ${a%10+10} − ${b%10} = ${a%10+10-b%10}. Tens: ${Math.floor(a/10)-1} − ${Math.floor(b/10)} = ${Math.floor(a/10)-1-Math.floor(b/10)}. Answer ${r}.`:`Tens: ${Math.floor(a/10)} − ${Math.floor(b/10)} = ${Math.floor(r/10)}. Ones: ${a%10} − ${b%10} = ${r%10}. Answer ${r}.`,say:`${a} minus ${b} is ${r}.`,vis:{t:'pv',parts:[{t:Math.floor(r/10),u:r%10,c:'G'}]}}});}
+};
+/* ---------- Bead Bottles ---------- */
+function placeSol(h,t,u){const n=h*100+t*10+u;const w=`${h?h+' '+plural(h,'hundred')+', ':''}${t} ${plural(t,'ten')} and ${u} ${plural(u,'one')} make ${n}.`;return {text:w,say:w,vis:{t:'beads',h,t,u}};}
+GEN.beads={
+1(){const n=R(1,50),t=Math.floor(n/10),u=n%10;return P({text:'What number do the beads show?',vis:{t:'beads',h:0,t,u},ans:n,math:{k:'place',h:0,t,u},hint:['Count the long bars by tens: 10, 20, 30.',`There ${t===1?'is':'are'} ${t} ten ${plural(t,'bar')} and ${u} single ${plural(u,'bead')}.`],sol:placeSol(0,t,u)});},
+2(){const n=R(11,99),t=Math.floor(n/10),u=n%10;if(Math.random()<.5)return P({text:'What number do the beads show?',vis:{t:'beads',h:0,t,u},ans:n,math:{k:'place',h:0,t,u},hint:['Count the bars by tens, then count on the single beads.',`${t} tens is ${t*10}. Count on ${u} more.`],sol:placeSol(0,t,u)});
+ const c=[];if(u>0&&u!==t)c.push(u*10+t);c.push(n+10,n-10,n+1,n-1);const ch=numChoices(n,c,3,10,99,v=>vBeads({h:0,t:Math.floor(v/10),u:v%10}).replace('class="vbox"','style="width:200px"'));
+ return P({kind:'choice',text:`Which bottle shows ${n}?`,vis:null,choices:ch.choices,ans:ch.ans,math:{k:'placeChoice',n,opts:ch.choices.map(x=>x.val)},check:'glow',hint:[`${n} has ${t} tens. Look for ${t} long bars.`,`Find ${t} long bars and ${u} single beads.`],sol:placeSol(0,t,u)});},
+3(){const n=R(11,99),t=Math.floor(n/10),u=n%10;return P({kind:'build',text:`Build ${n} with ten bars and beads.`,say:`Build ${n}. Use ten bars and single beads.`,vis:null,ans:n,math:{k:'build',n},hint:[`The first digit tells how many ten bars. ${n} starts with ${t}.`,`Use ${t} ten bars and ${u} single beads.`],sol:placeSol(0,t,u)});},
+4(){const h=R(1,9),t=Math.random()<.25?0:R(0,9),u=Math.random()<.25?0:R(0,9),n=h*100+t*10+u;
+ if(Math.random()<.5)return P({text:'What number do the beads show?',vis:{t:'beads',h,t,u},ans:n,math:{k:'place',h,t,u},hint:['Count the squares by hundreds first.',`${h} hundreds is ${h*100}. Then ${t} tens and ${u} ones.`],sol:placeSol(h,t,u)});
+ const c=[h*100+u*10+t,t*100+h*10+u,h*10+u,h*100+t+u*10,n+100,n+10].filter(x=>x!==n);const ch=numChoices(n,c,3,10,999);
+ return P({kind:'choice',text:`Which number has ${h} hundreds, ${t} tens and ${u} ones?`,vis:{t:'beads',h,t,u},choices:ch.choices,ans:ch.ans,math:{k:'placeChoice',n,opts:ch.choices.map(x=>x.val)},check:'glow',hint:['Hundreds go first, then tens, then ones.',t===0?'There are no tens, so the tens place needs a zero.':`The hundreds digit is ${h}.`],sol:placeSol(h,t,u)});},
+5(){if(Math.random()<.55){const t=R(1,6),u=R(11,Math.min(24,99-t*10)),n=t*10+u,nt=Math.floor(u/10);return P({text:`${t} ten ${plural(t,'bar')} and ${u} single beads. What number is that?`,vis:{t:'beads',h:0,t,u,loose:1},ans:n,math:{k:'exch',t,u},hint:['Make a new ten bar out of 10 single beads.',`${u} beads make ${nt} ten ${plural(nt,'bar')} and ${u%10} beads.`],
+  sol:{text:`Swap ${nt*10} beads for ${nt} ten ${plural(nt,'bar')}. Now ${t+nt} tens and ${u%10} ones = ${n}.`,say:`${nt*10} single beads make ${nt} ten ${plural(nt,'bar')}. So we have ${t+nt} tens and ${u%10} ones. That is ${n}.`,vis:{t:'beads',h:0,t:t+nt,u:u%10}}});}
+ const n=R(21,99),tg=Math.floor(n/10)-1,x=n-tg*10;return P({text:`${n} is ${tg} ${plural(tg,'ten')} and how many ones?`,vis:{t:'beads',h:0,t:Math.floor(n/10),u:n%10},ans:x,math:{k:'onesOf',n,tg},hint:[`Open one ten bar into 10 single beads.`,`${n%10} ones and 10 more ones make ${x}.`],
+  sol:{text:`Open one ten: ${tg} ${plural(tg,'ten')} and ${x} ones = ${n}.`,say:`If we open one ten bar, we have ${tg} ${plural(tg,'ten')} and ${x} ones.`,vis:{t:'beads',h:0,t:tg,u:x,loose:1}}});}
+};
+/* ---------- Balance Scale ---------- */
+const evalSide=(arr,x)=>{const v=t=>t==='?'?x:t;if(arr.length===1)return v(arr[0]);const a=v(arr[0]),b=v(arr[2]);return arr[1]==='+'?a+b:arr[1]==='−'?a-b:a*b;};
+const sideTxt=arr=>arr.join(' ');
+GEN.scale={
+1(){const a=R(1,9),b=Math.random()<.33?a:pick([1,2,3,4,5,6,7,8,9].filter(x=>x!==a));const ans=a>b?'L':a<b?'R':'E';const ch=mkChoices([{h:'⬅️ Left',s:'left side heavier',val:'L'},{h:'⚖️ Same',s:'the same',val:'E'},{h:'Right ➡️',s:'right side heavier',val:'R'}],['L','E','R'].indexOf(ans));
+ const order=['L','E','R'];ch.choices.sort((x,y)=>order.indexOf(x.val)-order.indexOf(y.val));ch.ans=ch.choices.find(c=>c.val===ans).id;
+ return P({kind:'choice',text:'Which side is heavier? Or are they the same?',vis:{t:'scale',L:{st:a,txt:String(a)},R:{st:b,txt:String(b)},tilt:0},choices:ch.choices,ans:ch.ans,math:{k:'cmp',a,b,ans},check:'scale',hint:['Count the stones on each side.',`The left has ${a}. The right has ${b}.`],sol:{text:a===b?`${a} = ${b}. They weigh the same.`:`${Math.max(a,b)} is more than ${Math.min(a,b)}. The ${a>b?'left':'right'} side is heavier.`,say:a===b?'Both sides have the same, so the scale stays level.':`${Math.max(a,b)} is more than ${Math.min(a,b)}, so the ${a>b?'left':'right'} side is heavier.`,vis:{t:'scale',L:{st:a,txt:String(a)},R:{st:b,txt:String(b)},tilt:a>b?-12:a<b?12:0}}});},
+2(){const a=R(1,8),c=R(a+1,10),L=[a,'+','?'],Rr=[c];return P({text:`${a} + ? = ${c}`,say:`${a} plus what makes ${c}? The scale must balance.`,vis:{t:'scale',L:{txt:sideTxt(L),st:a},R:{txt:String(c),st:c},tilt:0},ans:c-a,math:{k:'eq',L,R:Rr},check:'scale',hint:['Both sides must weigh the same.',`Count on from ${a} up to ${c}.`],sol:{text:`${a} + ${c-a} = ${c}`,say:`${a} plus ${c-a} makes ${c}. Now both sides weigh the same.`,vis:{t:'scale',L:{txt:`${a} + ${c-a}`,st:c},R:{txt:String(c),st:c},tilt:0}}});},
+3(){const a=R(1,9),b=R(1,9),c=R(1,a+b-1),x=a+b-c,L=[a,'+',b],Rr=['?','+',c];return P({text:`${a} + ${b} = ? + ${c}`,say:`${a} plus ${b} equals what plus ${c}? The equal sign means both sides weigh the same.`,vis:{t:'scale',L:{txt:sideTxt(L),st:a+b},R:{txt:sideTxt(Rr)},tilt:0},ans:x,math:{k:'eq',L,R:Rr},check:'scale',hint:[`Equal means the same weight on both sides. What is ${a} + ${b}?`,`${a} + ${b} is ${a+b}. What plus ${c} makes ${a+b}?`],sol:{text:`${a} + ${b} = ${a+b}, and ${x} + ${c} = ${a+b}.`,say:`The left side is ${a+b}. ${x} plus ${c} is also ${a+b}, so the scale balances.`,vis:{t:'scale',L:{txt:sideTxt(L),st:a+b},R:{txt:`${x} + ${c}`,st:a+b},tilt:0}}});},
+4(){const ty=R(0,3);let L,Rr,x,h,hs;
+ if(ty===0){const b=R(1,9),c=R(1,10);x=b+c;L=['?','−',b];Rr=[c];h=`What number, take away ${b}, leaves ${c}?`;hs=`Add them back: ${c} + ${b}.`;}
+ else if(ty===1){const c=R(1,10);x=R(1,9);const a=c+x;L=[a,'−','?'];Rr=[c];h=`${a} take away what leaves ${c}?`;hs=`Count up from ${c} to ${a}.`;}
+ else{const a=R(2,5);x=R(2,5);const p=a*x;L=ty===2?[a,'×','?']:['?','×',a];Rr=[p];h=`How many groups of ${a} make ${p}?`;hs=`Skip count by ${a} until you reach ${p}.`;}
+ const lv=evalSide(L,x);return P({text:`${sideTxt(L)} = ${Rr[0]}`,say:`${sideTxt(L).replace('?','what')} equals ${Rr[0]}.`,vis:{t:'scale',L:{txt:sideTxt(L)},R:{txt:String(Rr[0])},tilt:0},ans:x,math:{k:'eq',L,R:Rr},check:'scale',hint:[h,hs],sol:{text:`${sideTxt(L).replace('?',x)} = ${lv}`,say:`The missing number is ${x}. ${sideTxt(L).replace('?',x)} equals ${lv}.`,vis:{t:'scale',L:{txt:sideTxt(L).replace('?',x)},R:{txt:String(Rr[0])},tilt:0}}});},
+5(){const SY=[['🍄','mushroom'],['🌿','leaf'],['⭐','star'],['🍓','berry'],['💎','gem']];const [A,B]=shuffle(SY);const k=R(2,3),m=R(1,9),h=R(1,9);
+ const s1={L:{txt:Array(k).fill(A[0]).join(' ')},R:{txt:String(k*m)},tilt:0},s2={L:{txt:A[0]+' '+B[0]},R:{txt:String(m+h)},tilt:0};
+ return P({text:`Each ${A[0]} weighs the same. Each ${B[0]} weighs the same. How much does one ${B[0]} weigh?`,say:`Each ${A[1]} weighs the same. Each ${B[1]} weighs the same. Use both scales. How much does one ${B[1]} weigh?`,vis:{t:'scales2',list:[s1,s2]},ans:h,math:{k:'sym',k2:k,m,h},check:'glow',
+  steps:[{lab:`Find one ${A[0]}`,ans:m,say:`First, find one ${A[1]}.`},{lab:`Find one ${B[0]}`,ans:h,say:`Now find one ${B[1]}.`}],
+  hint:[`Look at the first scale. ${k} ${A[1]}s weigh ${k*m}.`,`One ${A[1]} is ${m}. On the second scale, ${m} plus what makes ${m+h}?`],sol:{text:`${k} × ${A[0]} = ${k*m}, so ${A[0]} = ${m}. Then ${m} + ${B[0]} = ${m+h}, so ${B[0]} = ${h}.`,say:`${k} ${A[1]}s weigh ${k*m}, so one ${A[1]} weighs ${m}. ${m} plus the ${B[1]} is ${m+h}, so one ${B[1]} weighs ${h}.`,vis:{t:'scales2',list:[s1,s2]}}});}
+};
+/* ---------- Potion Groups ---------- */
+GEN.groups={
+1(){const k=R(2,4),n=R(1,5);return P({text:`${k} bottles. Each bottle has ${n} ${plural(n,'drop')}. How many drops in all?`,vis:{t:'bottles',counts:Array(k).fill(n)},ans:k*n,math:{k:'mul',a:k,b:n},hint:['Count the drops in every bottle.',`Count by ${n}s, one bottle at a time.`],sol:{text:`${Array(k).fill(n).join(' + ')} = ${k*n}`,say:`${k} groups of ${n} make ${k*n}.`,vis:{t:'bottles',counts:Array(k).fill(n)}}});},
+2(){const r=R(2,5),c=R(2,5);return P({text:`${r} rows of ${c} drops. How many drops?`,vis:{t:'array',r,c},ans:r*c,math:{k:'mul',a:r,b:c},hint:['Count one row. Every row is the same.',`Each row has ${c}. Count by ${c}s for ${r} rows.`],sol:{text:`${r} rows of ${c} = ${r*c}`,say:`${r} rows of ${c} make ${r*c}.`,vis:{t:'array',r,c}}});},
+3(){const a=pick([2,5,10]),b=R(1,10);const vis=a===10?{t:'pv',parts:[{t:b,u:0,c:'B'}]}:(b<=6?{t:'bottles',counts:Array(b).fill(a)}:{t:'array',r:b,c:a});
+ return P({text:`${b} × ${a} = ?`,say:`${b} groups of ${a}. ${b} times ${a}.`,vis,ans:a*b,math:{k:'mul',a:b,b:a},hint:[`Skip count by ${a}s.`,`Count by ${a}s, ${b} times: ${Array.from({length:Math.min(b,3)},(_,i)=>(i+1)*a).join(', ')}…`],sol:{text:`${Array.from({length:b},(_,i)=>(i+1)*a).join(', ')}. So ${b} × ${a} = ${a*b}.`,say:`Counting by ${a}s ${b} times gets to ${a*b}.`,vis}});},
+4(){const k=R(2,5),n=R(1,6),t=k*n;return P({text:`Share ${t} drops equally into ${k} bottles. How many drops go in each bottle?`,vis:{t:'share',t,k},ans:n,math:{k:'div',t,d:k},hint:['Give one drop to each bottle, again and again.',`Each bottle gets the same. What times ${k} makes ${t}?`],sol:{text:`${t} ÷ ${k} = ${n}. Each bottle gets ${n}.`,say:`Sharing ${t} drops into ${k} bottles gives ${n} in each bottle.`,vis:{t:'bottles',counts:Array(k).fill(n),c:'P'}}});},
+5(){const a=R(2,10),b=R(2,10),p=a*b;if(Math.random()<.5)return P({text:`${a} × ${b} = ?`,say:`${a} times ${b}.`,vis:{t:'array',r:a,c:b},ans:p,math:{k:'mul',a,b},hint:[`Think of ${a} rows of ${b}.`,a>5?`${a} rows is 5 rows plus ${a-5} rows. 5 rows of ${b} is ${5*b}.`:`Skip count by ${b}, ${a} times.`],sol:{text:`${a} × ${b} = ${p}`,say:`${a} rows of ${b} make ${p}.`,vis:{t:'array',r:a,c:b}}});
+ return P({text:`${a} × ? = ${p}`,say:`${a} times what makes ${p}?`,vis:{t:'array',r:a,c:b},ans:b,math:{k:'missMul',a,p},hint:[`There are ${a} rows. How many in each row?`,`Count one row.`],sol:{text:`${a} × ${b} = ${p}`,say:`${a} rows of ${b} make ${p}, so the missing number is ${b}.`,vis:{t:'array',r:a,c:b}}});}
+};
+/* ---------- Fraction Flasks ---------- */
+const UNEQ={2:[[.3,.7],[.35,.65]],3:[[.2,.3,.5],[.15,.35,.5]],4:[[.1,.2,.3,.4],[.15,.2,.25,.4]]};
+const eqParts=d=>Array(d).fill(1/d);
+GEN.frac={
+1(){const others=shuffle([.25,.75,1,.125,.875]).slice(0,2);const fills=[.5,...others];const list=fills.map((f,i)=>({h:fl({fill:f}),s:'',val:f}));const ch=mkChoices(list,0);
+ return P({kind:'choice',text:'Which flask is half full?',vis:null,choices:ch.choices,ans:ch.ans,math:{k:'half',opts:ch.choices.map(c=>c.val)},check:'glow',hint:['Half full means the potion reaches the middle.','Find the flask where the empty part and the full part are the same size.'],sol:{text:'Half full: the full part and the empty part are the same size.',say:'This flask is half full. The full part and the empty part are the same size.',vis:{t:'flasks',list:[{fill:.5,lab:fracH(1,2)}]}}});},
+2(){const d=R(2,4);if(Math.random()<.5){const opts=[{parts:eqParts(d),sh:1,ok:1},{parts:shuffle(pick(UNEQ[d])),sh:1},{parts:eqParts(d+1),sh:1}];const ch=mkChoices(opts.map(o=>({h:fl(o),s:'',val:o.ok?'eq':'no'})),0);
+  return P({kind:'choice',text:`Which flask shows ${fracH(1,d)}?`,say:`Which flask shows one ${DW[d][0]}?`,vis:null,choices:ch.choices,ans:ch.ans,math:{k:'showFrac',d,opts:ch.choices.map(c=>c.val)},check:'glow',hint:[`One ${DW[d][0]} means ${d} equal parts, and 1 is full.`,'Check that every part is the same size, and count the parts.'],sol:{text:`${fracH(1,d)}: ${d} equal parts, 1 part full.`,say:`One ${DW[d][0]} means ${d} equal parts with 1 part full.`,vis:{t:'flasks',list:[{parts:eqParts(d),sh:1,lab:fracH(1,d)}]}}});}
+ const d2=R(2,4),d3=R(2,4),opts=[{parts:eqParts(d),sh:0,ok:1},{parts:shuffle(pick(UNEQ[d2])),sh:0},{parts:shuffle(pick(UNEQ[d3])),sh:0}];const ch=mkChoices(opts.map(o=>({h:fl(o),s:'',val:o.ok?'eq':'no'})),0);
+ return P({kind:'choice',text:'Which flask is split into equal parts?',vis:null,choices:ch.choices,ans:ch.ans,math:{k:'equalParts',opts:ch.choices.map(c=>c.val)},check:'glow',hint:['Equal parts are all the same size.','Look at the lines. Are the spaces between them the same?'],sol:{text:`This flask has ${d} equal parts.`,say:`This flask has ${d} parts that are all the same size.`,vis:{t:'flasks',list:[{parts:eqParts(d),sh:0}]}}});},
+3(){const d=R(2,8),n=R(1,d-1);const pref=shuffle([[d-n,d],[n,d+1],[n+1,d],[1,d],[n,d-1]]),more=[];for(let bb=2;bb<=8;bb++)for(let aa=1;aa<bb;aa++)more.push([aa,bb]);const uniq=[];pref.concat(shuffle(more)).forEach(f=>{const [a,b]=f;if(a>=1&&a<b&&b<=8&&uniq.length<2&&!uniq.some(u=>u[0]*b===u[1]*a)&&a*d!==n*b)uniq.push(f);});const opts=[[n,d],...uniq];
+ const ch=mkChoices(opts.map(([a,b])=>({h:fracH(a,b),s:fracW(a,b),val:a+'/'+b})),0);
+ return P({kind:'choice',text:'What fraction of the flask is full?',vis:{t:'flasks',list:[{parts:eqParts(d),sh:n}]},choices:ch.choices,ans:ch.ans,math:{k:'name',n,d,opts:ch.choices.map(c=>c.val)},check:'glow',hint:['The bottom number is how many equal parts in all.',`There are ${d} parts. How many are full?`],sol:{text:`${n} of ${d} equal parts are full: ${fracH(n,d)}`,say:`${n} out of ${d} equal parts are full. That is ${fracW(n,d)}.`,vis:{t:'flasks',list:[{parts:eqParts(d),sh:n,lab:fracH(n,d)}]}}});},
+4(){const [a,b]=shuffle([2,3,4,5,6,8]).slice(0,2);const more=Math.random()<.7;const big=Math.min(a,b),small=Math.max(a,b);const right=more?big:small;
+ const ch=mkChoices([a,b].map(x=>({h:fracH(1,x),s:fracW(1,x),val:x})),[a,b].indexOf(right));
+ return P({kind:'choice',text:`Which gives ${more?'more':'less'} potion, ${fracH(1,a)} or ${fracH(1,b)}?`,say:`Which gives ${more?'more':'less'} potion, one ${DW[a][0]} or one ${DW[b][0]}?`,vis:{t:'flasks',list:[{parts:eqParts(a),sh:1,lab:fracH(1,a)},{parts:eqParts(b),sh:1,lab:fracH(1,b)}]},choices:ch.choices,ans:ch.ans,math:{k:'cmpUnit',a,b,more},check:'glow',hint:['Compare the full parts. Which one is bigger?','More parts means each part is smaller.'],sol:{text:`${fracH(1,big)} is more than ${fracH(1,small)}. Fewer parts means bigger parts.`,say:`One ${DW[big][0]} is more than one ${DW[small][0]}. When a flask is cut into fewer parts, each part is bigger.`,vis:{t:'flasks',list:[{parts:eqParts(big),sh:1,lab:fracH(1,big)},{parts:eqParts(small),sh:1,lab:fracH(1,small)}]}}});},
+5(){const d=R(2,5),k=R(2,Math.floor(20/d)),total=d*k,n=Math.random()<.7?1:R(1,d-1);
+ return P({text:`What is ${fracH(n,d)} of ${total} drops?`,say:`What is ${fracW(n,d)} of ${total} drops?`,vis:{t:'set',total,d,n,groups:0},ans:n*k,math:{k:'ofSet',n,d,total},hint:[`Split the drops into ${d} equal groups.`,`Each group has ${k}. Take ${n} ${plural(n,'group')}.`],sol:{text:`${total} drops in ${d} equal groups = ${k} in each. ${n} ${plural(n,'group')} = ${n*k}.`,say:`Make ${d} equal groups of ${k}. ${fracW(n,d)} is ${n} ${plural(n,'group')}, which is ${n*k} drops.`,vis:{t:'set',total,d,n,groups:1}}});}
+};
+/* ---------- Pattern Brew ---------- */
+const PAL=[['🔴','🔵','🟡','🟢','🟣'],['⭐','🌙','☀️','☁️'],['🍄','🌿','💧','🔥'],['🐸','🦉','🐉','🐈']];
+GEN.pattern={
+1(){const pal=pick(PAL),sy=shuffle(pal);const ty=pick(['AB','ABC','AAB','ABB']);const unit=ty.split('').map(ch=>sy['ABC'.indexOf(ch)]);const L=R(6,8);const seq=[];for(let i=0;i<L;i++)seq.push(unit[i%unit.length]);const next=unit[L%unit.length];
+ const pool=[...new Set([...unit,...sy])].filter(x=>x!==next);const opts=[next,...shuffle(pool).slice(0,2)];const ch=mkChoices(opts.map(x=>({h:`<span style="font-size:48px">${x}</span>`,s:'',val:x})),0);
+ return P({kind:'choice',text:'What comes next in the potion pattern?',vis:{t:'seq',items:[...seq,'?']},choices:ch.choices,ans:ch.ans,math:{k:'rep',unit,L,next},check:'glow',hint:['Find the part that repeats. Say it out loud.',`The part that repeats is ${unit.length} long.`],sol:{text:`The pattern repeats: ${unit.join(' ')}. Next is ${next}.`,say:'The same group keeps repeating. So this one comes next.',vis:{t:'seq',items:[...seq,next]}}});},
+2(){const step=pick([2,5,10]),start=step*R(0,5),vals=[0,1,2,3,4].map(i=>start+i*step),miss=R(1,4);
+ return P({text:`Count by ${step}s. What number is missing?`,vis:{t:'numline',vals,miss,step},ans:vals[miss],math:{k:'arith',vals,miss},hint:[`Each jump adds ${step}.`,`${vals[miss-1]} plus ${step} is the missing number.`],sol:{text:vals.join(', '),say:`Counting by ${step}s: ${vals.join(', ')}.`,vis:{t:'numline',vals,miss:-1,step}}});},
+3(){const up=Math.random()<.6;let step,start;if(up){step=R(2,4);start=R(1,6);}else{step=R(2,3);start=step*4+R(1,5);}const vals=[0,1,2,3,4].map(i=>start+(up?1:-1)*i*step),miss=R(2,4);
+ return P({text:`The potion towers ${up?'grow':'shrink'}. What number is missing?`,vis:{t:'towers',vals,miss,max:Math.max(...vals)},ans:vals[miss],math:{k:'arith',vals,miss},hint:['How much does each tower change?',`Each tower is ${step} ${up?'more':'less'} than the one before.`],sol:{text:`${up?'+':'−'}${step} each time: ${vals.join(', ')}`,say:`Each tower ${up?'grows':'shrinks'} by ${step}. ${vals.join(', ')}.`,vis:{t:'towers',vals,miss:-1,max:Math.max(...vals)}}});},
+4(){const n=R(1,9),ins=shuffle([1,2,3,4,5,6,7,8,9,10]),ex=ins.slice(0,3).sort((a,b)=>a-b),x=ins[3];
+ if(Math.random()<.3){const opts=[n,n+1,n>1?n-1:n+2];const ch=mkChoices(opts.map(v=>({h:'+ '+v,s:'add '+v,val:v})),0);return P({kind:'choice',text:'What does the potion machine do?',vis:{t:'machine',rows:ex.map(i=>[i,i+n])},choices:ch.choices,ans:ch.ans,math:{k:'fnRule',n,ex},check:'glow',hint:['Compare each IN number with its OUT number.',`${ex[0]} goes in and ${ex[0]+n} comes out.`],sol:{text:`The machine adds ${n}.`,say:`Every number gets ${n} more. The machine adds ${n}.`,vis:{t:'machine',rule:'+ '+n,rows:ex.map(i=>[i,i+n])}}});}
+ return P({text:`What comes out when ${x} goes in?`,vis:{t:'machine',rows:[...ex.map(i=>[i,i+n]),[x,'?']]},ans:x+n,math:{k:'fn',mul:1,add:n,ex,x},hint:['Find what the machine does to each number.',`The machine adds ${n}. What is ${x} plus ${n}?`],sol:{text:`The machine adds ${n}. ${x} + ${n} = ${x+n}`,say:`The machine adds ${n}, so ${x} becomes ${x+n}.`,vis:{t:'machine',rule:'+ '+n,rows:[...ex.map(i=>[i,i+n]),[x,x+n]]}}});},
+5(){const m=R(2,5),b=Math.random()<.5?0:1,ins=shuffle([1,2,3,4,5,6]),ex=ins.slice(0,3).sort((p,q)=>p-q),x=pick([1,2,3,4,5,6,7,8,9,10].filter(v=>!ex.includes(v))),f=v=>v*m+b;const rule=`× ${m}${b?' + 1':''}`;
+ return P({text:`What comes out when ${x} goes in?`,vis:{t:'machine',rows:[...ex.map(i=>[i,f(i)]),[x,'?']]},ans:f(x),math:{k:'fn',mul:m,add:b,ex,x},hint:['Is it adding the same amount each time? Check two rows.',b?`Try times ${m}, then add 1.`:`Try times ${m}.`],sol:{text:`The machine does ${rule}. ${x} ${rule} = ${f(x)}`,say:`The machine multiplies by ${m}${b?' and then adds 1':''}. So ${x} becomes ${f(x)}.`,vis:{t:'machine',rule,rows:[...ex.map(i=>[i,f(i)]),[x,f(x)]]}}});}
+};
+/* ---------- Recipe Reader ---------- */
+function cast(){const n=shuffle(NAMES),it=pick(ITEMS),oth=pick(ITEMS.filter(i=>i!==it));return {A:n[0],B:n[1],Cc:n[2],I:it,O:oth};}
+const nm=(I,n)=>n===1?I.s:I.p;
+const BC=['#b3e5fc','#ffcc80','#c5e1a5'];
+function storyTotal(c,a,b){return {s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.B[0]} has ${b} ${nm(c.I,b)}.`],q:`How many ${c.I.p} do they have in all?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:{rows:[{lab:'',segs:[{v:a,t:a,c:BC[0]},{v:b,t:b,c:BC[1]}]}],total:'?',totalQ:1},pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
+function storyAdd(c,a,b){return {s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.B[1]} gives ${c.A[1]} ${b} more.`],q:`How many ${c.I.p} does ${c.A[1]} have now?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:{rows:[{lab:c.A[1],segs:[{v:a,t:a,c:BC[0]},{v:b,t:b,c:BC[1]}]}],total:'?',totalQ:1},pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
+function storyTake(c,a,b){return {s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.A[1]} puts ${b} into the pot.`],q:`How many ${c.I.p} are left?`,ans:a-b,need:[a,b],op:{a,o:'−',b},bar:{rows:[{lab:c.A[1],segs:[{v:b,t:b,c:'#ffab91'},{v:a-b,q:1}]}],total:a},pics:{groups:[{e:c.I.e,n:a,x:b}]}};}
+function storyPart(c,t,a){return {s:[`${c.A[0]} and ${c.B[0]} have ${t} ${c.I.p} in all.`,`${c.A[1]} has ${a}.`],q:`How many ${c.I.p} does ${c.B[1]} have?`,ans:t-a,need:[t,a],op:{a:t,o:'−',b:a},bar:{rows:[{lab:'',segs:[{v:a,t:a,c:BC[0]},{v:t-a,q:1}]}],total:t},pics:{groups:[{e:c.I.e,n:t,x:a}]}};}
+function storyDiff(c,a,b){const fewer=Math.random()<.4;return {s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.B[0]} has ${b} ${nm(c.I,b)}.`],q:fewer?`How many fewer ${c.I.p} does ${c.B[1]} have than ${c.A[1]}?`:`How many more ${c.I.p} does ${c.A[1]} have than ${c.B[1]}?`,ans:a-b,need:[a,b],op:{a,o:'−',b},bar:{rows:[{lab:c.A[1],segs:[{v:a,t:a,c:BC[0]}]},{lab:c.B[1],segs:[{v:b,t:b,c:BC[1]},{v:a-b,q:1}]}]}};}
+function storyMore(c,b,d){return {s:[`${c.B[0]} has ${b} ${nm(c.I,b)}.`,`${c.A[0]} has ${d} more ${c.I.p} than ${c.B[1]}.`],q:`How many ${c.I.p} does ${c.A[1]} have?`,ans:b+d,need:[b,d],op:{a:b,o:'+',b:d},bar:{rows:[{lab:c.A[1],segs:[{v:b,t:b,c:BC[0]},{v:d,t:d,c:BC[2]}]},{lab:c.B[1],segs:[{v:b,t:b,c:BC[1]}]}],total:'?',totalQ:1}};}
+function storyInc(c,a,d){return {s:[`${c.A[0]} has ${a} ${nm(c.I,a)}.`,`${c.A[1]} has ${d} more ${c.I.p} than ${c.B[0]}.`],q:`How many ${c.I.p} does ${c.B[1]} have?`,ans:a-d,need:[a,d],op:{a,o:'−',b:d},bar:{rows:[{lab:c.A[1],segs:[{v:a-d,t:'',c:BC[0]},{v:d,t:d,c:BC[2]}]},{lab:c.B[1],segs:[{v:a-d,q:1}]}],total:a}};}
+function storyGroups(c,k,n){return {s:[`${c.A[0]} fills ${k} bottles.`,`Each bottle has ${n} ${nm(c.I,n)}.`],q:`How many ${c.I.p} are there in all?`,ans:k*n,need:[k,n],op:{a:k,o:'×',b:n},bar:{rows:[{lab:'',segs:Array.from({length:k},(_,i)=>({v:n,t:n,c:BC[i%2]}))}],total:'?',totalQ:1}};}
+function readerPack(st,lvl,extra){const story=extra?extra:st.s.concat([st.q]);const qi=story.indexOf(st.q);
+ const eq=`${st.op.a} ${st.op.o} ${st.op.b} = ${st.ans}`;
+ return P({kind:'pad',story,qi,text:story.join(' '),ans:st.ans,math:{k:'story',op:st.op,ans:st.ans},need:st.need,
+  vis:lvl<=2?{t:'pics',groups:st.pics.groups}:(lvl===3?{t:'bar',...st.bar}:null),postVis:lvl>=4?{t:'bar',...st.bar}:null,
+  hint:lvl<=2?['Read it again. What is happening to the potion?','Count the pictures.']:['Look at the bar picture. Which part is the question mark?','Is the question asking for the whole, a part, or the difference?'],
+  sol:{text:eq,say:`${st.op.a} ${st.op.o==='+'?'plus':st.op.o==='×'?'times':'minus'} ${st.op.b} is ${st.ans}. The answer is ${st.ans}.`,vis:{t:'bar',...st.bar}},invite:lvl>=3});}
+GEN.reader={
+1(){const it=pick(ITEMS),s=R(2,10),a=R(1,s-1),b=s-a;const txt=`${a} ${nm(it,a)} and ${b} ${nm(it,b)}.`;const q=`How many ${it.p}?`;
+ const p=P({kind:'pad',story:[txt,q],qi:1,text:txt+' '+q,ans:s,math:{k:'story',op:{a,o:'+',b},ans:s},vis:{t:'pics',groups:[{e:it.e,n:a},{op:'+'},{e:it.e,n:b}]},hint:['Count all the pictures.',`Start at ${a} and count on ${b}.`],sol:{text:`${a} + ${b} = ${s}`,say:`${a} and ${b} make ${s}.`,vis:{t:'pics',groups:[{e:it.e,n:s}]}}});return p;},
+2(){const c=cast();const ty=R(0,2);let st;if(ty===0){const a=R(2,9),b=R(1,Math.min(9,15-a));st={s:[`${c.A[0]} puts ${a} ${nm(c.I,a)} and ${b} more ${nm(c.I,b)} in the pot.`],q:`How many ${c.I.p} are in the pot?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:storyTotal(c,a,b).bar,pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
+ else if(ty===1){const a=R(3,12),b=R(1,a-1);st={s:[`${c.A[0]} has ${a} ${c.I.p} and uses ${b} of them.`],q:`How many ${c.I.p} are left?`,ans:a-b,need:[a,b],op:{a,o:'−',b},bar:storyTake(c,a,b).bar,pics:{groups:[{e:c.I.e,n:a,x:b}]}};}
+ else{const a=R(1,8),b=R(1,Math.min(8,15-a));st={s:[`${c.A[0]} has ${a} ${nm(c.I,a)}, and ${c.B[0]} has ${b}.`],q:`How many ${c.I.p} do they have in all?`,ans:a+b,need:[a,b],op:{a,o:'+',b},bar:storyTotal(c,a,b).bar,pics:{groups:[{e:c.I.e,n:a},{op:'+'},{e:c.I.e,n:b}]}};}
+ return readerPack(st,2);},
+3(){const c=cast();const ty=R(0,4);let st;if(ty===0){const a=R(5,20),b=R(1,a-1);st=storyDiff(c,a,b);}else if(ty===1){const b=R(2,12),d=R(1,8);st=storyMore(c,b,d);}else if(ty===2){const a=R(5,20),d=R(1,a-1);st=storyInc(c,a,d);}else if(ty===3){const a=R(5,20),b=R(1,a-1);st=storyTake(c,a,b);}else{st=storyGroups(c,R(2,5),R(2,5));}
+ st.type=['compare','compare','compare','change','groups'][ty];return readerPack(st,3);},
+4(){const c=cast();let st,tries=0;do{const ty=R(0,5);if(ty===0){const a=R(2,10),b=R(2,10);st=storyTotal(c,a,b);}else if(ty===1){const a=R(5,20),b=R(2,a-1);st=storyTake(c,a,b);}else if(ty===2){const a=R(5,20),b=R(2,a-1);st=storyDiff(c,a,b);}else if(ty===3){const b=R(2,12),d=R(2,8);st=storyMore(c,b,d);}else if(ty===4){const a=R(6,20),d=R(2,a-2);st=storyInc(c,a,d);}else st=storyGroups(c,R(2,5),R(2,5));tries++;}while(st.need[0]===st.need[1]&&tries<50);
+ let x;do{x=R(2,20);}while(st.need.includes(x)||x===st.ans);const dis=pick([`${c.Cc[0]} has ${x} ${nm(c.O,x)}.`,`The pot is ${x} days old.`,`${c.Cc[0]} is ${x} years old.`]);
+ const sents=st.s.slice();sents.splice(R(0,sents.length),0,dis);const story=sents.concat([st.q]);const p=readerPack(st,4,story);p.pre={k:'nums',need:st.need.slice(),extra:x};p.math.extra=x;return p;},
+5(){const c=cast();const ty=R(0,3);let s,q,steps,ans,bar;
+ if(ty===0){const a=R(3,15),b=R(2,10),cc=R(1,a+b-1);s=[`${c.A[0]} has ${a} ${c.I.p}.`,`${c.B[0]} gives ${c.A[1]} ${b} more.`,`Then ${c.A[1]} uses ${cc} in a potion.`];q=`How many ${c.I.p} does ${c.A[1]} have now?`;ans=a+b-cc;steps=[{lab:`How many after ${c.B[1]} gives ${b} more?`,ans:a+b,eq:`${a} + ${b} = ${a+b}`},{lab:`How many after using ${cc}?`,ans,eq:`${a+b} − ${cc} = ${ans}`}];bar={rows:[{lab:c.A[1],segs:[{v:a,t:a,c:BC[0]},{v:b,t:b,c:BC[1]}]}],total:'?',totalQ:1};}
+ else if(ty===1){const a=R(2,12),d=R(1,8);s=[`${c.A[0]} has ${a} ${c.I.p}.`,`${c.B[0]} has ${d} more ${c.I.p} than ${c.A[1]}.`];q=`How many ${c.I.p} do they have in all?`;ans=a+a+d;steps=[{lab:`How many does ${c.B[1]} have?`,ans:a+d,eq:`${a} + ${d} = ${a+d}`},{lab:'How many do they have in all?',ans,eq:`${a} + ${a+d} = ${ans}`}];bar={rows:[{lab:c.B[1],segs:[{v:a,t:a,c:BC[1]},{v:d,t:d,c:BC[2]}]},{lab:c.A[1],segs:[{v:a,t:a,c:BC[0]}]}]};}
+ else if(ty===2){const k=R(2,5),n=R(2,5),e=R(1,9);s=[`${c.A[0]} fills ${k} bottles with ${n} ${c.I.p} each.`,`Then ${c.A[1]} adds ${e} more ${nm(c.I,e)}.`];q=`How many ${c.I.p} are there in all?`;ans=k*n+e;steps=[{lab:'How many are in the bottles?',ans:k*n,eq:`${k} × ${n} = ${k*n}`},{lab:'How many in all?',ans,eq:`${k*n} + ${e} = ${ans}`}];bar={rows:[{lab:'',segs:[...Array.from({length:k},(_,i)=>({v:n,t:n,c:BC[i%2]})),{v:e,t:e,c:BC[2]}]}],total:'?',totalQ:1};}
+ else{const a=R(3,14),b=R(3,14),cc=R(1,a+b-1);s=[`${c.A[0]} picks ${a} ${c.I.p}.`,`${c.B[0]} picks ${b} ${c.I.p}.`,`They put ${cc} into the pot.`];q=`How many ${c.I.p} do they have left?`;ans=a+b-cc;steps=[{lab:'How many did they pick?',ans:a+b,eq:`${a} + ${b} = ${a+b}`},{lab:'How many are left?',ans,eq:`${a+b} − ${cc} = ${ans}`}];bar={rows:[{lab:'picked',segs:[{v:a,t:a,c:BC[0]},{v:b,t:b,c:BC[1]}]}],total:'?',totalQ:1};}
+ const story=Math.random()<.3?[q,...s]:[...s,q];
+ return P({kind:'pad',story,qi:story.indexOf(q),text:story.join(' '),ans,steps,pre:{k:'question'},math:{k:'story2',steps:steps.map(x=>x.eq),ans},vis:null,postVis:{t:'bar',...bar},invite:true,
+  hint:['Do one step at a time. Look at the checklist.','Use the answer from step 1 in step 2.'],sol:{text:steps.map((x,i)=>`Step ${i+1}: ${x.eq}`).join('<br>'),say:steps.map((x,i)=>`Step ${i+1}: ${x.eq.replace('×','times').replace('−','minus').replace('+','plus')}.`).join(' ')+` The answer is ${ans}.`,vis:{t:'bar',...bar}}});}
+};
+/* ---------- Mystery Ingredient ---------- */
+const CATS=[['fruits',['🍎','🍌','🍇','🍓','🍒','🍐','🍊']],['animals',['🐶','🐱','🐰','🦊','🐻','🐼','🐷']],['things that go',['🚗','🚌','🚲','🚂','🚀','🚁','⛵']],['sweets',['🍰','🍩','🍪','🍭','🧁','🍫']],['clothes',['👕','👖','🧦','🧢','👗','🧤']]];
+const SHC=['#ef5350','#42a5f5','#66bb6a','#ffca28','#ab47bc','#ff7043'],SHN={'#ef5350':'red','#42a5f5':'blue','#66bb6a':'green','#ffca28':'yellow','#ab47bc':'purple','#ff7043':'orange'};
+const RCOL=[['red','#ef5350'],['blue','#42a5f5'],['green','#66bb6a']];
+GEN.mystery={
+1(){const mode=pick(['cat','shape','color']);
+ if(mode==='cat'){const [A,B]=shuffle(CATS);const items=[...shuffle(A[1]).slice(0,3),pick(B[1])];const ch=mkChoices(items.map(e=>({h:`<span style="font-size:56px">${e}</span>`,s:'',val:e})),3);
+  return P({kind:'choice',text:'Which one does not belong?',vis:null,choices:ch.choices,ans:ch.ans,math:{k:'odd',mode,items:ch.choices.map(c=>({v:c.val,g:A[1].includes(c.val)?'A':'B'}))},check:'glow',hint:['Three of them go together. What kind of things are they?',`Three of them are ${A[0]}.`],sol:{text:`The others are all ${A[0]}.`,say:`The others are all ${A[0]}, so this one does not belong.`,vis:{t:'html',h:`<div style="font-size:60px">${items[3]}</div>`}}});}
+ const shapes=shuffle(['circle','square','triangle','star']),cols=shuffle(SHC);let items;
+ if(mode==='shape')items=[0,1,2].map(i=>({sh:shapes[0],col:cols[i]})).concat([{sh:shapes[1],col:cols[3]}]);else items=[0,1,2].map(i=>({sh:shapes[i],col:cols[0]})).concat([{sh:shapes[3],col:cols[1]}]);
+ const ch=mkChoices(items.map(it=>({h:shapeSVG(it,76),s:'',val:it})),3);
+ return P({kind:'choice',text:'Which one does not belong?',vis:null,choices:ch.choices,ans:ch.ans,math:{k:'odd',mode,items:ch.choices.map(c=>c.val)},check:'glow',hint:['Look at the shapes and the colors.',mode==='shape'?'Three of them are the same shape.':'Three of them are the same color.'],sol:{text:mode==='shape'?`The others are all ${shapes[0]}s.`:`The others are all ${SHN[cols[0]]}.`,say:mode==='shape'?`The others are all ${shapes[0]}s, so this one does not belong.`:`The others are all ${SHN[cols[0]]}, so this one does not belong.`,vis:{t:'html',h:shapeSVG(items[3],90)}}});},
+2(){for(let tries=0;tries<200;tries++){const all=[];RCOL.forEach(([cn,cc])=>[true,false].forEach(big=>[true,false].forEach(star=>all.push({cn,col:cc,big,star}))));const items=shuffle(all).slice(0,4);const ti=R(0,3),T=items[ti];
+  const facts=[{s:`It is ${T.cn}.`,f:x=>x.cn===T.cn},...RCOL.filter(c=>c[0]!==T.cn).map(c=>({s:`It is not ${c[0]}.`,f:x=>x.cn!==c[0]})),{s:T.big?'It is big.':'It is small.',f:x=>x.big===T.big},{s:T.big?'It is not small.':'It is not big.',f:x=>x.big===T.big},{s:T.star?'It has a star.':'It has no star.',f:x=>x.star===T.star}];
+  const pairs=[];for(let i=0;i<facts.length;i++)for(let j=i+1;j<facts.length;j++){if(facts[i].s.startsWith('It is '+T.cn)&&facts[j].s.startsWith('It is '+T.cn))continue;const m=items.filter(x=>facts[i].f(x)&&facts[j].f(x));if(m.length===1)pairs.push([facts[i],facts[j]]);}
+  const good=pairs.filter(p=>!p.some(f=>f.s===`It is ${T.cn}.`)||Math.random()<.3);if(!good.length)continue;const pr=pick(good);
+  const ch=mkChoices(items.map(it=>({h:potBottle(it),s:'',val:it})),ti);const clue=pr.map(f=>f.s).join(' ');
+  return P({kind:'choice',text:`Find the mystery bottle. ${clue}`,say:`Find the mystery bottle. ${clue}`,vis:null,choices:ch.choices,ans:ch.ans,math:{k:'riddle',items:ch.choices.map(c=>c.val),clues:pr.map(f=>f.s),target:T},check:'glow',hint:['Use the first clue. Which bottles could it be?','Now use the second clue to pick just one.'],sol:{text:`Clue by clue, only this bottle fits: ${clue}`,say:'Only this bottle fits both clues.',vis:{t:'html',h:potBottle(T)}}});}
+ return GEN.mystery[1]();},
+3(){const pool=shuffle(['🍄','🌰','🐚','💎','🍓','🪨'].filter(x=>x!=='🪨')),n=Math.random()<.5?3:4,order=pool.slice(0,n);/* heaviest first */const rels=[];for(let i=0;i<n-1;i++)rels.push([order[i],order[i+1]]);const shown=shuffle(rels);const heavy=Math.random()<.65;const ans=heavy?order[0]:order[n-1];
+ const ch=mkChoices(order.map(e=>({h:`<span style="font-size:50px">${e}</span>`,s:'',val:e})),order.indexOf(ans));
+ return P({kind:'choice',text:`Which ingredient is the ${heavy?'heaviest':'lightest'}?`,vis:{t:'mini',rels:shown},choices:ch.choices,ans:ch.ans,math:{k:'heavy',rels:shown,heavy,items:order.slice()},check:'glow',hint:[heavy?'Find the one that is never on the lighter side.':'Find the one that is never on the heavier side.','Put them in order, heaviest to lightest.'],sol:{text:`Heaviest to lightest: ${order.join(' > ')}`,say:`In order from heaviest to lightest. So the ${heavy?'heaviest':'lightest'} is this one.`,vis:{t:'text',h:order.join(' &gt; ')}}});},
+4(){const SYM=['🍄','🌿','⭐','💧'];for(let tries=0;tries<500;tries++){let g=[[0,1,2,3],[2,3,0,1],[1,0,3,2],[3,2,1,0]];const perm=shuffle([0,1,2,3]);g=g.map(r=>r.map(v=>perm[v]));
+  if(Math.random()<.5)g=[g[1],g[0],g[2],g[3]];if(Math.random()<.5)g=[g[2],g[3],g[0],g[1]];if(Math.random()<.5)g=g.map(r=>[r[1],r[0],r[2],r[3]]);if(Math.random()<.5)g=g.map(r=>[r[2],r[3],r[0],r[1]]);if(Math.random()<.5)g=g[0].map((_,c)=>g.map(r=>r[c]));
+  const tr=R(0,3),tc=R(0,3);const cells=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!(r===tr&&c===tc))cells.push([r,c]);const givenN=R(6,9);const giv=shuffle(cells).slice(0,givenN);
+  const grid=[0,1,2,3].map(()=>[null,null,null,null]);giv.forEach(([r,c])=>grid[r][c]=SYM[g[r][c]]);
+  const seen=new Set();for(let i=0;i<4;i++){if(grid[tr][i])seen.add(grid[tr][i]);if(grid[i][tc])seen.add(grid[i][tc]);}const br=tr-tr%2,bc=tc-tc%2;for(let r=br;r<br+2;r++)for(let c=bc;c<bc+2;c++)if(grid[r][c])seen.add(grid[r][c]);
+  if(seen.size!==3)continue;const ans=SYM[g[tr][tc]];const ch=mkChoices(SYM.map(s=>({h:`<span style="font-size:46px">${s}</span>`,s:'',val:s})),SYM.indexOf(ans));ch.choices.sort((a,b)=>SYM.indexOf(a.val)-SYM.indexOf(b.val));ch.ans=ch.choices.find(c=>c.val===ans).id;
+  return P({kind:'choice',text:'Each row, column and box has one of each ingredient. What goes in the ? box?',say:'Each row, each column, and each small box has one of each ingredient. What goes in the question mark box?',vis:{t:'sudoku',grid,target:[tr,tc]},choices:ch.choices,ans:ch.ans,math:{k:'sudoku',grid,target:[tr,tc],sol:g.map(r=>r.map(v=>SYM[v]))},check:'glow',hint:['Look along the row with the question mark. Which ingredients are already there?','Now look at its column and its small box too. Only one ingredient is missing from all of them.'],sol:{text:`The row, column and box already have ${[...seen].join(' ')}. So it must be ${ans}.`,say:'The row, the column and the box already have the other three ingredients. So only one is left.',vis:{t:'sudoku',grid,target:[tr,tc],show:ans,hl:1}}});}
+ return GEN.mystery[3]();},
+5(){const CRE=[{e:'🐉',n:'Dragon'},{e:'🦉',n:'Owl'},{e:'🐸',n:'Frog'}],POT=[{n:'red',c:'#ef5350'},{n:'blue',c:'#42a5f5'},{n:'green',c:'#66bb6a'}];const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+ for(let tries=0;tries<300;tries++){const sol=pick(perms);/* sol[creature]=potion */const pool=[];CRE.forEach((cr,ci)=>POT.forEach((pt,pi)=>{if(sol[ci]===pi){if(pi!==0)pool.push({s:`${cr.n} took the ${pt.n} potion.`,f:p=>p[ci]===pi});}else pool.push({s:`${cr.n} did not take the ${pt.n} potion.`,f:p=>p[ci]!==pi});}));
+  const cl=shuffle(pool).slice(0,2);const ok=perms.filter(p=>cl.every(c=>c.f(p)));const owners=new Set(ok.map(p=>p.indexOf(0)));if(owners.size!==1)continue;const who=sol.indexOf(0);
+  const ch=mkChoices(CRE.map(c=>({h:`<span style="font-size:44px">${c.e}</span> ${c.n}`,s:c.n,val:c.n})),who);ch.choices.sort((a,b)=>CRE.findIndex(c=>c.n===a.val)-CRE.findIndex(c=>c.n===b.val));ch.ans=ch.choices.find(c=>c.val===CRE[who].n).id;
+  return P({kind:'choice',text:'Three friends each took one potion. Who took the red potion?',say:`Three friends each took one potion. Clue one: ${cl[0].s} Clue two: ${cl[1].s} Who took the red potion?`,clues:cl.map(c=>c.s),vis:{t:'lgrid',cre:CRE,pots:POT},choices:ch.choices,ans:ch.ans,math:{k:'lgrid',clues:cl.map(c=>c.s),who:CRE[who].n},check:'glow',hint:['Use the grid. Put an ✗ where a clue says "did not".','Each friend took just one potion, and each potion went to just one friend.'],sol:{text:`${CRE[who].e} ${CRE[who].n} took the red potion.`,say:`Using both clues, only ${CRE[who].n} could have taken the red potion.`,vis:{t:'html',h:`<div style="font-size:60px">${CRE[who].e}</div>`}}});}
+ return GEN.mystery[1]();}
+};
+function gen(room,lvl){const p=GEN[room][lvl]();p.room=room;p.lvl=lvl;if(p.room==='scale'&&p.math&&p.math.k==='eq'&&p.vis&&p.vis.t==='scale'){const l=evalSide(p.math.L,0),r=evalSide(p.math.R,0);p.vis.tilt=l>r?-12:l<r?12:0;}p.key=room+lvl+JSON.stringify(p.math);return p;}
+/* fact generator for Brew Rush */
+function rushFact(){const dl=S.rooms.drop.lvl,gl=S.rooms.groups.lvl;const kinds=['add20'];if(dl>=4)kinds.push('sub20');if(dl>=5)kinds.push('add20','sub20');if(gl>=3)kinds.push('mul');const k=pick(kinds);
+ if(k==='add20'){const a=R(1,10),b=R(1,10);return {q:`${a} + ${b}`,s:`${a} plus ${b}`,a:a+b};}
+ if(k==='sub20'){const a=R(2,20),b=R(1,Math.min(10,a-1));return {q:`${a} − ${b}`,s:`${a} minus ${b}`,a:a-b};}
+ const a=pick([2,5,10]),b=R(1,10);return {q:`${b} × ${a}`,s:`${b} times ${a}`,a:a*b};}
+/* ================= game flow & screens ================= */
+const APP=document.getElementById('app');
+let SCREEN='start',RS=null,busy=false,paused=false,lastAct=NOW(),saveTick=0,CG=0,ENTRY='',RUSH=null,MICS=null,EXPL=null;
+const dayNum=()=>{const d=new Date(NOW());return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);};
+const goalMet=()=>S.set.goal>0&&(S.daily[today()]||0)>=S.set.goal*60&&S.unlockDay!==today();
+const strip=h=>String(h).replace(/<span class="fr"><b>(\d+)<\/b><i>(\d+)<\/i><\/span>/g,'$1/$2').replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'').replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+const famE=()=>FAMS[S.familiar||'dragon'].e,famN=()=>FAMS[S.familiar||'dragon'].n;
+function famHTML(big){const h=S.hat&&HATS.find(x=>x.id===S.hat);return `<div class="fam bob${big?' big':''}">${famE()}${h?`<span class="hat">${h.e}</span>`:''}</div>`;}
+function cauldronSVG(boil,sz){const id='cg'+(CG++),cc=CCOL.find(c=>c.id===S.color)||CCOL[0];const fill=cc.c==='rainbow'?`url(#${id})`:cc.c;
+ const grad=cc.c==='rainbow'?`<defs><linearGradient id="${id}"><stop offset="0" stop-color="#ef5350"/><stop offset=".25" stop-color="#ffca28"/><stop offset=".5" stop-color="#66bb6a"/><stop offset=".75" stop-color="#42a5f5"/><stop offset="1" stop-color="#ab47bc"/></linearGradient></defs>`:'';
+ const bub=boil?[30,60,90,50,75].map((x,i)=>`<circle class="bub" cx="${x+20}" cy="40" r="${5+i%3*2}" fill="${cc.c==='rainbow'?'#fff':fill}" style="animation-delay:${i*.18}s"/>`).join(''):'';
+ return `<svg viewBox="0 0 160 130" style="height:${sz||120}px">${grad}<g class="${boil?'boil':''}">${bub}</g><ellipse cx="80" cy="42" rx="62" ry="14" fill="${fill}" stroke="#222" stroke-width="3"/><path d="M18,44 Q14,118 80,120 Q146,118 142,44 Q80,62 18,44Z" fill="#37474f" stroke="#222" stroke-width="3"/><rect x="30" y="112" width="14" height="16" rx="4" fill="#263238"/><rect x="116" y="112" width="14" height="16" rx="4" fill="#263238"/></svg>`;}
+function potionSVG(c1,c2,sz){const id='pg'+(CG++);return `<svg viewBox="0 0 80 110" style="height:${sz||90}px"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect x="28" y="2" width="24" height="12" rx="3" fill="#8d6e63"/><path d="M31,14 h18 v20 q26,10 26,40 v14 q0,18 -18,18 h-34 q-18,0 -18,-18 v-14 q0,-30 26,-40z" fill="url(#${id})" stroke="#333" stroke-width="3"/><ellipse cx="26" cy="66" rx="5" ry="10" fill="#fff" opacity=".5"/></svg>`;}
+function coinsHTML(){return `<div class="coins" id="coins">🪙 ${S.coins}</div>`;}
+function lockHTML(){return `<button class="btn ghost hold" data-hold="gate" data-ms="2000" aria-label="Grown-ups">🔒<span class="fillbar"></span></button>`;}
+function bubble(t,sp){const b=document.getElementById('bub');if(b)b.innerHTML=esc(t);if(sp!==false)say(t);}
+function ov(html){closeOv();const d=document.createElement('div');d.className='ov';d.id='ov';d.innerHTML=`<div class="ovc scroll">${html}</div>`;APP.appendChild(d);return d;}
+function closeOv(){GATE=null;const o=document.getElementById('ov');if(o)o.remove();}
+function addCoins(n){S.coins+=n;save();const c=document.getElementById('coins');if(c)c.textContent='🪙 '+S.coins;SFX.coin();}
+function dueRev(room){const d=dayNum();return S.review.filter(x=>x.due<=d&&(!room||x.room===room));}
+function roomStat(r){return r==='mix'?S.mix:S.rooms[r];}
+
+/* ---------- start / familiar ---------- */
+function showStart(){SCREEN='start';APP.innerHTML=`<div class="closed"><div>${cauldronSVG(true,150)}</div><h1>Ajay's Potion Lab</h1><button class="btn go test" style="max-width:420px" data-a="begin">▶ Start brewing</button></div>`;}
+function showPick(){SCREEN='pick';APP.innerHTML=`<div class="closed"><h1>Pick your helper!</h1><p>Your helper will brew with you, cheer you on, and give hints.</p><div class="row">${Object.keys(FAMS).map(k=>`<button class="item" style="min-width:150px" data-a="pickfam" data-v="${k}"><span class="ie" style="font-size:80px">${FAMS[k].e}</span>${FAMS[k].n}</button>`).join('')}</div></div>`;say('Welcome to the Potion Lab, Ajay! Pick your helper.');}
+
+/* ---------- home ---------- */
+const lvStars=l=>'★'.repeat(l)+'☆'.repeat(5-l);
+const rushOn=()=>S.set.rush&&(S.rush.unlocked||S.rooms.drop.lvl>=3);
+const mixOn=()=>LR.filter(r=>S.rooms[r].rounds>0).length>=3;
+function goalBar(){if(!S.set.goal)return '';const pct=Math.min(100,(S.daily[today()]||0)/(S.set.goal*60)*100);return `<div style="padding:0 18px;color:#fff;font-weight:700;font-size:17px">Today's brewing <div class="meter" style="height:18px"><i style="width:${pct}%"></i></div></div>`;}
+function showHome(msg){if(goalMet())return showClosed();hush();SCREEN='home';RS=null;
+ const doors=LR.map(r=>`<button class="door" data-a="room" data-v="${r}"><span class="di">${ROOMS[r].i}</span>${ROOMS[r].n}<span class="lv">${lvStars(S.rooms[r].lvl)}</span></button>`);
+ if(S.set.rush)doors.push(rushOn()?`<button class="door" style="background:linear-gradient(#ff8a65,#d84315)" data-a="rush"><span class="di">⚡</span>Brew Rush<span class="why">Best: ${S.rush.best}</span></button>`:`<button class="door locked" data-a="lockedmsg" data-v="rush"><span class="di">⚡</span>Brew Rush<span class="why">Opens at Drop Mixer level 3</span></button>`);
+ doors.push(mixOn()?`<button class="door" style="background:linear-gradient(#9575cd,#5e35b1)" data-a="mix"><span class="di">🔮</span>Mixed Cauldron<span class="why">A bit of everything</span></button>`:`<button class="door locked" data-a="lockedmsg" data-v="mix"><span class="di">🔮</span>Mixed Cauldron<span class="why">Opens after 3 rooms</span></button>`);
+ APP.innerHTML=`<div class="top"><div class="ttl">Ajay's Potion Lab<small>Pick a room</small></div>${coinsHTML()}<button class="btn small" data-a="book">📖</button><button class="btn small" data-a="shop">🛒</button>${lockHTML()}</div>
+ <div class="home scroll"><div class="homefam">${famHTML(true)}<div class="bubble" id="bub"></div></div>${goalBar()}<div class="doors">${doors.join('')}</div></div>`;
+ const g=msg||pick([`Which potion shall we brew, Ajay?`,`Ready to brew? Pick a room!`,`Hi Ajay! Let's make some potions.`]);bubble(g);}
+function showClosed(){hush();SCREEN='closed';RS=null;APP.innerHTML=`<div class="top"><div class="ttl"></div>${lockHTML()}</div><div class="closed"><div style="font-size:90px">🌙</div><div class="fam big">${famE()}<span class="hat">💤</span></div><h1>The lab is closed for the night</h1><p>Great brewing today, Ajay! The cauldrons are cooling. Come back tomorrow for more potions.</p></div>`;}
+
+/* ---------- rooms & rounds ---------- */
+function startRound(room,mix){const st=roomStat(room);RS={room,mix:!!mix,i:0,res:[],probs:[],explained:false,ftCount:0};
+ const rooms=LR.filter(r=>S.rooms[r].rounds>0);
+ const seen=new Set();
+ for(let k=0;k<4;k++){let p;for(let t=0;t<20;t++){if(mix){const r=pick(rooms),l=Math.max(1,S.rooms[r].lvl-1);p=gen(r,l);}else p=gen(room,S.rooms[room].lvl);if(!seen.has(p.key))break;}seen.add(p.key);RS.probs.push(p);}
+ /* spaced review: bring back a missed problem from an earlier day */
+ const due=shuffle(dueRev(mix?null:room)).slice(0,mix?2:1);due.forEach((d,j)=>{const p=JSON.parse(JSON.stringify(d.p));p._rev=d.id;RS.probs[mix?1+j*2:2]=p;});
+ SCREEN=mix?'mix':'room';
+ if(!mix&&!S.rooms[room].demo[S.rooms[room].lvl])return showDemo(room);
+ showProblem();}
+function showDemo(room){const lvl=S.rooms[room].lvl,p=gen(room,lvl);S.rooms[room].demo[lvl]=1;save();
+ APP.innerHTML=`<div class="top"><button class="btn small" data-a="home">🏠</button><div class="ttl">${ROOMS[room].n}<small>Level ${lvl}</small></div>${coinsHTML()}</div>`;
+ ov(`<div class="famrow" style="width:100%">${famHTML()}<div class="bubble" id="bub">Watch me brew one first!</div></div><p>${p.text}</p><div class="vis" id="dv">${V(p.vis)||V(p.postVis)||''}</div><div class="sol hidden" id="ds">${p.sol.text}</div><button class="btn go hidden" id="dgo" data-a="demogo">My turn! ➜</button>`);
+ sayP('Watch me brew one first! '+(p.say||strip(p.text))).then(()=>{const dv=document.getElementById('dv'),ds=document.getElementById('ds');if(!ds)return;if(p.sol.vis)dv.innerHTML=V(p.sol.vis);ds.classList.remove('hidden');SFX.bubble();return sayP(p.sol.say);}).then(()=>{const g=document.getElementById('dgo');if(g){g.classList.remove('hidden');bubble('Now you try one!');}});
+ setTimeout(()=>{const g=document.getElementById('dgo');if(g)g.classList.remove('hidden');},12000);}
+function dotsHTML(){let h='<div class="dots">';for(let k=0;k<4;k++){const r=RS.res[k];h+=`<span class="${r==='ok'?'ok':r?'half':k===RS.i?'cur':''}"></span>`;}return h+'</div>';}
+function tokens(p){/* returns {html,spoken,off} */const sents=p.story||[strip(p.text)];let k=0;const words=[];const mode=RS.pre==='nums'?'n':RS.pre==='question'?'q':'';
+ const html=sents.map((s,si)=>{const ws=s.split(/\s+/).filter(Boolean).map(w=>{const t=w.replace(/×/g,'times').replace(/−/g,'minus');words.push(t);const m=w.match(/^(\d+)(.*)$/);let inner=esc(w);if(mode==='n'&&m)inner=`<span class="num" data-a="num" data-v="${m[1]}" data-k="${k}">${esc(m[1])}</span>${esc(m[2])}`;return `<span class="w" data-wi="${k++}">${inner}</span>`;}).join(' ');
+  return p.story?`<span class="sent" ${mode==='q'?`data-a="sent" data-v="${si}"`:''}>${ws}</span>`:ws;}).join(' ');
+ const off=[];let c=0;words.forEach(w=>{off.push(c);c+=w.length+1;});return {html,spoken:words.join(' '),off};}
+function promptHTML(p){if(p.say&&!p.story)return `<div class="ptext" id="pt">${p.text}</div>`;const t=tokens(p);RS.tok=t;return `<div class="ptext${RS.pre==='nums'?' tapn':RS.pre==='question'?' tapq':''}" id="pt">${t.html}</div>`;}
+function speakPrompt(){const p=RS.p;hush();if(p.say&&!p.story){say(p.say);return;}const t=RS.tok;if(!t)return;const pt=document.getElementById('pt');let last=null;
+ say(t.spoken,{onboundary:e=>{if(!pt||e.name&&e.name!=='word')return;let k=0;while(k+1<t.off.length&&t.off[k+1]<=e.charIndex)k++;if(last)last.classList.remove('hl');last=pt.querySelector(`[data-wi="${k}"]`);if(last)last.classList.add('hl');},onend:()=>{if(last)last.classList.remove('hl');}});}
+function stepsHTML(p){if(!p.steps)return '';return `<div class="card steps" id="steps">${p.steps.map((s,j)=>`<div class="step${j<RS.stepI?' done':j===RS.stepI&&!RS.pre?' now':''}"><span class="bx">${j<RS.stepI?'✓':j+1}</span>${esc(s.lab)}</div>`).join('')}</div>`;}
+function answerHTML(p){if(RS.pre==='nums')return `<button class="btn purple test" data-a="nums">✔ These are the numbers I need</button>`;
+ if(RS.pre==='question')return `<div class="res" style="color:#fff">Tap the question in the recipe.</div>`;
+ if(p.kind==='choice')return `<div class="choices">${p.choices.map(c=>`<button class="choice" data-a="ch" data-v="${c.id}">${c.h}</button>`).join('')}</div><button class="btn go test" id="tbtn" data-a="test" disabled>🧪 Test the potion!</button>`;
+ if(p.kind==='build')return `<div class="disp" id="disp">${RS.bt*10+RS.bu}</div><div class="row"><button class="btn" data-a="bld" data-v="t">➕ ten bar</button><button class="btn" data-a="bld" data-v="u">➕ bead</button><button class="btn ghost" style="color:#fff" data-a="bld" data-v="-t">➖ ten bar</button><button class="btn ghost" style="color:#fff" data-a="bld" data-v="-u">➖ bead</button></div><button class="btn go test" id="tbtn" data-a="test" disabled>🧪 Test the potion!</button>`;
+ return `<div class="disp empty" id="disp">?</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="btn" data-a="key" data-v="${n}">${n}</button>`).join('')}<button class="btn" data-a="key" data-v="back">⌫</button><button class="btn" data-a="key" data-v="0">0</button><button class="btn" data-a="key" data-v="clr">✖</button></div><button class="btn go test" id="tbtn" data-a="test" disabled>🧪 Test the potion!</button>`;}
+function showProblem(){SCREEN=RS.mix?'mix':'room';paused=false;const p=RS.probs[RS.i];RS.p=p;RS.miss=0;RS.first=true;RS.sel=null;ENTRY='';RS.stepI=0;RS.bt=0;RS.bu=0;RS.tok=null;RS.preDone=false;RS.preFirst=true;RS.pickN=new Set();RS.state='answer';
+ RS.pre=p.pre?p.pre.k:null;const st=roomStat(RS.room);const nm=RS.mix?'Mixed Cauldron':ROOMS[RS.room].n;
+ let vis=RS.pre?V(p.vis):(V(p.vis)||V(p.postVis));RS.drawn=false;if(p.invite&&p.room==='reader'&&!RS.pre&&vis)vis=DRAWBTN;
+ APP.innerHTML=`<div class="top"><button class="btn small" data-a="home">🏠</button><div class="ttl">${nm}<small>${RS.mix?ROOMS[p.room].n+' · ':''}Level ${p.lvl}${p._rev?' · Remember this one?':''}</small></div>${dotsHTML()}${coinsHTML()}</div>
+ <div class="rm"><div class="rl scroll"><div class="card prompt">${promptHTML(p)}<button class="spk" data-a="spk" data-free="1" aria-label="Read it to me">🔊</button></div>${p.clues?`<div class="card"><ol class="clues">${p.clues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div>`:''}<div class="card vis" id="vis"${vis?'':' style="display:none"'}>${vis}</div>${stepsHTML(p)}</div>
+ <div class="rr scroll"><div class="famrow">${famHTML()}<div class="bubble" id="bub"></div></div><div class="caul" id="caul">${cauldronSVG(false)}</div><div id="ans">${answerHTML(p)}</div></div></div>`;
+ const readSelf=p.invite&&p.room==='reader';
+ if(RS.pre==='nums')bubble('Read the recipe. Tap only the numbers you need. One number is extra!');
+ else if(RS.pre==='question')bubble('This recipe has two steps. First, tap the question sentence. What does it ask?');
+ else if(readSelf)bubble('Try reading it yourself first! Tap the speaker if you want me to read it.');
+ else if(p.steps)bubble(`Let's go one step at a time. ${p.steps[0].lab}`,false);
+ else bubble(pick(['Take your time.','Look at the picture first.','You can do it!','Let\'s brew!']),false);
+ if(!readSelf&&!RS.pre)setTimeout(()=>{if(RS&&RS.p===p){if(p.steps&&p.steps[0].say)say((p.say||strip(p.text))+' '+p.steps[0].say);else speakPrompt();}},250);
+ if(p.steps&&!RS.pre)setTimeout(()=>{},0);}
+function setTestReady(){const b=document.getElementById('tbtn');if(!b)return;const p=RS.p;b.disabled=p.kind==='choice'?!RS.sel:p.kind==='build'?false:ENTRY==='';}
+function updDisp(){const d=document.getElementById('disp');if(!d)return;if(RS.p.kind==='build'){d.textContent=RS.bt*10+RS.bu;const vis=document.getElementById('vis');vis.style.display='';vis.innerHTML=V({t:'beads',h:0,t:RS.bt,u:RS.bu,loose:RS.bu>9?1:0})||'<div class="res">Tap the buttons to add beads.</div>';}else{d.textContent=ENTRY||'?';d.classList.toggle('empty',!ENTRY);}setTestReady();}
+
+/* ---------- checking ---------- */
+function target(){const p=RS.p;return p.steps&&!RS.pre?p.steps[RS.stepI].ans:p.ans;}
+function given(){const p=RS.p;return p.kind==='choice'?RS.sel:p.kind==='build'?RS.bt*10+RS.bu:Number(ENTRY);}
+async function doTest(){if(busy)return;const p=RS.p,val=given(),ok=p.kind==='choice'?val===p.ans:val===target();busy=true;hush();
+ const caul=document.getElementById('caul');caul.innerHTML=cauldronSVG(true);SFX.bubble();
+ if(p.room==='scale'&&p.math.k==='eq'){const vis=document.getElementById('vis');const L=evalSide(p.math.L,val),Rv=evalSide(p.math.R,val);vis.innerHTML=vScale({L:{txt:sideTxt(p.math.L).replace('?',val)},R:{txt:sideTxt(p.math.R).replace('?',val)},tilt:(p.vis&&p.vis.tilt)||0});await sleep(250);setTilt(vis,L>Rv?-12:L<Rv?12:0);await sleep(1300);}
+ else if(p.room==='scale'&&p.math.k==='cmp'){const vis=document.getElementById('vis');const a=p.math.a,b=p.math.b;setTilt(vis,a>b?-12:a<b?12:0);await sleep(1400);}
+ else if(p.kind==='choice'){const el=APP.querySelector(`.choice[data-v="${RS.sel}"]`);if(el)el.style.boxShadow='0 0 0 6px #ffe07a,0 0 28px #ffe07a';await sleep(1100);}
+ else{const n=Number(val)||0,steps=Math.min(n,14);const cnt=document.createElement('div');cnt.className='cnt';caul.appendChild(cnt);for(let k=1;k<=steps;k++){const v=Math.round(n*k/steps);cnt.textContent=v;const f=document.createElement('div');f.className='fall';f.textContent='💧';caul.appendChild(f);setTimeout(()=>f.remove(),520);SFX.drip();await sleep(Math.max(70,1300/Math.max(steps,1)));}if(!steps){cnt.textContent='0';await sleep(500);}await sleep(350);}
+ busy=false;if(ok)onRight();else onWrong();}
+function praise(){return RS.first?pick(['You checked carefully. Great brewing!','You used the picture. Smart thinking!','Nice careful work!','You took your time, and it worked!','That potion is perfect. Good thinking!']):pick(['You kept trying, and you got it!','You fixed it. That is how real scientists work!','Mistakes help us learn. You did it!']);}
+function recStat(kind){const st=roomStat(RS.room),p=RS.p;if(kind==='att'){st.att++;const lv=S.rooms[p.room]&&!RS.mix?(st.lv[p.lvl]=st.lv[p.lvl]||{a:0,f:0}):null;if(lv)lv.a++;}
+ if(kind==='first'){st.first++;if(!RS.mix){const lv=st.lv[p.lvl];if(lv)lv.f++;}}if(kind==='hint'){st.hints=(st.hints||0)+1;S.hints++;}if(kind==='worked'){st.worked=(st.worked||0)+1;S.worked++;}}
+function spark(){const c=document.getElementById('caul');if(!c)return;const s=document.createElement('div');s.className='spark';s.textContent='✨';c.appendChild(s);}
+function onRight(){const p=RS.p;SFX.chime();spark();
+ if(p.steps&&RS.stepI<p.steps.length-1){RS.stepI++;RS.miss=0;document.getElementById('steps').outerHTML=stepsHTML(p);ENTRY='';updDisp();bubble(`Step ${RS.stepI} done! Now: ${p.steps[RS.stepI].lab}`,false);say(`Step ${RS.stepI} done! ${p.steps[RS.stepI].say||p.steps[RS.stepI].lab}`);return;}
+ if(p.steps){RS.stepI=p.steps.length;document.getElementById('steps').outerHTML=stepsHTML(p);}
+ finishProblem(RS.first?'ok':'half');const pr=praise();bubble(pr,false);
+ const needExplain=!RS.explained&&RS.i>=1;
+ sayP(pr).then(ok=>{if(!ok||(SCREEN!=='room'&&SCREEN!=='mix'))return;if(needExplain)explainIt(()=>nextBtn());else nextBtn();});}
+function nextBtn(){const a=document.getElementById('ans');if(a)a.innerHTML=`<button class="btn go test" data-a="next">${RS.i>=3?'🧪 Brew the potion!':'Next potion ➜'}</button>`;}
+function finishProblem(r){const p=RS.p;RS.res[RS.i]=r;RS.state='done';recStat('att');if(r==='ok'){recStat('first');RS.ftCount++;}
+ if(p._rev){const it=S.review.find(x=>x.id===p._rev);if(it){if(r==='ok'){it.st++;if(it.st>=3)S.review=S.review.filter(x=>x!==it);else it.due=dayNum()+[1,3,7][it.st];}else{it.st=0;it.due=dayNum()+1;}}}
+ else if(r!=='ok'){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const cp=JSON.parse(JSON.stringify(p));delete cp._rev;S.review.push({id,room:p.room,due:dayNum()+1,st:0,p:cp});if(S.review.length>30)S.review.shift();
+  S.missed.push({d:today(),room:ROOMS[p.room].n,lvl:p.lvl,q:strip(p.text),a:strip(p.sol.text)});if(S.missed.length>10)S.missed.shift();}
+ const top=APP.querySelector('.dots');if(top)top.outerHTML=dotsHTML();save();}
+function onWrong(){const p=RS.p;RS.miss++;RS.first=false;if(p.invite&&p.room==='reader')revealDraw();SFX.fizz();setTimeout(SFX.sneeze,350);const c=document.getElementById('caul');
+ if(c){c.innerHTML=cauldronSVG(false);const s=document.createElement('div');s.className='smoke';s.textContent='💨';c.appendChild(s);const a=document.createElement('div');a.className='achoo';a.textContent='Ah-CHOO!';c.appendChild(a);}
+ if(RS.miss>=2){recStat('worked');return showSolution();}
+ recStat('hint');const h=p.hint[0];const line=pick(['Ah... CHOO! That potion fizzled.','Pfffft! Just smoke. Let\'s look again.','Achoo! Not quite.']);bubble(line+' '+h,false);sayP(line).then(ok=>{if(ok)say(h);});
+ ENTRY='';RS.sel=null;APP.querySelectorAll('.choice.sel').forEach(e=>{e.classList.remove('sel');e.style.boxShadow='';});updDisp();
+ if(p.room==='scale'&&(p.math.k==='eq'||p.math.k==='cmp')){setTimeout(()=>{const vis=document.getElementById('vis');if(vis&&RS&&RS.p===p&&RS.state==='answer')vis.innerHTML=V(p.vis);},2600);}}
+function showSolution(){const p=RS.p;finishProblem('sol');const vis=document.getElementById('vis');vis.style.display='';vis.innerHTML=`<div style="width:100%"><div class="sol"><b>Here's how this potion works:</b><br>${p.sol.text}</div>${V(p.sol.vis)}</div>`;
+ if(p.steps){RS.stepI=p.steps.length;const s=document.getElementById('steps');if(s)s.outerHTML=stepsHTML(p);}
+ bubble("Let's look at it together.",false);sayP("Achoo! Let's look at it together. "+p.sol.say).then(ok=>{if(RS&&RS.p===p&&!APP.querySelector('[data-a="next"]'))nextBtn();});setTimeout(()=>{if(RS&&RS.p===p&&!APP.querySelector('[data-a="next"]'))nextBtn();},15000);}
+function nextProblem(){hush();if(RS.i>=3)return endRound();RS.i++;showProblem();}
+
+/* ---------- pre-steps (Recipe Reader) ---------- */
+function preNums(){const p=RS.p,need=[...new Set(p.pre.need.map(String))].sort(),sel=[...RS.pickN].sort();const ok=need.length===sel.length&&need.every((v,i)=>v===sel[i]);
+ if(RS.preFirst){S.pre.nT++;if(ok)S.pre.nOk++;RS.preFirst=false;}
+ if(!ok&&!RS.preTried){RS.preTried=true;const extra=sel.find(v=>!need.includes(v));bubble(extra?`Hmm, does ${extra} help answer the question? Read the question again.`:'One number you need is missing. Read the question again.');return;}
+ APP.querySelectorAll('.num').forEach(e=>{e.classList.remove('sel');if(need.includes(e.dataset.v))e.classList.add('good');});
+ const line=ok?'Yes! You found the numbers that matter. Good detective work!':`These are the numbers we need: ${need.join(' and ')}. The ${p.pre.extra} is extra information.`;
+ RS.pre=null;RS.preTried=false;document.getElementById('pt').classList.remove('tapn');APP.querySelectorAll('.num').forEach(e=>e.removeAttribute('data-a'));afterPre(line);}
+function preSent(i){const p=RS.p,ok=i===p.qi;if(RS.preFirst){S.pre.qT++;if(ok)S.pre.qOk++;RS.preFirst=false;}
+ const el=APP.querySelectorAll('.sent')[i];if(!ok){if(el){el.classList.add('sel');setTimeout(()=>el.classList.remove('sel'),900);}bubble('That sentence tells us something. The question asks us to find something. Look for the question mark!');return;}
+ APP.querySelectorAll('.sent').forEach((e,j)=>{e.removeAttribute('data-a');if(j===i)e.classList.add('sel');});RS.pre=null;document.getElementById('pt').classList.remove('tapq');
+ const s=document.getElementById('steps');if(s)s.outerHTML=stepsHTML(p);afterPre(`You found the question! Now step 1: ${p.steps[0].lab}`);}
+const DRAWBTN='<button class="btn purple drawbtn" data-a="drawit">🖼️ Draw it for me</button>';
+function revealDraw(){const p=RS.p,v=document.getElementById('vis');if(!v||RS.drawn)return;RS.drawn=true;const h=V(p.postVis)||V(p.vis);if(!h)return;v.style.display='';v.innerHTML=h;}
+function afterPre(line){const p=RS.p;save();if(p.postVis){const v=document.getElementById('vis');v.style.display='';v.innerHTML=p.invite?DRAWBTN:V(p.postVis);}document.getElementById('ans').innerHTML=answerHTML(p);bubble(line);}
+
+/* ---------- explain it ---------- */
+function explainIt(done){RS.explained=true;const mic=S.set.mic&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;let fin=false;
+ const end=(good)=>{if(fin)return;fin=true;EXPL=null;stopMic();closeOv();if(good){S.explains++;addCoins(3);bubble('Great explaining! Plus 3 coins!');}save();done();};
+ ov(`<div class="fam big bob">${famE()}</div><h2>Tell me how you solved it!</h2><p id="ep">${mic?'Talk out loud. I am listening for your voice.':'Tell a grown-up how you solved it.'}</p>${mic?`<div class="ring" id="ring">🎤</div><div class="meter"><i id="vm"></i></div>`:''}<button class="btn gold hold" data-hold="explained" data-ms="1500">Grown-up: hold if he explained<span class="fillbar"></span></button><button class="btn ghost" style="color:#555" data-a="skipexp" data-free="1">Skip</button>`);
+ EXPL=end;say('Tell me how you solved it!');
+ if(mic)setTimeout(()=>{if(!fin)listen(end,()=>fin);},1700);}
+function stopMic(){if(MICS){try{MICS.src&&MICS.src.disconnect();}catch(e){}try{MICS.stream.getTracks().forEach(t=>t.stop());}catch(e){}clearInterval(MICS.iv);MICS=null;}}
+async function listen(end,isFin){try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  if(isFin()){stream.getTracks().forEach(t=>t.stop());return;}
+  const ctx=ac();if(!ctx){stream.getTracks().forEach(t=>t.stop());return;}
+  if(ctx.state==='suspended'){try{await ctx.resume();}catch(e){}}
+  if(isFin()){stream.getTracks().forEach(t=>t.stop());return;}
+  const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);
+  const buf=new Float32Array(an.fftSize);let amb=0,n=0,voice=0,t0=performance.now(),last=t0;MICS={stream,src,iv:null};
+  MICS.iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length),now=performance.now(),dt=now-last;last=now;
+   if(now-t0<450){amb+=rms;n++;return;}const th=Math.max(.02,(amb/Math.max(n,1))*3);const ring=document.getElementById('ring');
+   if(rms>th){voice+=dt;if(ring)ring.style.boxShadow=`0 0 0 ${Math.min(30,rms*300)}px rgba(126,224,129,.6)`;}else if(ring)ring.style.boxShadow='none';
+   const vm=document.getElementById('vm');if(vm)vm.style.width=Math.min(100,voice/15)+'%';if(voice>=1500)end(true);if(now-t0>30000)end(false);},60);
+ }catch(e){const r=document.getElementById('ring'),ep=document.getElementById('ep');if(r)r.textContent='🙉';if(ep)ep.textContent='Tell a grown-up how you solved it, or tap Skip.';}}
+
+/* ---------- end of round, brewing ---------- */
+async function endRound(){const st=roomStat(RS.room),ft=RS.ftCount;
+ busy=true;SCREEN='roundend';
+ st.rounds++;let lvMsg='';
+ if(!RS.mix){const r=S.rooms[RS.room];if(ft>=3){r.strong++;r.rough=0;}else if(ft<=1){r.rough++;r.strong=0;}
+  if(r.strong>=2&&r.lvl<5){r.lvl++;r.strong=0;r.rough=0;lvMsg=`Level up! ${ROOMS[RS.room].n} is now level ${r.lvl}.`;if(RS.room==='drop'&&r.lvl>=3)S.rush.unlocked=true;}
+  else if(r.rough>=2&&r.lvl>1){r.lvl--;r.strong=0;r.rough=0;lvMsg=`Let's practice level ${r.lvl} for a while. It will make you even stronger.`;}}
+ const coins=5+ft;let idx=POTIONS.findIndex((_,i)=>!S.book[i]);if(idx<0)idx=R(0,POTIONS.length-1);const [nm,c1,c2]=POTIONS[idx];S.book[idx]=(S.book[idx]||0)+1;S.brewed++;save();
+ ov(`<h2>Brewing…</h2><div class="brewbox"><div class="swirl" style="background:conic-gradient(${c1},${c2},${c1})"></div><div style="position:absolute;left:0;right:0;bottom:0">${cauldronSVG(true,170)}</div></div><p id="bm">Stir, stir, bubble!</p>`);SFX.bubble();setTimeout(SFX.bubble,700);await sleep(1800);
+ const o=document.querySelector('#ov .ovc');if(!o){busy=false;return;}
+ o.innerHTML=`<h2>You brewed ${esc(nm)}!</h2><div id="pb">${potionSVG(c1,c2,150)}</div><p>🪙 +${coins} coins${ft?` (${ft} first-try ${plural(ft,'potion')})`:''}</p>${lvMsg?`<p style="color:#8a4fe0">${lvMsg}</p>`:''}<div class="row" id="eb" style="visibility:hidden"><button class="btn go" data-a="again">Brew again</button><button class="btn purple" data-a="home">Back to the lab</button></div>`;
+ SFX.chime();addCoins(coins);await sayP(`You brewed ${nm}! ${lvMsg}`);
+ const pb=document.getElementById('pb');if(pb){const r=pb.getBoundingClientRect();const f=document.createElement('div');f.className='fly';f.textContent='🧪';f.style.left=r.left+r.width/2-40+'px';f.style.top=r.top+'px';document.body.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.left=(innerWidth-90)+'px';f.style.top='0px';f.style.transform='scale(.3)';f.style.opacity='.2';}));setTimeout(()=>f.remove(),1100);}
+ busy=false;if(goalMet())return goalDone();const eb=document.getElementById('eb');if(eb)eb.style.visibility='visible';}
+function goalDone(){busy=true;ov(`<div style="font-size:80px">🎉🌙🎉</div><h2>You did all your brewing for today!</h2><p>Amazing work, Ajay. Your ${famN().toLowerCase()} is getting sleepy. The lab is closing for the night.</p>`);SFX.chime();setTimeout(SFX.chime,600);
+ sayP('You did all your brewing for today! Amazing work, Ajay. The lab is closing for the night. See you tomorrow!').then(()=>sleep(800)).then(()=>{busy=false;closeOv();showClosed();});}
+
+/* ---------- Brew Rush ---------- */
+function showRush(){SCREEN='rushhome';hush();const sc=S.rush.scores.slice(-10),mx=Math.max(5,...sc);
+ APP.innerHTML=`<div class="top"><button class="btn small" data-a="home">🏠</button><div class="ttl">⚡ Brew Rush<small>One minute. Beat your own best!</small></div>${coinsHTML()}</div>
+ <div class="gu scroll"><div class="famrow">${famHTML()}<div class="bubble" id="bub"></div></div><h3>Your best: ${S.rush.best}</h3>${sc.length?`<div class="chart">${sc.map(v=>`<div style="height:${v/mx*100}%"><span>${v}</span></div>`).join('')}</div><p style="font-size:18px;font-weight:700">Your last ${sc.length} ${plural(sc.length,'rush','rushes')}. Watch your bars grow!</p>`:''}<button class="btn go test" data-a="rushgo">⚡ Go!</button></div>`;
+ bubble('Answer as many as you can in one minute. Only your own best counts. No rushing into mistakes!');}
+function rushQ(){RUSH.q=rushFact();ENTRY='';const q=document.getElementById('rq');if(q)q.textContent=RUSH.q.q+' = ?';updRushDisp();}
+function updRushDisp(){const d=document.getElementById('disp');if(d){d.textContent=ENTRY||'?';d.classList.toggle('empty',!ENTRY);}const b=document.getElementById('rgo');if(b)b.disabled=!ENTRY;}
+function startRush(){SCREEN='rush';RUSH={n:0,end:NOW()+60000,q:null,left:60};APP.innerHTML=`<div class="top"><button class="btn small" data-a="home">🏠</button><div class="ttl">⚡ Brew Rush<small id="rc">0 potions</small></div></div>
+ <div class="rm"><div class="rl"><div class="tbar"><i id="tb"></i></div><div class="card rushq" id="rq"></div><div class="caul" id="caul">${cauldronSVG(true)}</div></div><div class="rr"><div class="disp empty" id="disp">?</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="btn" data-a="key" data-v="${n}">${n}</button>`).join('')}<button class="btn" data-a="key" data-v="back">⌫</button><button class="btn" data-a="key" data-v="0">0</button><button class="btn" data-a="key" data-v="clr">✖</button></div><button class="btn go test" id="rgo" data-a="rushans" disabled>🧪 Drop it in!</button></div></div>`;
+ rushQ();RUSH.iv=setInterval(()=>{if(document.hidden)return;RUSH.left=Math.max(0,RUSH.left-1);const tb=document.getElementById('tb');if(tb)tb.style.width=(RUSH.left/60*100)+'%';if(RUSH.left<=0)endRush();},1000);}
+function rushAns(){const ok=Number(ENTRY)===RUSH.q.a;if(ok){RUSH.n++;SFX.drip();spark();document.getElementById('rc').textContent=RUSH.n+' '+plural(RUSH.n,'potion');rushQ();}
+ else{SFX.fizz();const rq=document.getElementById('rq');rq.textContent=`${RUSH.q.q} = ${RUSH.q.a}`;busy=true;setTimeout(()=>{busy=false;if(RUSH&&SCREEN==='rush')rushQ();},1200);}}
+function endRush(){if(!RUSH)return;clearInterval(RUSH.iv);const n=RUSH.n;RUSH=null;S.rush.scores.push(n);if(S.rush.scores.length>30)S.rush.scores.shift();const best=n>S.rush.best;if(best)S.rush.best=n;const c=Math.min(10,Math.floor(n/3));S.coins+=c;save();
+ if(goalMet())return goalDone();showRush();bubble(best?`New personal best: ${n}! You beat your own record!`:`${n} potions! Your best is ${S.rush.best}. Every try makes you faster.`);}
+
+/* ---------- book & shop ---------- */
+function showBook(){SCREEN='book';hush();const n=Object.keys(S.book).length;APP.innerHTML=`<div class="top"><button class="btn small" data-a="home">🏠</button><div class="ttl">📖 Potion Book<small>${n} of ${POTIONS.length} potions found</small></div>${coinsHTML()}</div>
+ <div class="scroll" style="flex:1"><div class="grid">${POTIONS.map(([nm,c1,c2],i)=>S.book[i]?`<div class="pot">${potionSVG(c1,c2,90)}${esc(nm)}${S.book[i]>1?`<span style="color:#8a4fe0">×${S.book[i]}</span>`:''}</div>`:`<div class="pot no"><div style="font-size:60px">❔</div>Not found yet</div>`).join('')}</div></div>`;
+ say(`You have found ${n} of ${POTIONS.length} potions.`);}
+function showShop(){SCREEN='shop';APP.innerHTML=`<div class="top"><button class="btn small" data-a="home">🏠</button><div class="ttl">🛒 Shop<small>Hats and cauldron colors</small></div>${coinsHTML()}</div>
+ <div class="scroll" style="flex:1"><div class="famrow" style="padding:30px 16px 0">${famHTML(true)}<div class="caul" style="height:130px">${cauldronSVG(true,130)}</div><div class="bubble" id="bub">Tap something to buy it or use it.</div></div>
+ <h3 style="color:#fff;margin:14px 16px 0;font-size:24px">Hats</h3><div class="grid"><button class="item${!S.hat?' on':''}" data-a="hat" data-v=""><span class="ie">🚫</span>No hat</button>${HATS.map(h=>`<button class="item${S.hat===h.id?' on':''}" data-a="hat" data-v="${h.id}"><span class="ie">${h.e}</span>${h.n}<span style="color:#b77900">${S.hats.includes(h.id)?'Yours':'🪙 '+h.p}</span></button>`).join('')}</div>
+ <h3 style="color:#fff;margin:14px 16px 0;font-size:24px">Cauldron colors</h3><div class="grid">${CCOL.map(c=>`<button class="item${S.color===c.id?' on':''}" data-a="col" data-v="${c.id}"><span class="ie" style="width:70px;height:56px;border-radius:50%;background:${c.c==='rainbow'?'linear-gradient(90deg,#ef5350,#ffca28,#66bb6a,#42a5f5,#ab47bc)':c.c};border:3px solid #333"></span>${c.n}<span style="color:#b77900">${S.colors.includes(c.id)?'Yours':'🪙 '+c.p}</span></button>`).join('')}</div></div>`;}
+function buy(kind,id){const list=kind==='hat'?HATS:CCOL,own=kind==='hat'?S.hats:S.colors;if(kind==='hat'&&!id){S.hat=null;save();return showShop();}
+ const it=list.find(x=>x.id===id);if(!it)return;if(!own.includes(id)){if(S.coins<it.p){const b=document.getElementById('bub');bubble(`That costs ${it.p} coins. Brew ${Math.ceil((it.p-S.coins)/6)} more ${plural(Math.ceil((it.p-S.coins)/6),'potion')} to save up!`);return;}S.coins-=it.p;own.push(id);SFX.coin();}
+ if(kind==='hat')S.hat=id;else S.color=id;save();showShop();bubble(kind==='hat'?`I love my new ${it.n.toLowerCase()}!`:`Ooh, ${it.n.toLowerCase()}!`);}
+
+/* ---------- grown-ups ---------- */
+let GATE=null;
+function gate(){hush();const a=R(12,99),b=R(3,9),G={a:a*b};ov(`<h2>Grown-ups only</h2><p>What is ${a} × ${b}?</p><div class="disp empty" id="disp" style="width:240px">?</div><div class="pad" style="width:300px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="btn" data-a="key" data-v="${n}">${n}</button>`).join('')}<button class="btn" data-a="key" data-v="back">⌫</button><button class="btn" data-a="key" data-v="0">0</button><button class="btn" data-a="key" data-v="clr">✖</button></div><div class="row"><button class="btn go" data-a="gateok">Enter</button><button class="btn" data-a="gateno">Cancel</button></div>`);GATE=G;ENTRY='';}
+function report(){const L=[];const d=new Date(NOW());L.push(`Ajay's Potion Lab: progress report (${today()})`,'');L.push('Rooms (level, first-try accuracy):');
+ const pc=(a,b)=>b?Math.round(a/b*100)+'%':'n/a';
+ LR.forEach(r=>{const x=S.rooms[r];L.push(`- ${ROOMS[r].n}: level ${x.lvl}, ${pc(x.first,x.att)} first try (${x.first}/${x.att} problems, ${x.rounds} ${plural(x.rounds,'round')}), hints ${x.hints||0}, worked solutions ${x.worked||0}`);const lvs=Object.keys(x.lv).sort();if(lvs.length)L.push('    by level: '+lvs.map(l=>`L${l} ${pc(x.lv[l].f,x.lv[l].a)} of ${x.lv[l].a}`).join('; '));});
+ L.push(`- Mixed Cauldron: ${pc(S.mix.first,S.mix.att)} first try (${S.mix.first}/${S.mix.att})`);
+ L.push('',`Recipe Reader before-solving steps:`,`- Finding the question sentence: ${S.pre.qOk}/${S.pre.qT} first try (${pc(S.pre.qOk,S.pre.qT)})`,`- Picking only the needed numbers: ${S.pre.nOk}/${S.pre.nT} first try (${pc(S.pre.nOk,S.pre.nT)})`);
+ L.push('',`Hints used: ${S.hints}`,`Worked solutions shown: ${S.worked}`,`Explain-it times: ${S.explains}`,`"Draw it for me" used: ${S.draws||0}`);
+ L.push('','Minutes per day (last 7 days):');for(let k=6;k>=0;k--){const day=dayOf(NOW()-k*864e5);L.push(`- ${day}: ${Math.round((S.daily[day]||0)/60)} min`);}
+ L.push('',`Brew Rush: best ${S.rush.best}; last scores: ${S.rush.scores.slice(-10).join(', ')||'none yet'}`);
+ L.push(`Potions brewed: ${S.brewed}; Potion Book: ${Object.keys(S.book).length}/${POTIONS.length}; review problems waiting: ${S.review.length}`);
+ L.push('','Last 10 missed problems (first try):');if(!S.missed.length)L.push('- none yet');S.missed.slice().reverse().forEach((m,i)=>L.push(`${i+1}. [${m.room} L${m.lvl}, ${m.d}] ${m.q}  Solution: ${m.a}`));return L.join('\n');}
+function showGU(msg){SCREEN='gu';hush();const s=S.set;const sel=(c)=>c?' sel':'';
+ APP.innerHTML=`<div class="top"><button class="btn small" data-a="home">✅ Done</button><div class="ttl">Grown-ups<small>Settings and progress</small></div></div><div class="gu scroll">${msg?`<p style="font-size:20px;font-weight:800;color:#ffe07a">${esc(msg)}</p>`:''}
+ <h3>Daily goal</h3><div class="opt">${[0,10,15,20].map(g=>`<button class="btn small${sel(s.goal===g)}" data-a="setgoal" data-v="${g}">${g?g+' min':'Off'}</button>`).join('')}</div><div class="opt">Today so far: ${Math.round((S.daily[today()]||0)/60)} min${S.unlockDay===today()?' (unlocked for today)':''} <button class="btn small" data-a="unlock">Unlock today</button></div>
+ <h3>Voice speed</h3><div class="opt">${[[.7,'Slow'],[.85,'Normal'],[1,'Faster']].map(([r,n])=>`<button class="btn small${sel(s.rate===r)}" data-a="rate" data-v="${r}">${n}</button>`).join('')}<button class="btn small" data-a="testvoice">🔊 Test</button></div>
+ <h3>Explain-it microphone</h3><div class="opt"><button class="btn small${sel(s.mic)}" data-a="mic" data-v="1">On</button><button class="btn small${sel(!s.mic)}" data-a="mic" data-v="0">Off</button><span>It only checks loudness. Nothing is recorded, kept or sent.</span></div>
+ <h3>Brew Rush (timed fluency)</h3><div class="opt"><button class="btn small${sel(s.rush)}" data-a="rushset" data-v="1">On</button><button class="btn small${sel(!s.rush)}" data-a="rushset" data-v="0">Off</button></div>
+ <h3>Levels</h3>${LR.map(r=>`<div class="lvrow"><span class="nm">${ROOMS[r].i} ${ROOMS[r].n}</span><button class="btn small" data-a="lv" data-v="${r}|-1">−</button><span class="v">${S.rooms[r].lvl}</span><button class="btn small" data-a="lv" data-v="${r}|1">+</button></div>`).join('')}
+ <h3>Progress report</h3><button class="btn gold" data-a="copy">📋 Copy report</button> <span id="cpm" style="font-weight:800"></span><pre id="rep">${esc(report())}</pre>
+ <h3>Reset</h3><button class="btn" style="background:#ffcdd2" data-a="reset">Reset all progress…</button></div>`;}
+async function copyReport(){const t=report();let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);ok=true;}}catch(e){}
+ if(!ok){try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;user-select:text;-webkit-user-select:text';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand('copy');ta.remove();}catch(e){}}
+ const m=document.getElementById('cpm');if(m)m.textContent=ok?'Copied!':'Could not copy. Press and hold the report text to select it.';}
+
+/* ---------- actions ---------- */
+const ACT={
+ begin(){ac();say(' ',{sync:true});lastAct=NOW();if(!S.familiar)return showPick();showHome();},
+ pickfam(v){S.familiar=v;save();showHome(`Hi Ajay! I'm your ${FAMS[v].n.toLowerCase()}. Let's brew some potions together!`);},
+ home(){if(RUSH){clearInterval(RUSH.iv);RUSH=null;}stopMic();closeOv();showHome();},
+ room(v){startRound(v,false);},mix(){startRound('mix',true);},
+ lockedmsg(v){bubble(v==='rush'?'Brew Rush opens when Drop Mixer reaches level 3.':'The Mixed Cauldron opens after you brew in 3 different rooms.');},
+ demogo(){hush();closeOv();showProblem();},
+ spk(){speakPrompt();},
+ drawit(){S.draws=(S.draws||0)+1;save();revealDraw();SFX.bubble();},
+ key(v){const lim=GATE?4:3;if(v==='back')ENTRY=ENTRY.slice(0,-1);else if(v==='clr')ENTRY='';else if(ENTRY.length<lim)ENTRY=(ENTRY==='0'?'':ENTRY)+v;SFX.tick();if(GATE){const d=document.getElementById('disp');d.textContent=ENTRY||'?';d.classList.toggle('empty',!ENTRY);}else if(SCREEN==='rush')updRushDisp();else updDisp();},
+ ch(v,el){RS.sel=v;APP.querySelectorAll('.choice').forEach(e=>e.classList.toggle('sel',e===el));SFX.tick();const c=RS.p.choices.find(x=>x.id===v);if(c&&c.s)say(c.s);setTestReady();},
+ bld(v){if(v==='t'&&RS.bt<9)RS.bt++;if(v==='u'&&RS.bu<19)RS.bu++;if(v==='-t'&&RS.bt>0)RS.bt--;if(v==='-u'&&RS.bu>0)RS.bu--;SFX.tick();updDisp();},
+ test(){doTest();},next(){nextProblem();},again(){closeOv();startRound(RS.room,RS.mix);},
+ num(v,el){if(!RS||RS.pre!=='nums')return;if(RS.pickN.has(v)){RS.pickN.delete(v);el.classList.remove('sel');}else{RS.pickN.add(v);el.classList.add('sel');}SFX.tick();},
+ nums(){preNums();},sent(v){preSent(Number(v));},
+ skipexp(){if(EXPL)EXPL(false);},
+ rush(){showRush();},rushgo(){startRush();},rushans(){rushAns();},
+ book(){showBook();},shop(){showShop();},hat(v){buy('hat',v);},col(v){buy('col',v);},
+ gateok(){const ok=!!GATE&&Number(ENTRY)===GATE.a;GATE=null;ENTRY='';closeOv();if(ok)showGU();},gateno(){GATE=null;ENTRY='';closeOv();},
+ setgoal(v){S.set.goal=Number(v);save();showGU();},unlock(){S.unlockDay=today();save();showGU('The lab is open again for the rest of today.');},
+ rate(v){S.set.rate=Number(v);save();showGU();},testvoice(){say('Hello Ajay! Let us brew a potion.');},
+ mic(v){S.set.mic=v==='1';save();showGU();},rushset(v){S.set.rush=v==='1';save();showGU();},
+ lv(v){const [r,d]=v.split('|');const x=S.rooms[r];x.lvl=Math.max(1,Math.min(5,x.lvl+Number(d)));x.strong=0;x.rough=0;if(r==='drop'&&x.lvl>=3)S.rush.unlocked=true;save();showGU();},
+ copy(){copyReport();},
+ reset(){ov(`<h2>Reset everything?</h2><p>This erases coins, potions, levels and the report.</p><div class="row"><button class="btn" data-a="reset2">Yes, reset</button><button class="btn go" data-a="closeov">No, keep it</button></div>`);},
+ reset2(){ov(`<h2>Are you sure?</h2><p>This cannot be undone.</p><div class="row"><button class="btn" style="background:#ef9a9a" data-a="reset3">Erase all progress</button><button class="btn go" data-a="closeov">Cancel</button></div>`);},
+ reset3(){const set=S.set;S=fresh();S.set=set;save();closeOv();showStart();},
+ closeov(){closeOv();},
+ resume(){paused=false;lastAct=NOW();closeOv();if(RS&&(SCREEN==='room'||SCREEN==='mix')&&!document.getElementById('ans'))showProblem();},
+};
+const HOLD={gate(){if(!busy)gate();},explained(){if(EXPL)EXPL(true);}};
+
+/* ---------- input, child-proofing ---------- */
+let lastEl=null,lastT=0;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const t=performance.now();
+ const fast=el.dataset.a==='key'||el.dataset.a==='bld';
+ if(el===lastEl&&t-lastT<(fast?110:450))return;if(t-lastT<(fast?40:120))return;lastEl=el;lastT=t;lastAct=NOW();if(paused&&!document.querySelector('[data-a="resume"]'))paused=false;if(busy&&!el.dataset.free)return;ac();
+ const a=el.dataset.a;if(a==='lgmark'){const c=['','✗','✓'],cur=c.indexOf(el.textContent);el.textContent=c[(cur+1)%3];SFX.tick();return;}
+ if(ACT[a])ACT[a](el.dataset.v,el);});
+let HT=null;
+function holdStart(e){const el=e.target.closest('[data-hold]');if(!el)return;e.preventDefault();const ms=Number(el.dataset.ms)||2000,bar=el.querySelector('.fillbar');if(bar){bar.style.transition='none';bar.style.width='0';requestAnimationFrame(()=>{bar.style.transition=`width ${ms}ms linear`;bar.style.width='100%';});}
+ clearTimeout(HT);HT=setTimeout(()=>{HT=null;if(bar){bar.style.transition='none';bar.style.width='0';}const f=HOLD[el.dataset.hold];if(f)f();},ms);el._hold=1;}
+function holdEnd(e){if(HT){clearTimeout(HT);HT=null;}document.querySelectorAll('[data-hold] .fillbar').forEach(b=>{b.style.transition='width .2s';b.style.width='0';});}
+document.addEventListener('pointerdown',e=>{lastAct=NOW();holdStart(e);});
+['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,e=>{if(n==='pointerleave'&&e.target!==document)return;holdEnd(e);}));
+document.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('[data-hold]')&&!e.target.closest('[data-hold]').contains(e.relatedTarget))holdEnd(e);});
+document.addEventListener('touchmove',e=>{if(!e.target.closest('.scroll'))e.preventDefault();},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+document.addEventListener('dblclick',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('touchend',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+
+/* ---------- daily timer & idle pause ---------- */
+setInterval(()=>{const active=['room','mix','rush'].includes(SCREEN);if(!active||document.hidden||paused)return;
+ const idle=NOW()-lastAct;if(idle>60000){if(idle<180000||SCREEN==='rush'||document.getElementById('ov'))return;paused=true;hush();ov(`<div style="font-size:80px">⏸️</div><h2>Paused</h2><p>The cauldron is waiting for you.</p><button class="btn go test" data-a="resume" data-free="1">Keep brewing</button>`);save();return;}
+ const d=today();S.daily[d]=(S.daily[d]||0)+1;if(++saveTick%10===0){const keys=Object.keys(S.daily).sort();while(keys.length>40)delete S.daily[keys.shift()];save();}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();save();}});
+
+/* ---------- boot & test hook ---------- */
+load();if(S.rooms.drop.lvl>=3)S.rush.unlocked=true;
+if(goalMet())showClosed();else showStart();
+window.__PL={get S(){return S;},set S(v){S=v;},gen,GEN,LR,ROOMS,evalSide,report,get RS(){return RS;},get SCREEN(){return SCREEN;},setClock(ms){CLOCK_OFFSET=ms;},idle(ms){lastAct=NOW()-ms;},ACT,goalMet,dayNum,strip,showHome};
+
+</script>
+</body>
+</html>
