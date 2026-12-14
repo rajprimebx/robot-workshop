@@ -82,6 +82,7 @@ button{font:inherit;border:0;cursor:pointer;touch-action:manipulation;color:inhe
 .choices{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .choice{min-height:84px;min-width:96px;border-radius:22px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);font-size:30px;font-weight:800;padding:8px 14px;display:flex;align-items:center;justify-content:center;border:4px solid transparent}
 .choice:disabled{cursor:default}
+.xcard{width:100%;min-height:76px;justify-content:flex-start;gap:14px;font-size:25px;text-align:left}.xcard .xi{font-size:36px;min-width:64px;text-align:center}.xcard.sel{border-color:#f5a300;background:#fff4cc}.xcard.right{border-color:#43a047;background:#c8f7c5}.xcard.glow{border-color:#43a047;animation:xglow 1s ease-in-out infinite alternate}@keyframes xglow{from{box-shadow:0 0 0 3px #66bb6a}to{box-shadow:0 0 0 9px #66bb6a88}}
 .choice.sel{border-color:#f5a300;background:#fff4cc}
 .choice svg{display:block}
 #ans{display:flex;flex-direction:column;gap:8px}
@@ -686,51 +687,60 @@ function afterPre(line){const p=RS.p;save();if(p.postVis){const v=document.getEl
 function explainChoices(p){const m=p.math||{},k=m.k,C=(c,w1,w2,why,q)=>({q:q||'How did you solve it?',c,w:[w1,w2],why:why||''});
  const flip=e=>e.replace(/ ([+−×]) /,(x,o)=>' '+(o==='+'?'−':'+')+' ');
  switch(k){
-  case 'add':return C('I put both groups together.','I took some away.','I counted only one group.',`Putting groups together is adding. ${m.a} plus ${m.b}.`);
-  case 'make10':return C('I counted the empty spots.','I counted the full spots.','I added 10 more.','The empty spots show how many more we need to make 10.');
-  case 'sub':return C('I crossed some out and counted what was left.','I put both groups together.','I counted all of them.',`Crossing out is taking away. ${m.a} minus ${m.b}.`);
-  case 'missAdd':return C('I counted the empty circles.','I counted the red drops.',`I added ${m.a} and ${m.c}.`,`The empty circles show what we still need to get to ${m.c}.`);
-  case 'place':case 'placeChoice':return C('I counted the long bars by tens, then the single beads.','I counted each long bar as one.','I only counted the single beads.','Each long bar is 10. Then we add the single beads.');
-  case 'build':return C('I made the tens with long bars and the ones with beads.','I used only single beads.','I used one bar for each number.','The first number tells the long bars. The second number tells the beads.');
-  case 'exch':return C('I made a new long bar from 10 beads.','I counted each bead as 10.','I only counted the long bars.','10 single beads make one long bar of ten.');
-  case 'onesOf':return C('I broke one long bar into 10 beads.','I took away 10 beads.','I only counted the long bars.','One long bar is the same as 10 single beads.');
-  case 'cmp':return C('The side with more stones is heavier.','The side that looked bigger.','I picked the left side.','More stones means more weight.');
-  case 'eq':return C('I made both sides weigh the same.','I added all the numbers.','I picked the biggest number.','When the scale is level, both sides are equal.');
-  case 'sym':return C('I found one of the first thing. Then the other.','I added the numbers.','I guessed.','First find one. Then use it to find the other.');
-  case 'mul':return C(`I counted by ${m.b}s, one group at a time.`,`I added ${m.a} and ${m.b}.`,'I counted only one group.',`${m.a} groups of ${m.b} is ${m.a} times ${m.b}.`);
-  case 'div':return C('I shared the drops into the bottles, one at a time.',`I took ${m.d} away.`,`I added ${m.d}.`,'Sharing fairly is dividing.');
-  case 'missMul':return C('I counted how many are in one row.',`I took ${m.a} away.`,'I counted the rows.','Each row has the same number.');
-  case 'half':return C('The potion stops at the middle.','I picked the fullest one.','I picked the emptiest one.','Half full means full up to the middle.');
-  case 'showFrac':case 'equalParts':return C('All the parts are the same size.','It has the most parts.','It has the biggest part.','Fractions need equal parts.');
-  case 'name':return C('I counted the full parts, then all the parts.','I counted only the empty parts.','I counted only the lines.','Full parts go on top. All the parts go on the bottom.');
-  case 'cmpUnit':return C('Fewer parts means bigger parts.','More parts means bigger parts.','The bigger number is always more.','Look at the flasks. Fewer parts makes each part bigger.');
-  case 'ofSet':return C(`I made ${m.d} equal groups and took ${m.n}.`,`I took ${m.n} drops.`,`I took ${m.d} drops.`,'Split into equal groups first.');
-  case 'rep':return C('I found the part that repeats.','I picked the first picture.','I picked my favorite.','Patterns repeat the same part again and again.');
-  case 'arith':return C('I saw how much it grows each time.','It grows by 1.','I guessed.','Each jump is the same size.');
-  case 'fn':case 'fnRule':return C('I saw what the machine does each time.','I added the IN numbers.','I copied the last OUT number.','The machine does the same thing every time.');
-  case 'story':{const o=m.op,big=Math.max(o.a,o.b),sm=Math.min(o.a,o.b),ops={'+':`${o.a} + ${o.b}`,'−':`${big} − ${sm}`,'×':`${o.a} × ${o.b}`};const w=Object.keys(ops).filter(x=>x!==o.o);
-   const why={'+':'The parts join together, so we add.','−':'We are finding the missing part, so we subtract.','×':'There are equal groups, so we multiply.'}[o.o];return C(ops[o.o],ops[w[0]],ops[w[1]],why,'Which math sentence matches the story?');}
-  case 'story2':{const st=m.steps.map(e=>e.split(' = ')[0]);return C(`${st[0]}, then ${st[1]}`,`${flip(st[0])}, then ${st[1]}`,`${st[0]}, then ${flip(st[1])}`,'Two steps, one at a time.','Which steps match the story?');}
-  case 'odd':return C('Three go together. This one is different.','I picked the biggest one.','I picked the first one.','Find what three of them share.');
-  case 'riddle':return C('I checked both clues.','I used only one clue.','I picked the biggest bottle.','Only one bottle fits both clues.');
-  case 'heavy':return C('I used the scales to put them in order.','I picked what is heavy in real life.','I picked the first one.','The scales tell us the order.');
-  case 'sudoku':return C('I looked at its row, column and box.','I only looked at its row.','I picked the one I saw most.','Only one ingredient is missing from all three.');
-  case 'lgrid':return C('I used both clues and crossed things out.','I used one clue.','I guessed.','Crossing out what cannot be true leaves the answer.');}
- return C('I looked and checked.','I guessed.','I picked the first one.','Looking carefully helps.');}
+  case 'add':return C(['🫧➕🫧','Put the groups together'],['✂️','Take some away'],['👆','Count one group only'],`Putting groups together is adding. ${m.a} plus ${m.b}.`);
+  case 'make10':return C(['⭕','Count the empty spots'],['💧','Count the full spots'],['🔟','Add 10 more'],'The empty spots show how many more make 10.');
+  case 'sub':return C(['❌','Cross out, count what is left'],['🫧➕🫧','Put the groups together'],['💧','Count all of them'],`Crossing out is taking away. ${m.a} minus ${m.b}.`);
+  case 'missAdd':return C(['⭕','Count the empty circles'],['🔴','Count the red drops'],['➕',`Add ${m.a} and ${m.c}`],`The empty circles show what we still need to get to ${m.c}.`);
+  case 'place':case 'placeChoice':return C(['📏','Long bars by tens, then beads'],['1️⃣','Each long bar is one'],['🟡','Count only the beads'],'Each long bar is 10. Then add the single beads.');
+  case 'build':return C(['📏','Tens are bars, ones are beads'],['🟡','Use only beads'],['1️⃣','One bar for each number'],'The first number tells the long bars. The second tells the beads.');
+  case 'exch':return C(['🔄','Trade 10 beads for a bar'],['🔟','Each bead is 10'],['📏','Count only the bars'],'10 single beads make one long bar.');
+  case 'onesOf':return C(['🔨','Break a bar into 10 beads'],['➖','Take away 10'],['📏','Count only the bars'],'One long bar is the same as 10 beads.');
+  case 'cmp':return C(['⚖️','More stones is heavier'],['👀','It looked bigger'],['⬅️','The left side is heavier'],'More stones means more weight.');
+  case 'eq':return C(['⚖️','Make both sides equal'],['➕','Add all the numbers'],['🔝','Pick the biggest number'],'When the scale is level, both sides are equal.');
+  case 'sym':return C(['1️⃣','Find one, then the other'],['➕','Add the two scale numbers'],['🔀','Swap the two numbers'],'First find one. Then use it to find the other.');
+  case 'mul':return C(['🔢',`Count by ${m.b}s`],['➕',`Add ${m.a} and ${m.b}`],['👆','Count one group only'],`${m.a} groups of ${m.b} is ${m.a} times ${m.b}.`);
+  case 'div':return C(['🫗','Share one at a time'],['➖',`Take ${m.d} away`],['➕',`Add ${m.d}`],'Sharing fairly is dividing.');
+  case 'missMul':return C(['📏','Count one row'],['➖',`Take ${m.a} away`],['🔢','Count the rows'],'Each row has the same number.');
+  case 'half':return C(['➗','Full up to the middle'],['🔝','The fullest one'],['⬇️','The emptiest one'],'Half full means full up to the middle.');
+  case 'showFrac':case 'equalParts':return C(['🟰','All parts the same size'],['🔢','The most parts'],['🔝','The biggest part'],'Fractions need equal parts.');
+  case 'name':return C(['🔢','Full parts on top, all parts below'],['⬇️','Full parts on the bottom'],['⭕','Count the empty parts'],'Full parts go on top. All the parts go on the bottom.');
+  case 'cmpUnit':return C(['🍕','Fewer parts, bigger parts'],['🧩','More parts, bigger parts'],['🔝','The bigger number is more'],'Fewer parts makes each part bigger.');
+  case 'ofSet':return C(['🫧',`Make ${m.d} equal groups`],['💧',`Take ${m.n} drops`],['💧',`Take ${m.d} drops`],'Split into equal groups first.');
+  case 'rep':return C(['🔁','Find the part that repeats'],['1️⃣','Start with the first picture'],['➡️','Use the last picture again'],'Patterns repeat the same part again and again.');
+  case 'arith':return C(['📈','Same jump each time'],['➕','It grows by 1'],['🔁','Repeat the last number'],'Each jump is the same size.');
+  case 'fn':case 'fnRule':return C(['⚙️','Same rule every time'],['➕','Add the IN numbers'],['📋','Copy the last OUT'],'The machine does the same thing every time.');
+  case 'story':{const o=m.op,big=Math.max(o.a,o.b),sm=Math.min(o.a,o.b),ops={'+':`${o.a} + ${o.b}`,'−':`${big} − ${sm}`,'×':`${o.a} × ${o.b}`},ic={'+':'🫧➕🫧','−':'✂️','×':'🔢'};const w=Object.keys(ops).filter(x=>x!==o.o);
+   const why={'+':'The parts join together, so we add.','−':'We are finding the missing part, so we subtract.','×':'There are equal groups, so we multiply.'}[o.o];return C([ic[o.o],ops[o.o]],[ic[w[0]],ops[w[0]]],[ic[w[1]],ops[w[1]]],why,'Which math sentence matches the story?');}
+  case 'story2':{const st=m.steps.map(e=>e.split(' = ')[0]);return C(['1️⃣2️⃣',`${st[0]}, then ${st[1]}`],['1️⃣2️⃣',`${flip(st[0])}, then ${st[1]}`],['1️⃣2️⃣',`${st[0]}, then ${flip(st[1])}`],'Two steps, one at a time.','Which steps match the story?');}
+  case 'odd':return C(['🧩','Three go together'],['🔝','The biggest one'],['🎨','A different color'],'Find what three of them share.');
+  case 'riddle':return C(['🔍','Check both clues'],['1️⃣','Use only one clue'],['🔝','The biggest bottle'],'Only one bottle fits both clues.');
+  case 'heavy':return C(['⚖️','Use the scales in order'],['🌍','Heavy in real life'],['👀','It looks biggest'],'The scales tell us the order.');
+  case 'sudoku':return C(['🔲','Row, column and box'],['➡️','Only the row'],['🔁','The one I see most'],'Only one ingredient is missing from all three.');
+  case 'lgrid':return C(['✖️','Both clues, cross out'],['1️⃣','Use only one clue'],['🔝','The first friend'],'Crossing out what cannot be true leaves the answer.');}
+ return C(['👀','Look and check'],['🔁','Same as last time'],['➡️','The first answer'],'Looking carefully helps.');}
 let XS=null;
-function explainIt(done){RS.explained=true;const p=RS.p,x=explainChoices(p);const opts=shuffle([{t:x.c,ok:1},{t:x.w[0]},{t:x.w[1]}]);
- S.explainT=(S.explainT||0)+1;save();
- XS={opts,tries:0,done:false,q:x.q,why:x.why,openT:performance.now(),end:(first)=>{XS=null;closeOv();if(first){S.explains++;addCoins(3);bubble('Great thinking! Plus 3 coins!',false);}save();done();}};
- const L='ABC';
+/* Explain ladder: 1 = hear it, 2 = pick from 2 cards, 3 = pick from 3 cards. Moves up after 3 first-try picks in a row, down after 2 misses in a row. */
+function explainIt(done){RS.explained=true;const p=RS.p,x=explainChoices(p),lv=Math.max(1,Math.min(3,S.explainLv||2));
+ const pool=lv===1?[{c:x.c,ok:1}]:shuffle([{c:x.c,ok:1},{c:x.w[0]},...(lv===3?[{c:x.w[1]}]:[])]);
  const pic=V(p.sol&&p.sol.vis)||V(p.vis)||V(p.postVis),story=p.room==='reader';
- ov(`<div class="fam bob">${famE()}</div><h2>${esc(x.q)}</h2>${story?`<p style="font-size:20px;font-weight:600">${esc(strip(p.text))}</p>`:''}${pic?`<div class="card vis" style="width:100%;max-height:260px;overflow:auto">${pic}</div>`:''}<p style="font-size:19px;color:#8a4fe0">Say your answer out loud, then tap it.</p><div style="display:flex;flex-direction:column;gap:10px;width:100%">${opts.map((o,i)=>`<button class="choice" style="font-size:22px;justify-content:flex-start;text-align:left;width:100%" data-a="xch" data-v="${i}" disabled><b style="color:#8a4fe0;margin-right:10px">${L[i]}</b> ${esc(o.t)}</button>`).join('')}</div><button class="btn ghost" style="color:#555" data-a="xread" data-free="1">🔊 Read it to me</button>`);
- readXS();}
-function lockXS(on){APP.querySelectorAll('[data-a="xch"]').forEach(b=>{b.disabled=on||b.dataset.out==='1';b.style.opacity=b.dataset.out==='1'?'.35':on?'.6':'1';});}
-function readXS(pre){const X=XS;if(!X)return;X.readId=(X.readId||0)+1;const id=X.readId;lockXS(true);clearTimeout(X.safe);
- const open=()=>{if(XS!==X||X.readId!==id||X.done)return;const wait=Math.max(0,2500-(performance.now()-X.openT));setTimeout(()=>{if(XS===X&&X.readId===id&&!X.done)lockXS(false);},wait);};
- const left=X.opts.map((o,i)=>({o,i})).filter(z=>!z.o.out);
- say((pre||'')+X.q+' '+left.map(z=>'ABC'[z.i]+'. '+z.o.t).join(' ')+' Say it out loud, then tap your answer.',{onend:open,oncancel:()=>{}});
- X.safe=setTimeout(open,20000);}
+ XS={opts:pool,lv,tries:0,done:false,reveal:false,sel:null,selT:0,q:x.q,why:x.why,end:(first)=>{const X=XS;XS=null;closeOv();
+   if(X.lv>1){S.explainT=(S.explainT||0)+1;if(first)S.explains++;}else S.explainHear=(S.explainHear||0)+1;
+   if(first){S.xUp=(S.xUp||0)+1;S.xDn=0;}else{S.xDn=(S.xDn||0)+1;S.xUp=0;}
+   let msg='';if(S.xUp>=3&&lv<3){S.explainLv=lv+1;S.xUp=0;msg=' Next time, a new challenge!';}else if(S.xDn>=2&&lv>1){S.explainLv=lv-1;S.xDn=0;}
+   addCoins(3);bubble('Great thinking! Plus 3 coins!'+msg,false);save();done();}};
+ const cards=pool.map((o,i)=>`<button class="choice xcard" data-a="xch" data-v="${i}"><span class="xi">${o.c[0]}</span><span class="xl">${esc(o.c[1])}</span></button>`).join('');
+ ov(`<div class="fam bob">${famE()}</div><h2>${lv===1?'Here is how you did it!':esc(x.q)}</h2>${story?`<p style="font-size:20px;font-weight:600">${esc(strip(p.text))}</p>`:''}${pic?`<div class="card vis" style="width:100%;max-height:250px;overflow:auto">${pic}</div>`:''}
+  <div style="display:flex;flex-direction:column;gap:10px;width:100%">${cards}</div>
+  <div class="row"><button class="btn ghost" style="color:#555" data-a="xread" data-free="1">🔊 Again</button><button class="btn go" id="xok" data-a="xok" disabled>${lv===1?'✔ Say it with me!':'✔ This one!'}</button></div>`);
+ if(lv===1){const c=APP.querySelector('.xcard');if(c)c.classList.add('glow');const X=XS;sayP(`${x.c[1]}. ${x.why} Say it with me!`).then(()=>{if(XS===X){const b=document.getElementById('xok');if(b)b.disabled=false;}});setTimeout(()=>{if(XS===X){const b=document.getElementById('xok');if(b)b.disabled=false;}},9000);}
+ else say(`${x.q} Tap a card to hear it.`);}
+function xChoose(i){const X=XS;if(!X||X.done)return;const o=X.opts[i],cards=APP.querySelectorAll('.xcard'),el=cards[i];
+ if(o.ok){X.done=true;cards.forEach(c=>c.disabled=true);el.classList.remove('glow');el.classList.add('right');SFX.chime();const first=X.tries===0&&!X.reveal;
+  sayP(first?`Yes! ${X.why}`:'Yes! That is it.').then(()=>X.end(first));return;}
+ X.tries++;X.reveal=true;X.sel=null;S.xWrong=S.xWrong||{};S.xWrong[o.c[1]]=(S.xWrong[o.c[1]]||0)+1;SFX.tick();
+ el.disabled=true;el.classList.remove('sel');el.style.opacity='.35';const b=document.getElementById('xok');if(b)b.disabled=true;
+ const ri=X.opts.findIndex(q=>q.ok);cards.forEach((c,j)=>{if(j!==ri)c.disabled=true;});const rc=cards[ri];if(rc)rc.classList.add('glow');
+ say(`Let's look. ${X.opts[ri].c[1]}. ${X.why} Tap it.`);}
 function stopMic(){if(MICS){try{MICS.src&&MICS.src.disconnect();}catch(e){}try{MICS.stream.getTracks().forEach(t=>t.stop());}catch(e){}clearInterval(MICS.iv);MICS=null;}}
 async function listen(end,isFin){try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
   if(isFin()){stream.getTracks().forEach(t=>t.stop());return;}
@@ -797,7 +807,7 @@ function report(){const L=[];const d=new Date(NOW());L.push(`Ajay's Potion Lab: 
  LR.forEach(r=>{const x=S.rooms[r];L.push(`- ${ROOMS[r].n}: level ${x.lvl}, ${pc(x.first,x.att)} first try (${x.first}/${x.att} problems, ${x.rounds} ${plural(x.rounds,'round')}), hints ${x.hints||0}, worked solutions ${x.worked||0}`);const lvs=Object.keys(x.lv).sort();if(lvs.length)L.push('    by level: '+lvs.map(l=>`L${l} ${pc(x.lv[l].f,x.lv[l].a)} of ${x.lv[l].a}`).join('; '));});
  L.push(`- Mixed Cauldron: ${pc(S.mix.first,S.mix.att)} first try (${S.mix.first}/${S.mix.att})`);
  L.push('',`Recipe Reader before-solving steps:`,`- Finding the question sentence: ${S.pre.qOk}/${S.pre.qT} first try (${pc(S.pre.qOk,S.pre.qT)})`,`- Picking only the needed numbers: ${S.pre.nOk}/${S.pre.nT} first try (${pc(S.pre.nOk,S.pre.nT)})`);
- L.push('',`Hints used: ${S.hints}`,`Worked solutions shown: ${S.worked}`,`How-I-solved-it questions: ${S.explains} right on the first try, out of ${S.explainT||0}`,`"Draw it for me" used: ${S.draws||0}`);
+ L.push('',`Hints used: ${S.hints}`,`Worked solutions shown: ${S.worked}`,`How-I-solved-it: ladder step ${S.explainLv||2} of 3 (1 hear it, 2 pick from 2, 3 pick from 3); picked right first try ${S.explains} of ${S.explainT||0}; hear-it rounds ${S.explainHear||0}`,`Wrong explanation picks he chooses most: ${Object.entries(S.xWrong||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,n])=>t+' ('+n+')').join(', ')||'none yet'}`,`"Draw it for me" used: ${S.draws||0}`);
  L.push('','Minutes per day (last 7 days):');for(let k=6;k>=0;k--){const day=dayOf(NOW()-k*864e5);L.push(`- ${day}: ${Math.round((S.daily[day]||0)/60)} min`);}
  L.push('',`Brew Rush: best ${S.rush.best}; last scores: ${S.rush.scores.slice(-10).join(', ')||'none yet'}`);
  L.push(`Potions brewed: ${S.brewed}; Potion Book: ${Object.keys(S.book).length}/${POTIONS.length}; review problems waiting: ${S.review.length}`);
@@ -807,7 +817,7 @@ function showGU(msg){SCREEN='gu';hush();const s=S.set;const sel=(c)=>c?' sel':''
  <h3>Daily goal</h3><div class="opt">${[0,10,15,20].map(g=>`<button class="btn small${sel(s.goal===g)}" data-a="setgoal" data-v="${g}">${g?g+' min':'Off'}</button>`).join('')}</div><div class="opt">Today so far: ${Math.round((S.daily[today()]||0)/60)} min${S.unlockDay===today()?' (unlocked for today)':''} <button class="btn small" data-a="unlock">Unlock today</button></div>
  <h3>Voice speed</h3><div class="opt">${[[.7,'Slow'],[.85,'Normal'],[1,'Faster']].map(([r,n])=>`<button class="btn small${sel(s.rate===r)}" data-a="rate" data-v="${r}">${n}</button>`).join('')}<button class="btn small" data-a="testvoice">🔊 Test</button></div>
  <h3>Brew Rush (timed fluency)</h3><div class="opt"><button class="btn small${sel(s.rush)}" data-a="rushset" data-v="1">On</button><button class="btn small${sel(!s.rush)}" data-a="rushset" data-v="0">Off</button></div>
- <h3>Levels</h3>${LR.map(r=>`<div class="lvrow"><span class="nm">${ROOMS[r].i} ${ROOMS[r].n}</span><button class="btn small" data-a="lv" data-v="${r}|-1">−</button><span class="v">${S.rooms[r].lvl}</span><button class="btn small" data-a="lv" data-v="${r}|1">+</button></div>`).join('')}
+ <h3>Levels</h3>${LR.map(r=>`<div class="lvrow"><span class="nm">${ROOMS[r].i} ${ROOMS[r].n}</span><button class="btn small" data-a="lv" data-v="${r}|-1">−</button><span class="v">${S.rooms[r].lvl}</span><button class="btn small" data-a="lv" data-v="${r}|1">+</button></div>`).join('')}<div class="lvrow"><span class="nm">💬 How-I-solved-it step</span><button class="btn small" data-a="lv" data-v="explain|-1">−</button><span class="v">${S.explainLv||2}</span><button class="btn small" data-a="lv" data-v="explain|1">+</button></div>
  <h3>Progress report</h3><button class="btn gold" data-a="copy">📋 Copy report</button> <span id="cpm" style="font-weight:800"></span><pre id="rep">${esc(report())}</pre>
  <h3>Reset</h3><button class="btn" style="background:#ffcdd2" data-a="reset">Reset all progress…</button></div>`;}
 async function copyReport(){const t=report();let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);ok=true;}}catch(e){}
@@ -831,16 +841,18 @@ const ACT={
  num(v,el){if(!RS||RS.pre!=='nums')return;if(RS.pickN.has(v)){RS.pickN.delete(v);el.classList.remove('sel');}else{RS.pickN.add(v);el.classList.add('sel');}SFX.tick();},
  nums(){preNums();},sent(v){preSent(Number(v));},
  skipexp(){if(EXPL)EXPL(false);},
- xread(){readXS();},
- xch(v,el){const X=XS;if(!X||X.done)return;const o=X.opts[+v];if(o.ok){X.done=true;lockXS(true);el.style.opacity='1';el.style.borderColor='#43a047';el.style.background='#c8f7c5';SFX.chime();const first=X.tries===0;sayP((first?'Yes! ':'Yes! That is it. ')+X.why+(first?' Plus 3 coins!':'')).then(()=>X.end(first));return;}
-  X.tries++;o.out=1;el.dataset.out='1';SFX.tick();readXS('Look at the picture. Not that one. Listen again. ');},
+ xread(){const X=XS;if(!X)return;if(X.lv===1)say(`${X.opts[0].c[1]}. ${X.why}`);else if(X.sel!=null)say(X.opts[X.sel].c[1]);else say(`${X.q} Tap a card to hear it.`);},
+ xch(v,el){const X=XS;if(!X||X.done)return;const i=+v,now=performance.now();if(X.lv===1)return ACT.xok();
+  if(X.sel===i&&now-X.selT>900)return xChoose(i);
+  X.sel=i;X.selT=now;APP.querySelectorAll('.xcard').forEach(c=>c.classList.toggle('sel',c===el));SFX.tick();say(X.opts[i].c[1]);const b=document.getElementById('xok');if(b)b.disabled=false;},
+ xok(){const X=XS;if(!X||X.done)return;if(X.lv===1){X.done=true;SFX.chime();X.end(true);return;}if(X.sel==null||performance.now()-X.selT<600)return;xChoose(X.sel);},
  rush(){showRush();},rushgo(){startRush();},rushans(){rushAns();},
  book(){showBook();},shop(){showShop();},hat(v){buy('hat',v);},col(v){buy('col',v);},
  gateok(){const ok=!!GATE&&Number(ENTRY)===GATE.a;GATE=null;ENTRY='';closeOv();if(ok)showGU();},gateno(){GATE=null;ENTRY='';closeOv();},
  setgoal(v){S.set.goal=Number(v);save();showGU();},unlock(){S.unlockDay=today();save();showGU('The lab is open again for the rest of today.');},
  rate(v){S.set.rate=Number(v);save();showGU();},testvoice(){say('Hello Ajay! Let us brew a potion.');},
  mic(v){S.set.mic=v==='1';save();showGU();},rushset(v){S.set.rush=v==='1';save();showGU();},
- lv(v){const [r,d]=v.split('|');const x=S.rooms[r];x.lvl=Math.max(1,Math.min(5,x.lvl+Number(d)));x.strong=0;x.rough=0;if(r==='drop'&&x.lvl>=3)S.rush.unlocked=true;save();showGU();},
+ lv(v){const [r,d]=v.split('|');if(r==='explain'){S.explainLv=Math.max(1,Math.min(3,(S.explainLv||2)+Number(d)));S.xUp=0;S.xDn=0;save();return showGU();}const x=S.rooms[r];x.lvl=Math.max(1,Math.min(5,x.lvl+Number(d)));x.strong=0;x.rough=0;if(r==='drop'&&x.lvl>=3)S.rush.unlocked=true;save();showGU();},
  copy(){copyReport();},
  reset(){ov(`<h2>Reset everything?</h2><p>This erases coins, potions, levels and the report.</p><div class="row"><button class="btn" data-a="reset2">Yes, reset</button><button class="btn go" data-a="closeov">No, keep it</button></div>`);},
  reset2(){ov(`<h2>Are you sure?</h2><p>This cannot be undone.</p><div class="row"><button class="btn" style="background:#ef9a9a" data-a="reset3">Erase all progress</button><button class="btn go" data-a="closeov">Cancel</button></div>`);},
