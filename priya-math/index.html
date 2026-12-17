@@ -53,7 +53,7 @@ body{position:fixed;left:0;top:0;right:0;bottom:0}
 .choice.wide{min-width:30vmin}
 .choice .lbl{font-size:4vmin;font-weight:700;margin-left:1vmin}
 .choice.small{font-size:7vmin}
-.glow{-webkit-animation:glow 1s ease-in-out infinite alternate;animation:glow 1s ease-in-out infinite alternate}
+.glow{box-shadow:0 0 0 1.6vmin #FFE58A,0 6px 0 #E9C9A3;-webkit-animation:pulse 1s ease-in-out infinite;animation:pulse 1s ease-in-out infinite}
 @-webkit-keyframes glow{from{box-shadow:0 0 0 .6vmin #FFD34D,0 6px 0 #E9C9A3}to{box-shadow:0 0 0 2.2vmin #FFE58A,0 6px 0 #E9C9A3}}
 @keyframes glow{from{box-shadow:0 0 0 .6vmin #FFD34D,0 6px 0 #E9C9A3}to{box-shadow:0 0 0 2.2vmin #FFE58A,0 6px 0 #E9C9A3}}
 .right{background:#C9F2C0 !important;-webkit-transform:scale(1.08);transform:scale(1.08)}
@@ -75,7 +75,7 @@ body{position:fixed;left:0;top:0;right:0;bottom:0}
 .item.counted{background:rgba(139,209,124,.35)}
 .item .num{position:absolute;right:-1vmin;top:-1vmin;min-width:5vmin;height:5vmin;border-radius:3vmin;background:#F59E8B;color:#fff;font-size:3.4vmin;font-weight:800;display:flex;align-items:center;justify-content:center;font-family:inherit;padding:0 .8vmin}
 .item.ghost{opacity:.25}
-.item.need{-webkit-animation:glowI 1s infinite alternate;animation:glowI 1s infinite alternate}
+.item.need{box-shadow:0 0 0 1.2vmin #FFE58A;-webkit-animation:pulse 1s infinite;animation:pulse 1s infinite}
 @-webkit-keyframes glowI{from{box-shadow:0 0 0 0 #FFD34D}to{box-shadow:0 0 0 1.6vmin #FFE58A}}
 @keyframes glowI{from{box-shadow:0 0 0 0 #FFD34D}to{box-shadow:0 0 0 1.6vmin #FFE58A}}
 .plate{position:absolute;border-radius:50%;background:#fff;box-shadow:0 1vmin 0 #E9C9A3,inset 0 0 0 1.4vmin #F7EDE0}
@@ -303,12 +303,14 @@ function sayOne(text, opt){
     var u = new SpeechSynthesisUtterance(text);
     if (VOICE) u.voice = VOICE;
     u.lang = 'en-US'; var r = rateNow() * (opt.r || 1); u.rate = r; u.pitch = opt.p || 1.1; u.volume = 1;
+    var started = false; u.onstart = function(){ started = true; };
     u.onend = fin; u.onerror = fin;
     if (opt.onb) u.onboundary = opt.onb;
     speaking = true; bearTalk(true);
     speechSynthesis.speak(u);
     // safety net: some iPad Safari versions never fire onend
-    setTimeout(fin, T(2200) + Math.round(text.length * 95 / r));
+    setTimeout(fin, T(1200) + Math.round(text.length * 80 / r));
+    setTimeout(function(){ if (!started && !window.__NB_MUTE) fin(); }, T(1500)); // never started: don't freeze
    } catch (e) { fin(); }
   };
   // iPad Safari can drop an utterance spoken right after cancel(); wait a beat
@@ -421,16 +423,18 @@ var SHMIC = null, MICREQ = null;
 function getMic(){
  if (SHMIC && SHMIC.getAudioTracks().some(function(t){ return t.readyState === 'live'; })) return Promise.resolve(SHMIC);
  if (MICREQ) return MICREQ;
+ try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
  MICREQ = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function(st){ SHMIC = st; MICREQ = null; return st; }, function(e){ MICREQ = null; MIC.failed = true; throw e; });
  return MICREQ;
 }
-function releaseMic(){ if (SHMIC){ try { SHMIC.getTracks().forEach(function(t){ t.stop(); }); } catch (e) {} SHMIC = null; } }
+/* iPad: while the mic is open, iOS puts audio in "record" mode. Bear's voice gets quiet and speech stalls. So the mic is closed right after each listen. */
+function releaseMic(){ if (SHMIC){ try { SHMIC.getTracks().forEach(function(t){ t.stop(); }); } catch (e) {} SHMIC = null; } try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }
 function voiceGate(){ var floor = null; return function(rms){ if (floor === null) floor = Math.min(rms, 0.015); if (rms < floor) floor = floor * 0.6 + rms * 0.4; else floor += (rms - floor) * 0.006; return Math.max(0.007, floor * 2.2 + 0.003); }; }
 function listenForVoice(c, ms){
  if (!micAvailable() || window.__NB_NOMIC) return Promise.resolve(null);
  return c.p(function(res){
   var src = null, timer = null, finished = false;
-  function end(v){ if (finished) return; finished = true; if (timer) clearInterval(timer); try { if (src) src.disconnect(); } catch (e) {} $('mic').classList.remove('on'); res(v); }
+  function end(v){ if (finished) return; finished = true; if (timer) clearInterval(timer); try { if (src) src.disconnect(); } catch (e) {} releaseMic(); $('mic').classList.remove('on'); res(v); }
   c.hooks.push(function(){ end(null); });
   c.timers.push(setTimeout(function(){ end(null); }, T(ms + 4000)));
   getMic().then(function(st){
@@ -1865,25 +1869,27 @@ $('bear').innerHTML = BEAR_SVG;
    "Say hi to Bear!" If he hears her, great. If not, the game just goes on (nothing ever waits on the mic). */
 function showStart(){ killCtx(); showScreen('start'); $('micTip').textContent = ''; }
 var starting = false;
-onTap($('playBtn'), async function(){
+onTap($('playBtn'), function(){
  if (starting) return; starting = true; unlockAudio(); SND.pop();
+ var d = D(), check = !(d.closed && !d.reopen) && micAvailable() && !window.__NB_NOMIC && !S.ears[dayKey()];
+ if (check) getMic().catch(function(){}); // the iPad asks for the mic now, from this tap
+ route(); starting = false;
+ if (check && cur.screen === 'home') earsCheck();
+});
+async function earsCheck(){
  killCtx(); var c = newCtx(); cur.ctx = c;
  try {
-  var d = D(), heard = null;
-  if (!(d.closed && !d.reopen) && micAvailable() && !window.__NB_NOMIC){
-   try { await getMic(); } catch (e) {}
-   if (micAvailable() && !(S.ears[dayKey()])){
-    cur.prompt = ['Hi Priya!', 'Say hi to Bear!']; await c.say(cur.prompt);
-    heard = await listenForVoice(c, 4000);
-    S.ears[dayKey()] = heard ? 'heard' : 'quiet'; var ek = Object.keys(S.ears).sort(); while (ek.length > 30) delete S.ears[ek.shift()]; save();
-    await c.say([heard ? 'I heard you! My ears work!' : "That's okay. Let's bake!"]);
-   }
-  } else if (!(d.closed && !d.reopen)) await c.say(['Hi Priya!']);
+  cur.prompt = ['Hi Priya!', 'Say hi to Bear!']; await c.say(cur.prompt);
+  var heard = await listenForVoice(c, 3000);
+  if (heard === null) return;
+  S.ears[dayKey()] = heard ? 'heard' : 'quiet'; var ek = Object.keys(S.ears).sort(); while (ek.length > 30) delete S.ears[ek.shift()]; save();
+  cur.prompt = ['Pick a game!'];
+  await c.say([heard ? 'I heard you! Pick a game!' : "Let's bake! Pick a game!"]);
  } catch (e) { if (e !== ABORT) console.error(e); }
- starting = false; cur.ctx = null; route();
-});
+ if (cur.ctx === c) cur.ctx = null;
+}
 showStart();
-window.__NB = { showStart: showStart, seedRand: seedRand, unseed: unseed, listenForVoice: listenForVoice, newCtx: newCtx, S: function(){ return S; }, setS: function(x){ S = x; save(); }, GAMES: GAMES, cur: cur, runRound: runRound, goHome: goHome, route: route, D: D, save: save, openGate: openGate, openGrown: openGrown, buildReport: buildReport, killCtx: killCtx, goStoryOffer: goStoryOffer, runStory: runStory };
+window.__NB = { earsCheck: earsCheck, showStart: showStart, seedRand: seedRand, unseed: unseed, listenForVoice: listenForVoice, newCtx: newCtx, S: function(){ return S; }, setS: function(x){ S = x; save(); }, GAMES: GAMES, cur: cur, runRound: runRound, goHome: goHome, route: route, D: D, save: save, openGate: openGate, openGrown: openGrown, buildReport: buildReport, killCtx: killCtx, goStoryOffer: goStoryOffer, runStory: runStory };
 </script>
 </body>
 </html>
