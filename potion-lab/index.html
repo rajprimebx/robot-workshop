@@ -127,6 +127,11 @@ button:focus-visible{outline:4px solid #ffd23f;outline-offset:2px}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .hold{position:relative;overflow:hidden}
 .hold .fillbar{position:absolute;left:0;bottom:0;height:100%;width:0;background:rgba(255,200,0,.45);pointer-events:none}
+.mmini{display:flex;align-items:center;gap:5px;background:rgba(15,8,36,.42);border-radius:999px;padding:6px 12px;min-height:48px;font-size:20px}
+.mmini .mbar{display:block;width:84px;height:14px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}
+.mmini .mbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#5ee068);border-radius:999px;transition:width .4s}
+.grandpot{animation:bob 1.2s ease-in-out infinite alternate}.grandglow{filter:drop-shadow(0 0 18px #ffe07a);animation:bob 1.4s ease-in-out infinite alternate}
+.sparkle{filter:drop-shadow(0 0 14px #ffe07a)}
 .meter{width:100%;height:26px;border-radius:999px;background:rgba(15,8,36,.38);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.18);overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#5ee068);border-radius:999px;transition:width .25s}
 .ring{width:140px;height:140px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:70px;background:#f4ecff;transition:box-shadow .08s}
@@ -587,7 +592,12 @@ function cauldronSVG(boil,sz){const id='cg'+(CG++),cc=CCOL.find(c=>c.id===S.colo
  const bub=boil?[30,60,90,50,75].map((x,i)=>`<circle class="bub" cx="${x+20}" cy="40" r="${5+i%3*2}" fill="${cc.c==='rainbow'?'#fff':fill}" style="animation-delay:${i*.18}s"/>`).join(''):'';
  return `<svg viewBox="0 0 160 130" style="height:${sz||120}px">${grad}<g class="${boil?'boil':''}">${bub}</g><ellipse cx="80" cy="42" rx="62" ry="14" fill="${fill}" stroke="#1c262b" stroke-width="3"/><ellipse cx="80" cy="40" rx="46" ry="7" fill="#fff" opacity=".24"/><path d="M18,44 Q14,118 80,120 Q146,118 142,44 Q80,62 18,44Z" fill="url(#ironGrad)" stroke="#1c262b" stroke-width="3"/><path d="M18,44 Q80,62 142,44" fill="none" stroke="#90a4ae" stroke-width="4" stroke-linecap="round"/><path d="M36,62 Q34,94 46,104" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".22"/><circle cx="38" cy="54" r="2.6" fill="#ffd23f"/><circle cx="80" cy="59" r="2.6" fill="#ffd23f"/><circle cx="122" cy="54" r="2.6" fill="#ffd23f"/><rect x="30" y="112" width="14" height="16" rx="4" fill="#1c262b"/><rect x="116" y="112" width="14" height="16" rx="4" fill="#1c262b"/></svg>`;}
 function potionSVG(c1,c2,sz){const id='pg'+(CG++);return `<svg viewBox="0 0 80 110" style="height:${sz||90}px"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect x="28" y="2" width="24" height="12" rx="4" fill="url(#corkGrad)" stroke="#4e342e" stroke-width="2"/><path d="M31,14 h18 v20 q26,10 26,40 v14 q0,18 -18,18 h-34 q-18,0 -18,-18 v-14 q0,-30 26,-40z" fill="url(#${id})" stroke="#37474f" stroke-width="3"/><path d="M27,14 h26" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="25" cy="66" rx="5.5" ry="12" fill="#fff" opacity=".58"/><circle cx="48" cy="56" r="3" fill="#fff" opacity=".45"/></svg>`;}
-function coinsHTML(){return `<div class="coins" id="coins">🪙 ${S.coins}</div>`;}
+/* The green bar is the MAGIC METER. Brewing fills it. Only when it is full can he brew today's Grand Potion, then the lab closes for the night. Tomorrow: a new Grand Potion and an empty meter. */
+const GRAND=[['Starlight Dragon Elixir','#7c4dff','#ffd740'],['Thunderbird Tonic','#1e88e5','#fff176'],['Phoenix Flame Brew','#ff3d00','#ffea00'],['Galaxy Glow Potion','#311b92','#80deea'],['Rainbow Rocket Fuel','#e91e63','#00e5ff'],['Giant Growth Juice','#2e7d32','#c6ff00'],['Invisible Ink Mist','#b0bec5','#ffffff'],['Super Speed Sparkle','#ff6f00','#fff59d'],['Moon Jump Juice','#5c6bc0','#e8eaf6'],['Crystal Cave Cordial','#00acc1','#e0f7fa'],['Volcano Victory Vat','#bf360c','#ffab40'],['Northern Lights Nectar','#00c853','#b388ff'],['Golden Crown Cocoa','#8d6e63','#ffd54f'],['Ocean Wave Wonder','#0277bd','#4dd0e1']];
+const grandToday=()=>(S.grand||[]).some(g=>g.d===today());
+const magicPct=()=>S.set.goal?Math.min(100,(S.daily[today()]||0)/(S.set.goal*60)*100):0;
+function magicMini(){return S.set.goal?`<div class="mmini" aria-label="Magic meter">✨<span class="mbar"><i id="mmi" style="width:${magicPct()}%"></i></span></div>`:'';}
+function coinsHTML(){return `${magicMini()}<div class="coins" id="coins">🪙 ${S.coins}</div>`;}
 function lockHTML(){return `<button class="btn ghost hold" data-hold="gate" data-ms="2000" aria-label="Grown-ups">🔒<span class="fillbar"></span></button>`;}
 function bubble(t,sp){const b=document.getElementById('bub');if(b)b.innerHTML=esc(t);if(sp!==false)say(t);}
 function ov(html){closeOv();const d=document.createElement('div');d.className='ov';d.id='ov';d.innerHTML=`<div class="ovc scroll">${html}</div>`;APP.appendChild(d);return d;}
@@ -604,15 +614,15 @@ function showPick(){SCREEN='pick';APP.innerHTML=`<div class="closed"><h1>Pick yo
 const lvStars=l=>'★'.repeat(l)+'☆'.repeat(5-l);
 const rushOn=()=>S.set.rush&&(S.rush.unlocked||S.rooms.drop.lvl>=3);
 const mixOn=()=>LR.filter(r=>S.rooms[r].rounds>0).length>=3;
-function goalBar(){if(!S.set.goal)return '';const pct=Math.min(100,(S.daily[today()]||0)/(S.set.goal*60)*100);return `<div style="padding:0 18px;color:#fff;font-family:var(--title);font-size:18px">Today's brewing <div class="meter" style="height:20px;margin-top:4px"><i style="width:${pct}%"></i></div></div>`;}
-function showHome(msg){if(goalMet())return showClosed();hush();SCREEN='home';RS=null;
+function goalBar(){if(!S.set.goal)return '';const pct=magicPct(),n=(S.grand||[]).length;return `<div style="padding:0 18px;color:#fff;font-family:var(--title);font-size:18px">✨ Magic meter <span style="font-size:15px;opacity:.8">(the green bar)</span> <div class="meter" style="height:22px;margin-top:4px"><i id="mbig" style="width:${pct}%"></i></div><div style="font-size:16px;opacity:.92;margin-top:4px">Brew potions to fill it. When it is full, you can brew today's <b>Grand Potion</b>! ${n?`🏆 Grand Potions: ${n}`:''}</div></div>`;}
+function showHome(msg){if(goalMet())return grandToday()?showClosed():goalDone();hush();SCREEN='home';RS=null;
  const doors=LR.map(r=>`<button class="door" data-a="room" data-v="${r}"><span class="di">${ROOMS[r].i}</span>${ROOMS[r].n}<span class="lv">${lvStars(S.rooms[r].lvl)}</span></button>`);
  if(S.set.rush)doors.push(rushOn()?`<button class="door" style="background:linear-gradient(180deg,#ff9a76 0%,#e05326 60%,#b33610 100%)" data-a="rush"><span class="di">⚡</span>Brew Rush<span class="why">Best: ${S.rush.best}</span></button>`:`<button class="door locked" data-a="lockedmsg" data-v="rush"><span class="di">⚡</span>Brew Rush<span class="why">Opens at Drop Mixer level 3</span></button>`);
  doors.push(mixOn()?`<button class="door" style="background:linear-gradient(180deg,#a688fa 0%,#6c43c7 60%,#492694 100%)" data-a="mix"><span class="di">🔮</span>Mixed Cauldron<span class="why">A bit of everything</span></button>`:`<button class="door locked" data-a="lockedmsg" data-v="mix"><span class="di">🔮</span>Mixed Cauldron<span class="why">Opens after 3 rooms</span></button>`);
  APP.innerHTML=`<div class="top"><div class="ttl">Ajay's Potion Lab<small>Pick a room</small></div>${coinsHTML()}<button class="btn small" data-a="book">📖</button><button class="btn small" data-a="shop">🛒</button>${lockHTML()}</div>
  <div class="home scroll"><div class="homefam">${famHTML(true)}<div class="bubble" id="bub"></div></div>${goalBar()}<div class="doors">${doors.join('')}</div></div>`;
  const g=msg||pick([`Which potion shall we brew, Ajay?`,`Ready to brew? Pick a room!`,`Hi Ajay! Let's make some potions.`]);bubble(g);}
-function showClosed(){hush();SCREEN='closed';RS=null;APP.innerHTML=`<div class="top"><div class="ttl"></div>${lockHTML()}</div><div class="closed"><div style="font-size:90px">🌙</div><div class="fam big">${famE()}<span class="hat">💤</span></div><h1>The lab is closed for the night</h1><p>Great brewing today, Ajay! The cauldrons are cooling. Come back tomorrow for more potions.</p></div>`;}
+function showClosed(){hush();SCREEN='closed';RS=null;const g=(S.grand||[]).slice(-1)[0];APP.innerHTML=`<div class="top"><div class="ttl"></div>${lockHTML()}</div><div class="closed"><div style="font-size:90px">🌙</div><div class="fam big">${famE()}<span class="hat">💤</span></div><h1>The lab is closed for the night</h1><p>Great brewing today, Ajay!${g&&g.d===today()?` You brewed the ${esc(g.n)}!`:''} The cauldrons are cooling. Tomorrow a new Grand Potion is waiting, with an empty magic meter to fill.</p></div>`;}
 
 /* ---------- rooms & rounds ---------- */
 function startRound(room,mix){const st=roomStat(room);RS={room,mix:!!mix,i:0,res:[],probs:[],explained:false,ftCount:0};
@@ -854,8 +864,15 @@ async function endRound(){const st=roomStat(RS.room),ft=RS.ftCount;
  SFX.chime();addCoins(coins);await sayP(`You brewed ${nm}! ${lvMsg}`);
  const pb=document.getElementById('pb');if(pb){const r=pb.getBoundingClientRect();const f=document.createElement('div');f.className='fly';f.textContent='🧪';f.style.left=r.left+r.width/2-40+'px';f.style.top=r.top+'px';document.body.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.left=(innerWidth-90)+'px';f.style.top='0px';f.style.transform='scale(.3)';f.style.opacity='.2';}));setTimeout(()=>f.remove(),1100);}
  busy=false;if(goalMet())return goalDone();const eb=document.getElementById('eb');if(eb)eb.style.visibility='visible';}
-function goalDone(){busy=true;ov(`<div style="font-size:80px">🎉🌙🎉</div><h2>You did all your brewing for today!</h2><p>Amazing work, Ajay. Your ${famN().toLowerCase()} is getting sleepy. The lab is closing for the night.</p>`);SFX.chime();setTimeout(SFX.chime,600);
- sayP('You did all your brewing for today! Amazing work, Ajay. The lab is closing for the night. See you tomorrow!').then(()=>sleep(800)).then(()=>{busy=false;closeOv();showClosed();});}
+function goalDone(){busy=false;hush();const [nm]=GRAND[(S.grand||[]).length%GRAND.length];
+ ov(`<div style="font-size:70px">✨🟩✨</div><h2>The magic meter is full!</h2><p>You brewed all your minutes today. Now you can brew today's Grand Potion: <b>${esc(nm)}</b>!</p><button class="btn go test" data-a="grand" data-free="1">🔮 Brew the Grand Potion</button>`);SFX.chime();setTimeout(SFX.chime,600);
+ say(`The green magic meter is full! Now you can brew today's Grand Potion, the ${nm}!`);}
+async function brewGrand(){if(grandToday())return showClosed();busy=true;hush();const [nm,c1,c2]=GRAND[(S.grand||[]).length%GRAND.length];
+ const o=ov(`<h2>Stir, stir, stir…</h2><div class="grandpot">${cauldronSVG(true,190)}</div><div class="fam big">${famE()}</div>`);SFX.chime();await sayP('Stir, stir, stir! Magic is bubbling!');await sleep(1400);
+ S.grand=S.grand||[];S.grand.push({d:today(),n:nm});save();
+ o.querySelector('.ovc').innerHTML=`<div class="grandglow">${potionSVG(c1,c2,190)}</div><div style="font-size:64px" class="sparkle">✨${famE()}✨</div><h2>You brewed the ${esc(nm)}!</h2><p>Your ${famN().toLowerCase()} drank a sip and is glowing with magic! It goes on your Grand Potion shelf. 🏆 ${S.grand.length}</p><p>🪙 +15 coins</p><button class="btn go test" data-a="closelab" data-free="1">🌙 Close the lab for tonight</button>`;
+ SFX.chime();setTimeout(SFX.chime,500);addCoins(15);await sayP(`You brewed the ${nm}! Your ${famN().toLowerCase()} is glowing with magic!`);busy=false;}
+function closeLab(){busy=true;hush();sayP('Amazing brewing today, Ajay! The lab is closing for the night. Tomorrow a new Grand Potion is waiting. See you tomorrow!').then(()=>sleep(500)).then(()=>{busy=false;closeOv();showClosed();});}
 
 /* ---------- Brew Rush ---------- */
 function showRush(){SCREEN='rushhome';hush();const sc=S.rush.scores.slice(-10),mx=Math.max(5,...sc);
@@ -936,7 +953,7 @@ const ACT={
   X.sel=i;X.selT=now;APP.querySelectorAll('.xcard').forEach(c=>c.classList.toggle('sel',c===el));SFX.tick();say(X.opts[i].c[1]);const b=document.getElementById('xok');if(b)b.disabled=false;},
  xok(){const X=XS;if(!X||X.done)return;if(X.lv===1){X.done=true;SFX.chime();X.end(true);return;}if(X.sel==null||performance.now()-X.selT<600)return;xChoose(X.sel);},
  rush(){showRush();},rushgo(){startRush();},rushans(){rushAns();},
- book(){showBook();},shop(){showShop();},hat(v){buy('hat',v);},col(v){buy('col',v);},
+ book(){showBook();},shop(){showShop();},grand(){brewGrand();},closelab(){closeLab();},hat(v){buy('hat',v);},col(v){buy('col',v);},
  gateok(){const ok=!!GATE&&Number(ENTRY)===GATE.a;GATE=null;ENTRY='';closeOv();if(ok)showGU();},gateno(){GATE=null;ENTRY='';closeOv();},
  setgoal(v){S.set.goal=Number(v);save();showGU();},unlock(){S.unlockDay=today();save();showGU('The lab is open again for the rest of today.');},
  rate(v){S.set.rate=Number(v);save();showGU();},testvoice(){say('Hello Ajay! Let us brew a potion.');},
@@ -982,12 +999,12 @@ document.addEventListener('touchend',e=>{if(e.touches&&e.touches.length>1)e.prev
 /* ---------- daily timer & idle pause ---------- */
 setInterval(()=>{const active=['room','mix','rush'].includes(SCREEN);if(!active||document.hidden||paused)return;
  const idle=NOW()-lastAct;if(idle>60000){if(idle<180000||SCREEN==='rush'||document.getElementById('ov'))return;paused=true;hush();ov(`<div style="font-size:80px">⏸️</div><h2>Paused</h2><p>The cauldron is waiting for you.</p><button class="btn go test" data-a="resume" data-free="1">Keep brewing</button>`);save();return;}
- const d=today();S.daily[d]=(S.daily[d]||0)+1;if(++saveTick%10===0){const keys=Object.keys(S.daily).sort();while(keys.length>40)delete S.daily[keys.shift()];save();}},1000);
+ const d=today();S.daily[d]=(S.daily[d]||0)+1;{const w=magicPct()+'%',a=document.getElementById('mmi'),b=document.getElementById('mbig');if(a)a.style.width=w;if(b)b.style.width=w;}if(++saveTick%10===0){const keys=Object.keys(S.daily).sort();while(keys.length>40)delete S.daily[keys.shift()];save();}},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();save();}});
 
 /* ---------- boot & test hook ---------- */
 load();if(S.rooms.drop.lvl>=3)S.rush.unlocked=true;
-if(goalMet())showClosed();else showStart();
+if(goalMet()&&grandToday())showClosed();else showStart();
 window.__PL={get S(){return S;},set S(v){S=v;},gen,GEN,LR,ROOMS,evalSide,report,get RS(){return RS;},get SCREEN(){return SCREEN;},setClock(ms){CLOCK_OFFSET=ms;},idle(ms){lastAct=NOW()-ms;},ACT,goalMet,dayNum,strip,showHome};
 
 </script>

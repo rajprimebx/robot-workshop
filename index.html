@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ajay's Robot Workshop</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Robot Workshop">
+<meta name="theme-color" content="#2a6bdb">
 <meta name="claude:search" content="Robot Workshop is a learning game for early readers. A child plays short missions about word sounds, reading short words, listening to directions, building sentences, word pairs and talking, and earns gears to build a robot on a blueprint. Big buttons, emoji pictures, spoken prompts and a grown-ups screen. A phonics and speech practice game.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -324,6 +329,11 @@ main{max-width:1280px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-ri
 @keyframes flick{from{opacity:.75;transform:translateX(-50%) rotate(180deg) scaleY(.8)}to{opacity:1;transform:translateX(-50%) rotate(180deg) scaleY(1.15)}}
 @keyframes zip{from{transform:translateY(120px)}to{transform:translateY(-60px)}}
 #robotbox.flying .robot{animation:hover 1.4s ease-in-out infinite alternate}
+.closedday{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.closedday .moon{font-size:72px}.closedday h2{font-size:clamp(28px,6vw,40px)}
+.sleepbot{position:relative;width:min(220px,52vw);filter:saturate(.75) brightness(.92)}.sleepbot svg{width:100%;height:auto;display:block}
+.sleepbot .zz{position:absolute;right:-6px;top:0;font-size:40px;animation:hover 1.6s ease-in-out infinite alternate}
+.fuelnote{font-size:15px;opacity:.75;font-weight:400}
 .flybadge{display:inline-block;background:var(--yellow);color:#3a2a00;font-family:var(--title);border-radius:999px;padding:4px 13px;font-size:16px;margin-top:4px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 
 /* full-screen flight show */
@@ -571,9 +581,27 @@ const MODEL=()=>MODELS[S.model]||MODELS.classic;
 let PARTS=MODELS.classic.parts;
 function setParts(){ const m=MODEL(); PARTS=m.parts.map(p=>Object.assign({},p,{cost:(S.costs&&S.costs[p.id])||p.cost})); }
 const robotDone=()=>PARTS.every(p=>S.built.includes(p.id));
-// Flying needs a finished robot AND a launch story: after the last part goes on, he reads a book, then it blasts off.
-const canFly=()=>robotDone() && !!S.launched;
-const launchNeeded=()=>robotDone() && !S.launched;
+// The green bar is the robot's FUEL. With the daily goal on, a finished robot can only fly once today's fuel bar is full
+// (minutes played + the final story). After it flies, the workshop closes for the day and tomorrow starts a new robot.
+// With the daily goal Off, the old rule stays: finish the robot, read a launch story, then it flies.
+const fuelFull=()=>!!S.timerMin && !!PL().full;
+const canFly=()=>robotDone() && (S.timerMin ? fuelFull() : !!S.launched);
+const launchNeeded=()=>!S.timerMin && robotDone() && !S.launched;
+const isClosed=()=>!!S.timerMin && S.closedDay===dayKey() && S.openDay!==dayKey();
+function closeDay(){ S.closedDay=dayKey(); if(robotDone()&&S.flew) S.newBotNext=true; save(); showClosed(true); }
+function showClosed(speak){
+  hush(); SCREEN='closed'; G=null;
+  const app=$('#app');
+  app.innerHTML=`<div class="stage finish closedday"><div class="moon" aria-hidden="true">🌙</div>
+    <div class="sleepbot">${robotSVG()}<span class="zz" aria-hidden="true">💤</span></div>
+    <h2>The workshop is closed for the night</h2>
+    <p>${S.newBotNext?'Your robot flew! 🚀 Tomorrow a new blueprint is waiting, with an empty fuel tank to fill.':'Great building today! Tomorrow, fill the green fuel bar again and keep building.'}</p>
+    <p class="hint">Come back tomorrow, builder!</p>
+    <div class="toprow" style="margin-top:22px;justify-content:center"><button class="btn small" id="gu">👪 For grown-ups</button></div></div>`;
+  $('#gu').onclick=grownups;
+  if(speak) talk([S.newBotNext?'Amazing work today! Your robot flew! The workshop is closed for the night. Tomorrow you get a new robot to build. See you tomorrow!':'Great building today! The workshop is closed for the night. See you tomorrow!']);
+  window.scrollTo(0,0);
+}
 const PAINTS = [
  {id:'blue',name:'Blue',c:'#4fa3ff',cost:0},{id:'red',name:'Red',c:'#ff5a4e',cost:6},{id:'green',name:'Green',c:'#3fc56a',cost:6},
  {id:'orange',name:'Orange',c:'#ff9a2e',cost:6},{id:'purple',name:'Purple',c:'#a66bff',cost:8},{id:'silver',name:'Silver',c:'#c4ccd8',cost:8},
@@ -658,6 +686,7 @@ function load(){
       if(!Array.isArray(S.built)) S.built=[];
       if(!MODELS[S.model]) S.model='classic';
       if(S.flew && S.launched===undefined) S.launched=true;
+      if(S.newBotNext===undefined){ setParts(); S.newBotNext = !!(S.timerMin && S.flew && PARTS.every(p=>S.built.includes(p.id))); }
       if(!Array.isArray(S.paints)) S.paints=['blue'];
       if(!S.books||typeof S.books!=='object'||Array.isArray(S.books)) S.books={};
       ['log','lvlog','quits','checks'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; });
@@ -789,6 +818,8 @@ let SCREEN='home';
 function home(){
   if(G&&SCREEN==='play'&&G.round>0){ S.quits.push({t:Date.now(),m:G.id,lv:G.level,r:G.round}); if(S.quits.length>300) S.quits.shift(); save(); }
   hush(); SCREEN='home'; G=null; pendingStory=false;
+  if(isClosed()) return showClosed(false);
+  if(S.newBotNext){ S.newBotNext=false; save(); return newRobot(); }
   const today = WEEK[new Date().getDay()];
   const next = PARTS.find(p=>!S.built.includes(p.id));
   const app=$('#app');
@@ -796,21 +827,21 @@ function home(){
    <section class="bpcard" style="background:${MODEL().bp}">
      <div class="bphead"><span>🛠️ ${MODEL().ic} ${esc(MODEL().name)} blueprint</span><span class="robotno">${S.robots?`Robots finished: ${S.robots}`:''}</span></div>
      <div id="robotbox" class="${canFly()?'flying':''}">${robotSVG()}</div>
-     ${canFly()?'<p class="center"><span class="flybadge">🚀 Launched!</span> <button class="btn small" id="flyhome">🚀 Watch it fly</button></p>':''}
+     ${canFly()?`<p class="center">${S.flew?'<span class="flybadge">🚀 Launched!</span> ':''}<button class="btn ${S.flew?'small':'go'}" id="flyhome">🚀 ${S.flew?'Watch it fly':'Fly!'}</button></p>`:''}
      ${launchNeeded()?'<button class="btn go storybtn" data-story="1">📚 Read a launch story to make your robot fly!</button>':''}
      <p class="center" style="margin:4px 0 2px;font-family:var(--title);font-size:19px" id="robotmsg">${robotMsg(next)}</p>
    </section>
    <section>
-     ${S.timerMin?`<div class="panel charge"><h2>⚡ Today's charge</h2>
+     ${S.timerMin?`<div class="panel charge"><h2>⛽ Rocket fuel <span class="fuelnote">(the green bar)</span></h2>
        <div class="cbar"><span id="chargebar" style="width:0%"></span></div>
-       ${storyNeeded()?`<button class="btn go storybtn" data-story="1">📚 Final mission: read a story to fill your charge!</button>`:''}
-       <p class="hint" style="color:var(--ink)">${storyNeeded()?`You played all ${S.timerMin} minutes! Read one little book to finish charging and get your mystery prize.`:PL().full?`Fully charged today! 🎉 ${(S.streak&&S.streak.n>=2)?`🔥 ${S.streak.n} days in a row.`:''}`:`${Math.floor(PL().used/60e3)} of ${S.timerMin} minutes. Play missions to charge your robot: +1 gear at each lightning bolt. When the time is up, read a story to fill it and win a <b>mystery prize</b>!${(S.streak&&S.streak.n>=1&&S.streak.last!==dayKey())?` 🔥 Keep your ${S.streak.n}-day streak going!`:''}`}</p>
-       ${PL().full?`<button class="btn small" data-story="1">📚 Read another story</button>`:''}
-       <div class="shelf"><span class="shlab">🏆 Prize shelf (${(S.prizes||[]).length}/${PRIZES.length}):</span>${(S.prizes||[]).length?(S.prizes||[]).map(x=>`<span class="prize" title="${esc(x)}">${x.split(' ')[0]}</span>`).join(''):'<span class="hint">Fill the charge to win your first prize!</span>'}</div>
+       ${storyNeeded()?`<button class="btn go storybtn" data-story="1">📚 Final mission: read a story to fill your fuel!</button>`:''}
+       <p class="hint" style="color:var(--ink)">${storyNeeded()?`You played all ${S.timerMin} minutes! Read one little book to finish charging and get your mystery prize.`:PL().full?`Fuel tank full today! 🎉 ${(S.streak&&S.streak.n>=2)?`🔥 ${S.streak.n} days in a row. `:''}${robotDone()?'':'Spend your gears to finish your robot. It flies as soon as the last part is on!'}`:`${Math.floor(PL().used/60e3)} of ${S.timerMin} minutes. <b>The green bar is your robot's fuel.</b> Your robot can only fly when it is full! Play missions to fill it: +1 gear at each lightning bolt. When the time is up, read a story to top it off and win a <b>mystery prize</b>!${(S.streak&&S.streak.n>=1&&S.streak.last!==dayKey())?` 🔥 Keep your ${S.streak.n}-day streak going!`:''}`}</p>
+       ${PL().full?`<div class="row" style="margin-top:8px"><button class="btn small" data-story="1">📚 Read another story</button><button class="btn small teal" id="closeday">🌙 Close the workshop for today</button></div>`:''}
+       <div class="shelf"><span class="shlab">🏆 Prize shelf (${(S.prizes||[]).length}/${PRIZES.length}):</span>${(S.prizes||[]).length?(S.prizes||[]).map(x=>`<span class="prize" title="${esc(x)}">${x.split(' ')[0]}</span>`).join(''):'<span class="hint">Fill the fuel bar to win your first prize!</span>'}</div>
      </div>`:''}
-     <div class="panel"><h2>🚀 Missions</h2>
+     ${fuelFull()?'':`<div class="panel"><h2>🚀 Missions</h2>
        <div class="missions">${MISSIONS.filter(m=>m.id!=='books'||!S.timerMin).map(m=>`<button class="mbtn" data-m="${m.id}">${today.includes(m.id)?'<span class="today">Today</span>':''}<span class="ic">${m.ic}</span><span><span class="nm">${m.name}</span><span class="lv">Level ${S.levels[m.id]}</span></span></button>`).join('')}</div>
-     </div>
+     </div>`}
      <div class="panel"><h2>⚙️ Build parts</h2>
        <div class="parts">${PARTS.map(p=>{
           const done=S.built.includes(p.id), blocked=p.need&&!S.built.includes(p.need), poor=!done&&S.gears<p.cost;
@@ -821,7 +852,7 @@ function home(){
        <div class="paints">${PAINTS.map(p=>{const own=S.paints.includes(p.id);
           return `<button class="paint ${S.paint===p.id?'on':''}" style="background:${p.c}" data-paint="${p.id}" aria-label="${p.name} paint${own?'':', '+p.cost+' gears'}">${own?'':`<span class="lk">${p.cost}⚙️</span>`}</button>`;}).join('')}</div>
      </div>
-     <div class="toprow"><button class="btn" id="gu">👪 For grown-ups</button>${robotDone()&&S.flew?'<button class="btn teal" id="newbot">🤖 Start a new robot</button>':''}</div>
+     <div class="toprow"><button class="btn" id="gu">👪 For grown-ups</button>${!S.timerMin&&robotDone()&&S.flew?'<button class="btn teal" id="newbot">🤖 Start a new robot</button>':''}</div>
    </section></div>`;
   app.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>startMission(b.dataset.m));
   app.querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>startMission('books'));
@@ -829,13 +860,16 @@ function home(){
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>build(b.dataset.part));
   app.querySelectorAll('[data-paint]').forEach(b=>b.onclick=()=>paint(b.dataset.paint));
   $('#gu').onclick=grownups;
-  { const fh=$('#flyhome'); if(fh) fh.onclick=()=>flightShow(()=>{ if(canFly()&&!S.flew){ S.flew=true; save(); } if(SCREEN==='home') home(); }); }
+  { const fh=$('#flyhome'); if(fh) fh.onclick=()=>flightShow(()=>{ if(canFly()&&!S.flew){ S.flew=true; save(); } if(fuelFull()) closeDay(); else if(SCREEN==='home') home(); }); }
+  { const cd=$('#closeday'); if(cd) cd.onclick=closeDay; }
   const nb=$('#newbot'); if(nb) nb.onclick=newRobot;
   setGears();
   window.scrollTo(0,0);
 }
 function robotMsg(next){
-  if(!next){ if(S.flew) return '🚀 Your robot flew! Paint it, or start a new robot.'; return canFly() ? '🎉 Ready for launch! Tap 🚀 to watch it fly!' : '🎉 Your robot is complete! Read a launch story to make it fly! 📚'; }
+  if(!next){ if(S.flew) return S.timerMin?'🚀 Your robot flew! Close the workshop, and tomorrow starts a new robot.':'🚀 Your robot flew! Paint it, or start a new robot.';
+    if(canFly()) return '🎉 The fuel tank is full! Tap 🚀 to fly!';
+    return S.timerMin ? '🎉 Your robot is built! Fill the green fuel bar to make it fly! ⛽' : '🎉 Your robot is complete! Read a launch story to make it fly! 📚'; }
   return S.gears>=next.cost ? `You have enough gears for the ${next.name.toLowerCase()}! Tap it.` : `Play a mission to earn gears. Next part: ${next.name} (${next.cost} ⚙️).`;
 }
 function build(id){
@@ -847,7 +881,10 @@ function build(id){
   home();
   const el = document.querySelector(`#robotbox [data-part="${id}"]`); if(el) el.classList.add('pop');
   SFX.built(); setGears(true);
-  if(robotDone()){ confetti(); talk('Wow! Your robot is complete! Now read a launch story, and your robot will blast off!'); }
+  if(robotDone()){ confetti();
+    if(canFly()){ talk('Your robot is complete, and the fuel tank is full! Blast off!'); setTimeout(()=>{ if(SCREEN==='home') flightShow(()=>{ S.flew=true; save(); closeDay(); }); },2600); }
+    else if(S.timerMin) talk('Wow! Your robot is complete! Fill the green fuel bar, and it will fly!');
+    else talk('Wow! Your robot is complete! Now read a launch story, and your robot will blast off!'); }
   else talk(rnd([`Click, clack! The ${p.name.toLowerCase()} is built!`,`Beep boop! New ${p.name.toLowerCase()}!`,`Nice building! The ${p.name.toLowerCase()} is on.`]));
 }
 function paint(id){
@@ -886,8 +923,8 @@ function updBatt(){
   const story=p.tf&&!p.full, shown=story?0.95:(p.full?1:Math.min(f,0.99));
   b.className='batt'+(p.full?' full':f>=.66?' hi':f>=.33?' mid':'');
   $('#battfill').style.width=Math.round(shown*100)+'%';
-  $('#battn').textContent = p.full ? 'Charged!' : story ? '📚 Story!' : `${Math.floor(p.used/60e3)}/${S.timerMin} min`;
-  b.setAttribute('aria-label',`Robot charge: ${Math.floor(p.used/60e3)} of ${S.timerMin} minutes`);
+  $('#battn').textContent = p.full ? '⛽ Full!' : story ? '📚 Story!' : `⛽ ${Math.floor(p.used/60e3)}/${S.timerMin}`;
+  b.setAttribute('aria-label',`Robot fuel: ${Math.floor(p.used/60e3)} of ${S.timerMin} minutes`);
   const hp=$('#chargebar'); if(hp) hp.style.width=Math.round(shown*100)+'%';
 }
 setInterval(()=>{
@@ -896,9 +933,9 @@ setInterval(()=>{
   const p=PL(); if(p.full||p.tf){ updBatt(); return; }
   p.used+=1000;
   const f=p.used/goalMs();
-  if(f>=1/3 && !p.m1){ p.m1=1; S.gears+=1; setGears(true); pendingCheer='Zap! My battery is one third charged. Plus one gear!'; toast('⚡ 1/3 charged! +1 ⚙️'); }
-  if(f>=2/3 && !p.m2){ p.m2=1; S.gears+=1; setGears(true); pendingCheer='Zap zap! Two thirds charged. Plus one gear! Keep going!'; toast('⚡⚡ 2/3 charged! +1 ⚙️'); }
-  if(f>=1 && !p.tf){ p.tf=1; save(); if(G&&G.id!=='books') pendingStory=true; toast('🔋 Almost charged! Last step: read a story 📚'); }
+  if(f>=1/3 && !p.m1){ p.m1=1; S.gears+=1; setGears(true); pendingCheer='Glug glug! My fuel tank is one third full. Plus one gear!'; toast('⛽ Fuel 1/3 full! +1 ⚙️'); }
+  if(f>=2/3 && !p.m2){ p.m2=1; S.gears+=1; setGears(true); pendingCheer='Glug glug! Two thirds full. Plus one gear! Keep going!'; toast('⛽ Fuel 2/3 full! +1 ⚙️'); }
+  if(f>=1 && !p.tf){ p.tf=1; save(); if(G&&G.id!=='books') pendingStory=true; toast('⛽ Almost full! Last step: read a story 📚'); }
   if(p.used%10000===0) save();
   updBatt();
 },1000);
@@ -991,12 +1028,12 @@ function storyCall(cont){
   const ov=document.createElement('div'); ov.className='overlay';
   ov.innerHTML=`<div class="charged">
     <div class="bigbolt" aria-hidden="true">🔋📚</div>
-    <h2>Almost charged!</h2>
+    <h2>Almost full!</h2>
     <p>You played all ${S.timerMin} minutes. Super builder!</p>
-    <p>Last step: read a little book to fill your battery and open your <b>mystery prize</b>!</p>
+    <p>Last step: read a little book to fill your fuel tank and open your <b>mystery prize</b>!</p>
     <div class="row" style="margin-top:12px"><button class="btn go" id="sgo">📚 Read a story now</button><button class="btn" id="slater">Finish this mission first</button></div></div>`;
   document.body.appendChild(ov);
-  talk([`You played all ${S.timerMin} minutes! Last step: read a story to fill my battery and get your mystery prize!`]);
+  talk([`You played all ${S.timerMin} minutes! Last step: read a story to fill my fuel tank and get your mystery prize!`]);
   ov.querySelector('#sgo').onclick=()=>{ ov.remove(); hush(); G=null; startMission('books'); };
   ov.querySelector('#slater').onclick=()=>{ ov.remove(); hush(); cont&&cont(); };
 }
@@ -1007,20 +1044,21 @@ function chargedCard(info,cont){
   ov.innerHTML=`<div class="charged">
     ${canFly()?`<div class="flysky" aria-hidden="true"><span class="zip" style="left:12%">✨</span><span class="zip" style="left:80%;animation-delay:.5s">⭐</span><span class="zip" style="left:30%;animation-delay:1s">✨</span>
       <div class="flybot">${robotSVG().replace('<rect width="320" height="380" fill="url(#bg)"/>','')}<span class="thrust">🔥</span></div></div>`:'<div class="bigbolt" aria-hidden="true">🤖⚡</div>'}
-    <h2>FULLY CHARGED!</h2>
-    <p class="streak" style="margin-top:0">${canFly()?'Your robot can FLY! 🚀':`Build ${PARTS.length-S.built.length} more part${PARTS.length-S.built.length>1?'s':''} and read a launch story, then your robot can fly! 🔧`}</p>
+    <h2>FUEL TANK FULL!</h2>
+    <p class="streak" style="margin-top:0">${canFly()?'Your robot can FLY! 🚀':`Build ${PARTS.length-S.built.length} more part${PARTS.length-S.built.length>1?'s':''} with your gears, and your robot can fly! 🔧`}</p>
     <p>You played all ${S.timerMin} minutes and read a story today. Super builder!</p>
     <p class="earned">+${info.bonus} ⚙️${info.sb?` <span class="small">(includes +${info.sb} streak bonus)</span>`:''}</p>
     ${info.prize?`<div class="capsule"><button class="cap" id="cap" aria-label="Open the mystery capsule">🎁</button><p id="capt">Tap the mystery capsule!</p></div>`:'<p>You have every prize! Amazing!</p>'}
     ${info.streak>=2?`<p class="streak">🔥 ${info.streak} days in a row!</p>`:''}
-    <div class="row" style="margin-top:12px"><button class="btn go" id="keep">Keep building ▶</button>${canFly()?'<button class="btn flyagain" id="flyagain">🚀 Fly again!</button>':''}</div></div>`;
+    <div class="row" style="margin-top:12px"><button class="btn go" id="keep">${canFly()?'🌙 Close the workshop':'🛠️ Build with my gears ▶'}</button>${canFly()?'<button class="btn flyagain" id="flyagain">🚀 Fly again!</button>':''}</div></div>`;
   document.body.appendChild(ov);
   const cap=ov.querySelector('#cap');
-  const say=[`Fully charged! ${canFly()?'Look, I can fly! ':''}You played all ${S.timerMin} minutes and read a story. Here are ${info.bonus} gears!`];
+  const say=[`My fuel tank is full! ${canFly()?'Look, I can fly! ':''}You played all ${S.timerMin} minutes and read a story. Here are ${info.bonus} gears!`];
+  if(!canFly()) say.push(robotDone()?'':'Use your gears to finish me, and I can fly!');
   if(info.streak>=2) say.push(`${info.streak} days in a row! Awesome!`);
   if(cap){ say.push('Tap the mystery capsule!'); cap.onclick=()=>{ if(cap.dataset.open) return; cap.dataset.open=1; cap.classList.add('open'); SFX.ok();
       setTimeout(()=>{ cap.textContent=info.prize.split(' ')[0]; ov.querySelector('#capt').textContent=`You got the ${info.prize.split(' ').slice(1).join(' ')}! It is on your prize shelf.`; talk([`You got the ${info.prize.split(' ').slice(1).join(' ')}! It goes on your prize shelf.`]); },500); }; }
-  ov.querySelector('#keep').onclick=()=>{ ov.remove(); setGears(true); updBatt(); if(cont) cont(); };
+  ov.querySelector('#keep').onclick=()=>{ ov.remove(); setGears(true); updBatt(); if(canFly()&&S.timerMin){ G=null; closeDay(); return; } if(cont) cont(); else if(!G) home(); };
   { const fa=ov.querySelector('#flyagain'); if(fa) fa.onclick=()=>flightShow(); }
   talk(say);
 }
@@ -1341,8 +1379,8 @@ function roundDone(sayList, opts){
   opts=opts||{};
   sayList=sayList||[];
   if(pendingCheer){ sayList=sayList.concat([pendingCheer]); pendingCheer=null; }
-  if(pendingFull) sayList=sayList.concat(['My battery is full! Tap next for a surprise!']);
-  else if(pendingStory && G.id!=='books' && storyNeeded()) sayList=sayList.concat(['My battery is almost full! Tap next.']);
+  if(pendingFull) sayList=sayList.concat(['My fuel tank is full! Tap next for a surprise!']);
+  else if(pendingStory && G.id!=='books' && storyNeeded()) sayList=sayList.concat(['My fuel tank is almost full! Tap next.']);
   G.locked=true;
   const gain = opts.gain!=null ? opts.gain : (G.revealed?0:(G.tries===0?2:1));
   const first = opts.first!=null ? opts.first : (!G.revealed && G.tries===0);
@@ -1377,7 +1415,7 @@ function finish(){
   S.stats[id].missions=(S.stats[id].missions||0)+1;
   let launchNow=false;
   if(id==='books' && launchNeeded()){ S.launched=true; launchNow=true; say+=' Your robot is ready for launch!'; }
-  if(id==='books' && storyNeeded()){ const p=PL(); p.full=1; pendingFull=awardFull(); say+=' Your battery is full!'; }
+  if(id==='books' && storyNeeded()){ const p=PL(); p.full=1; pendingFull=awardFull(); say+=' Your fuel tank is full!'; }
   save();
   const needStory=storyNeeded(), needLaunch=launchNeeded();
   const earned=G.earned, name=G.m.name;
@@ -1385,10 +1423,10 @@ function finish(){
   const app=$('#app');
   app.innerHTML=`<div class="stage finish"><div class="big">🏆</div><h2>Mission complete!</h2>
     <p class="earned">+${earned} ⚙️</p><p>${esc(name)}: ${f} of 6 on the first try.</p><p>${esc(change)}</p>
-    ${needStory||needLaunch?`<button class="btn go storybtn" id="tostory">${needStory?'📚 Final mission: read a story to fill your charge!':'📚 Read a launch story to make your robot fly!'}</button>`:''}
+    ${needStory||needLaunch?`<button class="btn go storybtn" id="tostory">${needStory?'📚 Final mission: read a story to fill your fuel!':'📚 Read a launch story to make your robot fly!'}</button>`:''}
     <div class="row" style="margin-top:16px"><button class="btn ${needStory||needLaunch?'':'go'}" id="tobuild">🛠️ Build my robot</button><button class="btn" id="again">🔁 Play again</button></div></div>`;
   $('#tobuild').onclick=home; $('#again').onclick=()=>startMission(id);
-  if(needStory||needLaunch){ $('#tostory').onclick=()=>startMission('books'); say+= needStory?' Now read a story to fill my battery!':' Now read a launch story so I can fly!'; }
+  if(needStory||needLaunch){ $('#tostory').onclick=()=>startMission('books'); say+= needStory?' Now read a story to fill my fuel tank!':' Now read a launch story so I can fly!'; }
   confetti(); SFX.built();
   talk([`Mission complete! You earned ${earned} gears.`, say]);
   if(pendingFull){ const info=pendingFull; pendingFull=null; setTimeout(()=>{ if(!G) showCharged(info); else pendingFull=info; },2500); }
@@ -2104,7 +2142,7 @@ function grownups(){
      <li>Wait 5 seconds before you help. He needs extra time to find his words.</li>
      <li>Help with a hint, not the answer: “Say it slowly,” “Tap your arm for each sound,” “Say it back first.”</li>
      <li>Mistakes cost nothing. After two tries the game shows the answer and moves on.</li>
-     <li>The robot charges while he plays missions. The timer only counts while a mission is open and he is tapping, so leaving it idle does not count. He gets +1 gear at one third and two thirds. When the minutes are done, the last step is <b>Story Shelf</b>: he reads one little book out loud, then gets +5 gears, a mystery prize and a streak bonus for days in a row. Story Shelf is not in the mission list while the charge goal is on; it opens as the final mission. A finished robot also needs a <b>launch story</b>: after the last part goes on, he reads one book, then his robot blasts off. Nothing locks; he can keep playing after it is full. If the charge goal is Off, Story Shelf shows as a normal mission.</li>
+     <li>The robot charges while he plays missions. The timer only counts while a mission is open and he is tapping, so leaving it idle does not count. He gets +1 gear at one third and two thirds. When the minutes are done, the last step is <b>Story Shelf</b>: he reads one little book out loud, then gets +5 gears, a mystery prize and a streak bonus for days in a row. Story Shelf is not in the mission list while the charge goal is on; it opens as the final mission. The green bar is the robot's <b>fuel</b>: a finished robot can only fly once the fuel is full. When it is full, missions close and he can spend his gears on parts. If the robot is finished, it flies, and the workshop closes for the day. Tomorrow starts a new robot with an empty fuel bar. If the robot is not finished yet, he builds with his gears, then taps “Close the workshop.” If you want more play on a closed day, use “Open the workshop again today” here. If the charge goal is Off, Story Shelf shows as a normal mission.</li>
      <li>🎤 Robot ears: at each “say it” step the robot listens with the microphone. In Memory Train he must say the order back before the cars unlock, and in Sound Bricks he says the word slowly before dropping bricks. Each time the robot hears him he gets a +1 talking bonus. If the mic misses him, tap “👪 He said it.” The first time, Safari asks to use the microphone: tap Allow.</li>
      <li>Stop while he is still having fun. If he says “sheesh,” smile and take a short break.</li>
     </ul>
@@ -2112,7 +2150,7 @@ function grownups(){
    <div class="panel"><h3>Settings</h3>
     <div class="setting"><label for="rate">Robot speech speed: <b id="ratev">${S.rate.toFixed(2)}</b></label><input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${S.rate}"><button class="btn small" id="trate">🔊 Test</button></div>
     <div class="setting"><label>Memory Train: show the words on screen</label><button class="btn small toggle ${S.showWords?'on':''}" id="tw">${S.showWords?'On':'Off'}</button></div>
-    <div class="setting"><label>Daily charge goal (mission minutes): <b>${S.timerMin?S.timerMin+' min':'Off'}</b>${S.timerMin?` <span class="hint">· today ${Math.floor(PL().used/60e3)} min${PL().full?', goal reached':''}; streak ${(S.streak&&S.streak.n)||0} days; prizes ${(S.prizes||[]).length}</span>`:''}</label><div class="lvpick">${[0,10,15,20,30].map(m=>`<button class="btn small ${S.timerMin===m?'on':''}" data-tm="${m}">${m?m:'Off'}</button>`).join('')}</div></div>
+    <div class="setting"><label>Daily charge goal (mission minutes): <b>${S.timerMin?S.timerMin+' min':'Off'}</b>${S.timerMin?` <span class="hint">· today ${Math.floor(PL().used/60e3)} min${PL().full?', goal reached':''}; streak ${(S.streak&&S.streak.n)||0} days; prizes ${(S.prizes||[]).length}</span>`:''}</label><div class="lvpick">${[0,10,15,20,30].map(m=>`<button class="btn small ${S.timerMin===m?'on':''}" data-tm="${m}">${m?m:'Off'}</button>`).join('')}</div>${isClosed()?'<button class="btn small" id="reopen">🔓 Open the workshop again today</button>':''}</div>
     <div class="setting"><label>🎤 Robot ears (microphone): <b>${{off:'Off',listen:'Listen for talking',words:'Listen + write down words'}[S.ears||'listen']}</b><br><span class="hint">Listen: the iPad only checks that he is talking. Nothing is recorded or sent anywhere. Listen + words: uses the iPad's speech recognition (Apple may process the audio), and the words it heard go into the progress report on this iPad. Recognition of children's speech is often wrong, so treat the words as a rough guide. Read-along always follows his voice word by word, even on + Words, because recognition often misses a child reading one word at a time.</span></label><div class="lvpick">${[['off','Off'],['listen','Listen'],['words','+ Words']].map(([k,l])=>`<button class="btn small ${(S.ears||'listen')===k?'on':''}" data-ears="${k}">${l}</button>`).join('')}</div></div>
     <p class="hint">🎤 The iPad may ask “Allow microphone?” once each time the game is opened. That is Apple’s rule for Home Screen web apps. The game asks when a mission starts, so be nearby to tap <b>Allow</b>. If he taps Don’t Allow, tap <b>🎤 Turn on robot ears</b> in the game. To skip the extra speech-recognition question, keep this on <b>Listen</b>.</p>
     ${micBlocked?`<p class="hint" style="color:var(--warm)">⚠️ The microphone is blocked, so talking checks are paused. On the iPad: in Safari tap <b>aA</b> (or the page menu) → <b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>, then reload. If you open the game from the Home Screen icon (no address bar), use iPad <b>Settings → Apps → Safari → Microphone → Allow</b>.</p>`:''}
@@ -2158,6 +2196,7 @@ function grownups(){
   app.querySelectorAll('[data-ears]').forEach(b=>b.onclick=()=>{ S.ears=b.dataset.ears; micBlocked=false; if(S.ears==='off') releaseMic(); save(); grownups(); });
   { const mt=$('#mictest'); if(mt){ const bx=earsBox(mt,{say:'Say “hello robot!”',skipLabel:'Skip'}); const go=document.createElement('button'); go.className='btn small blue'; go.textContent='🎤 Start test'; go.onclick=()=>{ ac(); go.remove(); getMic().then(()=>bx.start(),()=>bx.start()); }; mt.prepend(go); } }
   app.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{ S.timerMin=+b.dataset.tm; save(); updBatt(); grownups(); });
+  { const ro=$('#reopen'); if(ro) ro.onclick=()=>{ S.openDay=dayKey(); save(); toast('The workshop is open again for the rest of today.'); grownups(); }; }
   app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ const [id,l]=b.dataset.lv.split(':'); S.levels[id]=+l; save(); grownups(); });
   let armed=false, armT;
   $('#erase').onclick=()=>{
@@ -2173,7 +2212,7 @@ function grownups(){
 /* ================= START ================= */
 load();
 home();
-if(S.earCheck!==false && micWanted()) earsCheck();
+if(S.earCheck!==false && micWanted() && !isClosed()) earsCheck();
 window.__RW = {readAlongTest:(h,s)=>readAlong(h,s,{}), newRobot, robotDone, canFly, MODELS, setParts, flightShow, storyNeeded, BOOKS, HEART, earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
 }
 </script>
