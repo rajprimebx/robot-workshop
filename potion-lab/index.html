@@ -261,10 +261,10 @@ function freshRoom(){return {lvl:1,strong:0,rough:0,att:0,first:0,hints:0,worked
 function fresh(){const rooms={};LR.forEach(r=>rooms[r]=freshRoom());
  return {v:1,familiar:null,coins:0,hat:null,hats:[],color:'green',colors:['green'],book:{},brewed:0,rooms,
   mix:{att:0,first:0,rounds:0},pre:{qT:0,qOk:0,nT:0,nOk:0},hints:0,worked:0,explains:0,draws:0,sty:{t:0,ok:0},daily:{},missed:[],review:[],
-  rush:{best:0,scores:[]},set:{goal:15,rate:0.85,mic:true,rush:true,sayCheck:'mic'},unlockDay:null};}
+  rush:{best:0,scores:[]},set:{goal:20,rate:0.85,mic:true,rush:true,sayCheck:'mic',sens:'normal',earCheck:true},unlockDay:null};}
 let S=fresh();
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return;const o=JSON.parse(raw);const f=fresh();
-  S=Object.assign(f,o);S.set=Object.assign(fresh().set,o.set||{});S.pre=Object.assign(fresh().pre,o.pre||{});S.mix=Object.assign(fresh().mix,o.mix||{});S.rush=Object.assign(fresh().rush,o.rush||{});
+  S=Object.assign(f,o);S.set=Object.assign(fresh().set,o.set||{});if(S.set.goal===15&&!S.d20)S.set.goal=20;S.d20=true;S.pre=Object.assign(fresh().pre,o.pre||{});S.mix=Object.assign(fresh().mix,o.mix||{});S.rush=Object.assign(fresh().rush,o.rush||{});
   LR.forEach(r=>{S.rooms[r]=Object.assign(freshRoom(),(o.rooms||{})[r]||{});});
   ['daily','book'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={};});
   ['missed','review','hats','colors'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=k==='colors'?['green']:[];});
@@ -738,10 +738,25 @@ function styDone(p){RS.pre=RS.preNext;RS.preNext=null;const pt=document.getEleme
  if(RS.pre==='nums'){if(pt)pt.outerHTML=promptHTML(p);document.getElementById('ans').innerHTML=answerHTML(p);bubble('Now tap only the numbers you need. One number is extra!');return;}
  const v=document.getElementById('vis');let h=V(p.vis)||V(p.postVis);if(h&&p.invite)h=DRAWBTN;if(v){v.style.display=h?'':'none';v.innerHTML=h||'';}
  document.getElementById('ans').innerHTML=answerHTML(p);bubble('Now solve it!');}
+/* ---------- Lab ears check: when the lab opens, a big button tests the mic, like the Robot Workshop ---------- */
+let EARNEXT=null;
+function earsCheck(next){EARNEXT=next;busy=true;
+ ov(`<div style="font-size:70px">🧪🎤</div><h2>Lab ears check</h2><button class="btn go test" id="ckgo" data-a="ckgo" data-free="1" style="font-size:26px;line-height:1.25">🎤 Tap me, then say<br>"Hello Potion Lab!"</button><div class="smeter" style="width:100%"><i id="ckbar"></i></div><p id="ckmic">🎤 Microphone: not tested yet</p><p id="ckhelp" style="font-size:18px">👪 Grown-up: if the iPad asks to use the microphone, tap <b>Allow</b>.</p><button class="btn small ghost" style="color:#777" data-a="ckskip" data-free="1">Skip the check</button>`);
+ say('Lab ears check! Tap the green button, then say, hello Potion Lab!');}
+function earsClose(how){S.checks=(S.checks||[]).concat({t:NOW(),how}).slice(-60);save();stopMic();busy=false;closeOv();const n=EARNEXT;EARNEXT=null;if(n)n();}
+async function earsRun(){const b=document.getElementById('ckgo'),li=document.getElementById('ckmic'),help=document.getElementById('ckhelp');if(!b||b.disabled)return;b.disabled=true;hush();
+ let an;try{an=await openMic();}catch(e){b.disabled=false;b.innerHTML='🎤 Tap to try again';li.textContent='🎤 Microphone: ❌ blocked';help.innerHTML='The microphone is blocked. Tap the button and choose <b>Allow</b>. If the iPad does not ask: <b>Settings → Apps → Safari → Microphone → Allow</b>, then close and reopen the lab.';return;}
+ b.innerHTML='👂 Listening…<br>Say "Hello Potion Lab!"';const buf=new Float32Array(an.fftSize),gate=voiceGate(),t0=performance.now();let voice=0,last=t0;
+ const ok=await new Promise(res=>{MICS.iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++)q+=buf[i]*buf[i];const rms=Math.sqrt(q/buf.length),now=performance.now(),dt=now-last;last=now;const th=gate(rms);
+  const bar=document.getElementById('ckbar');if(bar)bar.style.width=Math.min(100,rms/0.08*100)+'%';if(now-t0<150)return;if(rms>th)voice+=dt;if(voice>=350){stopMic();res(true);}else if(now-t0>7000){stopMic();res(false);}},50);});
+ const bar=document.getElementById('ckbar');if(bar)bar.style.width='0%';b.disabled=false;
+ if(ok){li.textContent='🎤 Microphone: ✅ working! I heard you.';b.classList.add('hidden');help.textContent='All set! The lab can hear you.';SFX.chime();await sayP('I heard you! The lab can hear you. Let\'s brew!');earsClose('ok');}
+ else{li.textContent='🎤 Microphone: on, but I did not hear you';b.innerHTML='🎤 Tap and say it LOUD!';help.innerHTML='Say it a little louder, close to the iPad. If it still misses him, a grown-up can set <b>Mic sensitivity</b> to High in 👪 Grown-ups.';say('I did not hear you. Tap and say it loud!');}}
+
 /* ---------- Say-it check: listens for his voice before moving on ---------- */
 let MICFAIL=false;
 function sayStat(k){S.sayc=S.sayc||{h1:0,h2:0,tap:0,t:0};S.sayc.t++;S.sayc[k]++;save();}
-function sayBox(host,words){const d=document.createElement('div');d.className='saybox';d.innerHTML=`<div class="srow"><div class="sring" id="sring">🎤</div><div style="flex:1"><div id="smsg" class="smsg">Your turn! Say it out loud.</div><div class="smeter"><i id="smeter"></i></div></div></div>${words?`<div class="bridge" id="swords">${words.map(w=>`<span>${esc(w)}</span>`).join(' ')}</div>`:''}<div class="row"><button class="btn ghost small" style="color:#555" data-a="sayagain" data-free="1">🔊 Hear it again</button><button class="btn go hidden" id="stap" data-a="saytap" data-free="1">🗣️ I said it!</button></div>`;host.appendChild(d);return d;}
+function sayBox(host,words){const d=document.createElement('div');d.className='saybox';d.innerHTML=`<div class="srow"><div class="sring" id="sring">🎤</div><div style="flex:1"><div id="smsg" class="smsg">Your turn! Say it out loud.</div><div class="smeter"><i id="smeter"></i></div></div></div>${words?`<div class="bridge" id="swords">${words.map(w=>`<span>${esc(w)}</span>`).join(' ')}</div>`:''}<div class="row"><button class="btn ghost small" style="color:#555" data-a="sayagain" data-free="1">🔊 Hear it again</button><button class="btn go small hidden" id="smic" data-a="micon" data-free="1">🎤 Turn on the mic</button><button class="btn go hidden" id="stap" data-a="saytap" data-free="1">🗣️ I said it!</button></div>`;host.appendChild(d);return d;}
 let SAYC=null;
 function sayCheck(host,text,sayText){const mode=S.set.sayCheck||'mic';if(mode==='off'||!host)return Promise.resolve('off');
  const words=strip(text).split(/\s+/).filter(Boolean);
@@ -749,27 +764,40 @@ function sayCheck(host,text,sayText){const mode=S.set.sayCheck||'mic';if(mode===
   try{box.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}
   const C=SAYC={tries:0,done:false,sayText,res,box,sp};
   const msg=t=>{const m=box.querySelector('#smsg');if(m)m.textContent=t;};
-  const finish=k=>{if(C.done)return;C.done=true;stopMic();SAYC=null;sp.forEach(x=>x.classList.add('on'));if(k!=='skip')sayStat(k);
+  const finish=k=>{if(C.done)return;C.done=true;stopMic();SAYC=null;{const b=box.querySelector('#stap');if(b&&k!=='tap')b.classList.add('hidden');}sp.forEach(x=>x.classList.add('on'));if(k!=='skip')sayStat(k);
    if(k==='h1'||k==='h2'){SFX.chime();msg('🎉 I heard you! Great job saying it!');const r=box.querySelector('#sring');if(r){r.textContent='✅';r.style.boxShadow='0 0 0 10px rgba(126,224,129,.5)';}sayP(pick(['I heard you! Great job!','Yes! I heard you say it!','Great talking!'])).then(()=>res(k));}
    else res(k);};
   C.finish=finish;
+  const blocked=()=>{C.blocked=true;msg('The microphone is off. 👪 Grown-up: tap "Turn on the mic" and choose Allow.');const b=box.querySelector('#smic');if(b)b.classList.remove('hidden');const t=box.querySelector('#stap');if(t){t.classList.remove('hidden');setTimeout(()=>{if(!C.done&&C.blocked){t.disabled=false;t.style.filter='';t.style.opacity='';t.innerHTML='🗣️ I said it!';}},Math.max(2500,words.length*500));}C.tap=()=>finish('tap');};
+  C.retryMic=()=>{const b=box.querySelector('#smic');getMic().then(()=>{C.blocked=false;if(b)b.classList.add('hidden');C.tries=0;attempt();},()=>{msg('Still off. On the iPad: Settings, Apps, Safari, Microphone, Allow. Then reopen the lab.');});};
   const tapMode=(why)=>{C.tapping=true;msg(why||'Say it out loud, then tap the green button.');const b=box.querySelector('#stap');if(!b)return;b.disabled=true;b.classList.remove('hidden');setTimeout(()=>{b.disabled=false;},Math.max(1500,words.length*450));C.tap=()=>finish('tap');};
-  if(mode==='tap'||MICFAIL||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){tapMode();return;}
-  const need=Math.max(600,Math.min(2200,words.length*280));
+  if(mode==='tap'){tapMode();return;}
+  /* "I said it" shows greyed out from the start. It turns on only after 3 listening tries, so he can't skip, but a mic that misses him can't trap him either. */
+  {const b=box.querySelector('#stap');if(b){b.classList.remove('hidden');b.disabled=true;b.style.filter='grayscale(1)';b.style.opacity='.45';b.innerHTML='🗣️ I said it! <span style="font-size:15px">(after 3 tries)</span>';}C.tap=()=>finish('tap');}
+  const need=Math.max(500,Math.min(1400,words.length*170));
   const attempt=()=>{if(C.done)return;C.tries++;msg(C.tries===1?'Your turn! Say it out loud.':'Your turn again. Say it nice and loud!');sp.forEach(x=>x.classList.remove('on'));
-   const t0=performance.now();let amb=0,n=0,voice=0,last=t0;
+   const t0=performance.now();let voice=0,last=t0;const gate=voiceGate();
    openMic().then(an=>{if(C.done){stopMic();return;}const buf=new Float32Array(an.fftSize);
     MICS.iv=setInterval(()=>{if(C.done){stopMic();return;}an.getFloatTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++)q+=buf[i]*buf[i];const rms=Math.sqrt(q/buf.length),now=performance.now(),dt=now-last;last=now;
-     if(now-t0<400){amb+=rms;n++;return;}const th=Math.min(.05,Math.max(.015,(amb/Math.max(n,1))*2.5));const ring=box.querySelector('#sring');
+     const th=gate(rms);if(now-t0<150)return;const ring=box.querySelector('#sring');
      if(rms>th){voice+=dt;if(ring)ring.style.boxShadow=`0 0 0 ${Math.min(26,8+rms*260)}px rgba(126,224,129,.55)`;}else if(ring)ring.style.boxShadow='none';
      const f=Math.min(1,voice/need);const mt=box.querySelector('#smeter');if(mt)mt.style.width=(f*100)+'%';const k=Math.round(f*sp.length);sp.forEach((x,j)=>x.classList.toggle('on',j<k));
      if(voice>=need)return finish(C.tries===1?'h1':'h2');
-     if(now-t0>8000){stopMic();if(C.tries>=3)return tapMode("I couldn't hear you. Say it out loud, then tap the green button.");
+     if(now-t0>8000){stopMic();if(C.tries>=3){const b=box.querySelector('#stap');if(b){b.disabled=false;b.style.filter='';b.style.opacity='';b.innerHTML='🗣️ I said it!';}msg("I couldn't hear you. If you said it 3 times, tap \"I said it!\"");return;}
       msg("I didn't hear you. Listen, then say it out loud.");sayP("I didn't hear you. Listen, then say it out loud. "+sayText).then(ok=>{if(ok!==false)setTimeout(attempt,300);});}},60);
-   }).catch(()=>{MICFAIL=true;tapMode();});};
+   }).catch(()=>{MICFAIL=true;blocked();});};
   C.attempt=attempt;setTimeout(attempt,250);});}
-async function openMic(){stopMic();const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true}});
- const ctx=ac();if(!ctx){stream.getTracks().forEach(t=>t.stop());throw new Error('no audio');}if(ctx.state==='suspended'){try{await ctx.resume();}catch(e){}}
+/* One mic stream for the whole visit, like the Robot Workshop, so the iPad doesn't re-ask and the mic stays warm. Only loudness is measured; nothing is recorded. */
+let SHMIC=null,MICREQ=null;
+function getMic(){if(SHMIC&&SHMIC.getAudioTracks().some(t=>t.readyState==='live'))return Promise.resolve(SHMIC);if(MICREQ)return MICREQ;
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return Promise.reject(new Error('no mic'));
+ MICREQ=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(st=>{SHMIC=st;MICREQ=null;MICFAIL=false;return st;},e=>{MICREQ=null;MICFAIL=true;throw e;});return MICREQ;}
+function releaseMic(){if(SHMIC){try{SHMIC.getTracks().forEach(t=>t.stop());}catch(e){}SHMIC=null;}}
+/* Voice gate (same as the Robot Workshop): the noise floor drops fast in quiet and rises slowly, so talking right away can't raise the bar. */
+const SENS={low:{mul:3,min:0.014},normal:{mul:2.2,min:0.007},high:{mul:1.7,min:0.004}};
+function voiceGate(){let floor=null;return rms=>{if(floor===null)floor=Math.min(rms,0.015);if(rms<floor)floor=floor*0.6+rms*0.4;else floor+=(rms-floor)*0.006;const k=SENS[S.set.sens]||SENS.normal;return Math.max(k.min,floor*k.mul+0.003);};}
+async function openMic(){stopMic();const stream=await getMic();
+ const ctx=ac();if(!ctx)throw new Error('no audio');if(ctx.state==='suspended'){try{await ctx.resume();}catch(e){}}
  const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);MICS={stream,src,iv:null};return an;}
 function bridge(p){const vis=document.getElementById('vis');if(!vis||!p.sol)return Promise.resolve();const txt=strip(p.sol.text);if(!txt||txt.length>70)return Promise.resolve();
  if(vis.querySelector('[data-a="drawit"]')||!vis.innerHTML.trim())vis.innerHTML=V(p.postVis)||V(p.vis)||V(p.sol.vis)||'';vis.style.display='';
@@ -836,7 +864,7 @@ function xChoose(i){const X=XS;if(!X||X.done)return;const o=X.opts[i],cards=APP.
  el.disabled=true;el.classList.remove('sel');el.style.opacity='.35';const b=document.getElementById('xok');if(b)b.disabled=true;
  const ri=X.opts.findIndex(q=>q.ok);cards.forEach((c,j)=>{if(j!==ri)c.disabled=true;});const rc=cards[ri];if(rc)rc.classList.add('glow');
  say(`Let's look. ${X.opts[ri].c[1]}. ${X.why} Tap it.`);}
-function stopMic(){if(MICS){try{MICS.src&&MICS.src.disconnect();}catch(e){}try{MICS.stream.getTracks().forEach(t=>t.stop());}catch(e){}clearInterval(MICS.iv);MICS=null;}}
+function stopMic(){if(MICS){try{MICS.src&&MICS.src.disconnect();}catch(e){}clearInterval(MICS.iv);MICS=null;}}
 async function listen(end,isFin){try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
   if(isFin()){stream.getTracks().forEach(t=>t.stop());return;}
   const ctx=ac();if(!ctx){stream.getTracks().forEach(t=>t.stop());return;}
@@ -909,7 +937,7 @@ function report(){const L=[];const d=new Date(NOW());L.push(`Ajay's Potion Lab: 
  LR.forEach(r=>{const x=S.rooms[r];L.push(`- ${ROOMS[r].n}: level ${x.lvl}, ${pc(x.first,x.att)} first try (${x.first}/${x.att} problems, ${x.rounds} ${plural(x.rounds,'round')}), hints ${x.hints||0}, worked solutions ${x.worked||0}`);const lvs=Object.keys(x.lv).sort();if(lvs.length)L.push('    by level: '+lvs.map(l=>`L${l} ${pc(x.lv[l].f,x.lv[l].a)} of ${x.lv[l].a}`).join('; '));});
  L.push(`- Mixed Cauldron: ${pc(S.mix.first,S.mix.att)} first try (${S.mix.first}/${S.mix.att})`);
  L.push('',`Recipe Reader before-solving steps:`,`- Finding the question sentence: ${S.pre.qOk}/${S.pre.qT} first try (${pc(S.pre.qOk,S.pre.qT)})`,`- Picking only the needed numbers: ${S.pre.nOk}/${S.pre.nT} first try (${pc(S.pre.nOk,S.pre.nT)})`);
- {const c=S.sayc||{h1:0,h2:0,tap:0,t:0};L.push('',`Saying it out loud: ${c.t} times. Heard the first time: ${c.h1}. Heard after a reminder: ${c.h2}. Not heard, tapped the button instead: ${c.tap}. Check is set to: ${S.set.sayCheck||'mic'}${MICFAIL?' (microphone was blocked this session)':''}.`);}
+ {const c=S.sayc||{h1:0,h2:0,tap:0,t:0};L.push('',`Saying it out loud: ${c.t} times. Heard the first time: ${c.h1}. Heard after a reminder: ${c.h2}. Not heard after 3 tries, so he tapped "I said it": ${c.tap}. Grown-up confirmed (hold): ${c.gu||0}. Check is set to: ${S.set.sayCheck||'mic'}${MICFAIL?' (microphone was blocked this session)':''}.`);const ck=(S.checks||[]).slice(-10);L.push(`Ears checks when the lab opened (last ${ck.length}): working ${ck.filter(x=>x.how==='ok').length}, skipped ${ck.filter(x=>x.how==='skip').length}.`);}
  L.push('',`Hints used: ${S.hints}`,`Worked solutions shown: ${S.worked}`,`How-I-solved-it: ladder step ${S.explainLv||2} of 3 (1 hear it, 2 pick from 2, 3 pick from 3); picked right first try ${S.explains} of ${S.explainT||0}; hear-it rounds ${S.explainHear||0}`,`Wrong explanation picks he chooses most: ${Object.entries(S.xWrong||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,n])=>t+' ('+n+')').join(', ')||'none yet'}`,`"Draw it for me" used: ${S.draws||0}`,`Story type picked right first try (before solving word problems): ${(S.sty||{}).ok||0} of ${(S.sty||{}).t||0}`);
  L.push('','Minutes per day (last 7 days):');for(let k=6;k>=0;k--){const day=dayOf(NOW()-k*864e5);L.push(`- ${day}: ${Math.round((S.daily[day]||0)/60)} min`);}
  L.push('',`Brew Rush: best ${S.rush.best}; last scores: ${S.rush.scores.slice(-10).join(', ')||'none yet'}`);
@@ -920,6 +948,9 @@ function showGU(msg){SCREEN='gu';hush();const s=S.set;const sel=(c)=>c?' sel':''
  <h3>Daily goal</h3><div class="opt">${[0,10,15,20].map(g=>`<button class="btn small${sel(s.goal===g)}" data-a="setgoal" data-v="${g}">${g?g+' min':'Off'}</button>`).join('')}</div><div class="opt">Today so far: ${Math.round((S.daily[today()]||0)/60)} min${S.unlockDay===today()?' (unlocked for today)':''} <button class="btn small" data-a="unlock">Unlock today</button></div>
  <h3>Voice speed</h3><div class="opt">${[[.7,'Slow'],[.85,'Normal'],[1,'Faster']].map(([r,n])=>`<button class="btn small${sel(s.rate===r)}" data-a="rate" data-v="${r}">${n}</button>`).join('')}<button class="btn small" data-a="testvoice">🔊 Test</button></div>
  <h3>Say it out loud (after right answers and explanations)</h3><div class="opt"><button class="btn small${sel((s.sayCheck||'mic')==='mic')}" data-a="saycheck" data-v="mic">🎤 Listen for his voice</button><button class="btn small${sel(s.sayCheck==='tap')}" data-a="saycheck" data-v="tap">Tap "I said it"</button><button class="btn small${sel(s.sayCheck==='off')}" data-a="saycheck" data-v="off">Off</button></div>
+ <p style="font-size:16px">With 🎤 on, "I said it" stays greyed out until the lab has listened 3 times, so he can't skip. After 3 tries it turns on, so a mic that misses him can't trap him. The report shows how often that happens; if it's often, set Mic sensitivity to High.</p>
+ <h3>Mic sensitivity</h3><div class="opt">${['low','normal','high'].map(k=>`<button class="btn small${sel((s.sens||'normal')===k)}" data-a="sens" data-v="${k}">${{low:'Low',normal:'Normal',high:'High'}[k]}</button>`).join('')}</div><p style="font-size:16px">If it misses him when he talks, choose High. If it moves on by itself in a noisy room, choose Low.</p>
+ <h3>Ears check when the lab opens</h3><div class="opt"><button class="btn small${sel(s.earCheck!==false)}" data-a="earcheck" data-v="1">On</button><button class="btn small${sel(s.earCheck===false)}" data-a="earcheck" data-v="0">Off</button></div>
  <h3>Brew Rush (timed fluency)</h3><div class="opt"><button class="btn small${sel(s.rush)}" data-a="rushset" data-v="1">On</button><button class="btn small${sel(!s.rush)}" data-a="rushset" data-v="0">Off</button></div>
  <h3>Levels</h3>${LR.map(r=>`<div class="lvrow"><span class="nm">${ROOMS[r].i} ${ROOMS[r].n}</span><button class="btn small" data-a="lv" data-v="${r}|-1">−</button><span class="v">${S.rooms[r].lvl}</span><button class="btn small" data-a="lv" data-v="${r}|1">+</button></div>`).join('')}<div class="lvrow"><span class="nm">💬 How-I-solved-it step</span><button class="btn small" data-a="lv" data-v="explain|-1">−</button><span class="v">${S.explainLv||2}</span><button class="btn small" data-a="lv" data-v="explain|1">+</button></div>
  <h3>Progress report</h3><button class="btn gold" data-a="copy">📋 Copy report</button> <span id="cpm" style="font-weight:800"></span><pre id="rep">${esc(report())}</pre>
@@ -930,7 +961,7 @@ async function copyReport(){const t=report();let ok=false;try{if(navigator.clipb
 
 /* ---------- actions ---------- */
 const ACT={
- begin(){ac();say(' ',{sync:true});lastAct=NOW();if(!S.familiar)return showPick();showHome();},
+ begin(){ac();say(' ',{sync:true});lastAct=NOW();const go=()=>{if(!S.familiar)return showPick();showHome();};if((S.set.sayCheck||'mic')==='mic'&&S.set.earCheck!==false)return earsCheck(go);go();},
  pickfam(v){S.familiar=v;save();showHome(`Hi Ajay! I'm your ${FAMS[v].n.toLowerCase()}. Let's brew some potions together!`);},
  home(){if(RUSH){clearInterval(RUSH.iv);RUSH=null;}stopMic();closeOv();showHome();},
  room(v){startRound(v,false);},mix(){startRound('mix',true);},
@@ -959,8 +990,9 @@ const ACT={
  rate(v){S.set.rate=Number(v);save();showGU();},testvoice(){say('Hello Ajay! Let us brew a potion.');},
  mic(v){S.set.mic=v==='1';save();showGU();},
  saycheck(v){S.set.sayCheck=v;save();showGU();},
- sayagain(){const C=SAYC;if(!C||C.done)return;stopMic();hush();sayP(C.sayText).then(ok=>{if(ok!==false&&SAYC===C&&!C.done&&!C.tapping){C.tries=Math.max(0,C.tries-1);C.attempt();}});},
- saytap(){if(SAYC&&SAYC.tap)SAYC.tap();},rushset(v){S.set.rush=v==='1';save();showGU();},
+ sayagain(){const C=SAYC;if(!C||C.done)return;stopMic();hush();sayP(C.sayText).then(ok=>{if(ok!==false&&SAYC===C&&!C.done&&!C.tapping&&!C.blocked){C.tries=Math.min(C.tries,2);C.attempt();}});},
+ saytap(){if(SAYC&&SAYC.tap)SAYC.tap();},micon(){if(SAYC&&SAYC.retryMic)SAYC.retryMic();},
+ ckgo(){earsRun();},ckskip(){earsClose('skip');},earcheck(v){S.set.earCheck=v==='1';save();showGU();},sens(v){S.set.sens=v;save();showGU();},rushset(v){S.set.rush=v==='1';save();showGU();},
  lv(v){const [r,d]=v.split('|');if(r==='explain'){S.explainLv=Math.max(1,Math.min(3,(S.explainLv||2)+Number(d)));S.xUp=0;S.xDn=0;save();return showGU();}const x=S.rooms[r];x.lvl=Math.max(1,Math.min(5,x.lvl+Number(d)));x.strong=0;x.rough=0;if(r==='drop'&&x.lvl>=3)S.rush.unlocked=true;save();showGU();},
  copy(){copyReport();},
  reset(){ov(`<h2>Reset everything?</h2><p>This erases coins, potions, levels and the report.</p><div class="row"><button class="btn" data-a="reset2">Yes, reset</button><button class="btn go" data-a="closeov">No, keep it</button></div>`);},
@@ -969,7 +1001,7 @@ const ACT={
  closeov(){closeOv();},
  resume(){paused=false;lastAct=NOW();closeOv();if(RS&&(SCREEN==='room'||SCREEN==='mix')&&!document.getElementById('ans'))showProblem();},
 };
-const HOLD={gate(){if(!busy)gate();},explained(){if(EXPL)EXPL(true);}};
+const HOLD={said(){if(SAYC&&!SAYC.done)SAYC.finish('gu');},gate(){if(!busy)gate();},explained(){if(EXPL)EXPL(true);}};
 
 /* ---------- input, child-proofing ---------- */
 let lastEl=null,lastT=0;
@@ -1000,7 +1032,7 @@ document.addEventListener('touchend',e=>{if(e.touches&&e.touches.length>1)e.prev
 setInterval(()=>{const active=['room','mix','rush'].includes(SCREEN);if(!active||document.hidden||paused)return;
  const idle=NOW()-lastAct;if(idle>60000){if(idle<180000||SCREEN==='rush'||document.getElementById('ov'))return;paused=true;hush();ov(`<div style="font-size:80px">⏸️</div><h2>Paused</h2><p>The cauldron is waiting for you.</p><button class="btn go test" data-a="resume" data-free="1">Keep brewing</button>`);save();return;}
  const d=today();S.daily[d]=(S.daily[d]||0)+1;{const w=magicPct()+'%',a=document.getElementById('mmi'),b=document.getElementById('mbig');if(a)a.style.width=w;if(b)b.style.width=w;}if(++saveTick%10===0){const keys=Object.keys(S.daily).sort();while(keys.length>40)delete S.daily[keys.shift()];save();}},1000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();save();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();stopMic();releaseMic();save();}});
 
 /* ---------- boot & test hook ---------- */
 load();if(S.rooms.drop.lvl>=3)S.rush.unlocked=true;

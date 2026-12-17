@@ -673,7 +673,7 @@ function fresh(){
   return {gears:0,built:[],paint:'blue',paints:['blue'],robots:0,
     levels:Object.fromEntries(IDS.map(i=>[i,1])),
     stats:Object.fromEntries(IDS.map(i=>[i,{rounds:0,first:0,shown:0,missions:0}])),
-    rate:0.9,showWords:false,sfx:true,log:[],lvlog:[],quits:[],timerMin:15,play:null,ears:'listen',earCheck:true,checks:[],books:{}};
+    rate:0.9,showWords:false,sfx:true,log:[],lvlog:[],quits:[],timerMin:20,play:null,ears:'listen',earCheck:true,checks:[],books:{}};
 }
 let S = fresh();
 function load(){
@@ -687,6 +687,7 @@ function load(){
       if(!Array.isArray(S.built)) S.built=[];
       if(!MODELS[S.model]) S.model='classic';
       if(S.flew && S.launched===undefined) S.launched=true;
+      if(S.timerMin===15 && !S.d20) S.timerMin=20; S.d20=true; // default moved to 20 min (Dec 2026); a parent can still change it
       if(S.newBotNext===undefined){ setParts(); S.newBotNext = !!(S.timerMin && S.flew && PARTS.every(p=>S.built.includes(p.id))); }
       if(!Array.isArray(S.paints)) S.paints=['blue'];
       if(!S.books||typeof S.books!=='object'||Array.isArray(S.books)) S.books={};
@@ -2139,7 +2140,7 @@ function grownups(){
    </div>
    <div class="panel"><h3>How to play together</h3>
     <ul>
-     <li>Play 10 to 15 minutes a day. Two missions is about right.</li>
+     <li>Play about 20 minutes a day (the default charge goal). Change it below if needed.</li>
      <li>Sit beside him. Have him say answers out loud before he taps.</li>
      <li>Wait 5 seconds before you help. He needs extra time to find his words.</li>
      <li>Help with a hint, not the answer: “Say it slowly,” “Tap your arm for each sound,” “Say it back first.”</li>

@@ -596,7 +596,7 @@ function fresh(){
     items:{}, days:{}, lastDay:null, streak:0, unlocked:START_UNLOCKED.slice(), demoSeen:{}, lastPlayed:{},
     roundsTotal:0, lockDay:null, unlockDay:null, partyDay:null, pathIdx:0, nextAct:'rhyme', sinceBreath:0,
     coachLog:[], rot:{}, storyIdx:0, sight:{}, storyDay:null, canMarks:{},
-    set:{ goal:15, rate:0.85, spanish:false, coachOn:true, coachMode:'gentle', tries:4, match:'easy', sfx:true } };
+    set:{ goal:20, rate:0.85, spanish:false, coachOn:true, coachMode:'gentle', tries:4, match:'easy', sfx:true } };
 }
 let S = fresh(), storageOK = true;
 function load(){
@@ -607,6 +607,7 @@ function load(){
     S = Object.assign(f, d);
     S.set = Object.assign(fresh().set, d.set||{});
     S.set.spanish = false;   // language wing comes later as its own feature
+    if(S.set.goal===15 && !S.d20) S.set.goal=20; S.d20=true;   // default moved to 20 min (Dec 2026); a parent can still change it
     S.levels = Object.assign(perAct(1), d.levels||{});
     S.strong = Object.assign(perAct(0), d.strong||{});
     S.rough = Object.assign(perAct(0), d.rough||{});
