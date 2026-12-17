@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'none'; media-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bakery">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#FFF3DF">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEZklEQVR42u3dPW4TQRiH8WW1lZuUiI+eY3ADiqRBCHEAitCCUiPSQsEBEEJpoOAGHCMNFSSiI01aKAyWRWyHxPvxvjO/p7ItK9kdP/Ofd2Z27Ru/fn5tgFW0mgDkADlADpAD5AA5QA6QA+QAOQBygBzYnk4TLDh5+Gz56e2j15U3yA1b9he1oAg5LtGCIi0z+n0nOUAOsVF3eEgOkKOPGKgtPCQHyAFygBwgx2Bcb8WztnVSyQFybB0DFW6vSA6Q4yKzm7c/H4mNDdS6ZT+7ufzs5MHDtVosBDr/QY66tNigyOpcqUkRclyRmuRomTH2XyBHmWZU5oepLMjRb3evIzwkB8gBcow3ClQwskgOkAPkADkwBqV/BcOgZeP8j5e729LRgiI1yTHJJLNERVpmlPPfyRH9synIj44WhpiikyNmZ80fIS0z+FGoHPFbP7MfVkhRpBxZOmXa8GiZ4WgNK6hEjowdMeExSw6UJEfeyWG2I5ccIAfKlyP7hkWq45ccIAeujt94W+L47zf73DvSGE2+b/YZaMw+XvWdYAMpkucioJYZziJ5cgzaoMdrv0pw2PElfIR0+tnEpxZYkY4WFMlWc4xpxrqxY8w5S8ie0FWthQjJVJBOa0aQdY4wfkSSo9rMiOpHl9qMJ18ezR+8u/+htCEmgB8xkuPqZiy0WKY0Rab2o81oRl0lqqns9rGx4XXkrDnKio0XH87mD1492img+OiY0a8Wy0/7UWQ6P1IOK+sKz9IK0qlxJVj/sXHp62qOYceUeUgUu84RY2TJfZmgccSwEp11hWdvcxZyIBrTLZ+XuDDa/zrHgilqDnIkYQo5DCsIKEd9Pw2frq0quOPNfWz5ao4Ryo4x72OTHP2fc86ydNSV2enG3wBXgo15++vW4TH2FWiTVmZmK4gsR55py9hXoLmGdKhWiHAfW/I+02oLZgQuSIcuTntd5xijIA3TT7pwPaZ3P3ItbLhXdlPjfPrYNM3s8dMUlWmPmXH+/m3TNLPdPXKk96PnU45nRhN5b+VPe5WuyOnhQdM0O3fvBDy2LkeXKlGR8/dvz759j3yEXZZ2LEmR+enEJ9OW/TyBbz1/SYt6C9JFTXqRRQ7v3L2TKEhWOrF8LgGr0Sb1xT6LFg9rSa6cKEqOlZ/B5KLMx76wE5Dq5Fgpytm376NVJ9kTohY5/mcJ4drpcnp4UEAepJdjtru3ribtvaP/UxhuLoSHO9+An4IrwUAOkAPkQN1yxKzRqjpTyQFygBwgB6qX42KltljEvHTJssd3/s8S6rXfeWt/nxyQHCAHyAFypKpJQQ6QA+QAOUAONSk5QA6AHCAH6pJjuSYdede+2v16yQFygBwgB8ixviYFOUAOkAPkADnUpBWcheQAOUAOkAPkWFPNjbZr3/t+/Wx37/TNm/nj4Pv1kgPkADlADpBjY02akXRHLjlADlydoD8ACMkBcoAcIAfIAXJoApAD5AA5QA6QA+QAOUAOkAPkAMgBcmB7fgNhMICQUCN9AAAAAABJRU5ErkJggg==">
+<title>Priya's Number Bakery</title>
+<meta name="claude:search" content="A self-paced early math game for a preschooler, played on an iPad. A friendly bear baker speaks every prompt, and the child taps big pictures to count treats, compare amounts, find numbers, hop along a number path and spot patterns. Warm bakery look with emoji treats, a display case of rewards and an oven timer that ends the day with a counting story.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#FFF3DF;color:#4A2E1F;
+ font-family:ui-rounded,"SF Pro Rounded","Avenir Next Rounded Pro","Avenir Next","Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif;touch-action:manipulation;overscroll-behavior:none}
+body{position:fixed;left:0;top:0;right:0;bottom:0}
+.emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}
+#app{position:absolute;left:0;top:0;right:0;bottom:0}
+.screen{position:absolute;left:0;top:0;right:0;bottom:0;display:none}
+.screen.on{display:block}
+/* top bar */
+#bar{position:absolute;left:0;right:0;top:0;height:13vmin;min-height:84px;display:flex;align-items:center;padding:0 2vmin;padding-top:env(safe-area-inset-top);z-index:20}
+.round{width:11vmin;height:11vmin;min-width:76px;min-height:76px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #E9C9A3;display:flex;align-items:center;justify-content:center;font-size:6vmin;margin-right:2vmin;flex:0 0 auto}
+.round.hide{visibility:hidden}
+#ovenWrap{flex:1 1 auto;display:flex;align-items:center;margin:0 2vmin}
+#ovenIcon{font-size:6vmin;margin-right:1.5vmin}
+#oven{flex:1 1 auto;height:4.2vmin;min-height:26px;border-radius:3vmin;background:#F3DFC6;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.12)}
+#ovenFill{height:100%;width:0%;background:linear-gradient(90deg,#8BD17C,#5DBB4F);border-radius:3vmin;-webkit-transition:width .8s;transition:width .8s}
+#ovenWrap.off{visibility:hidden}
+#dots{display:flex;align-items:center;margin-right:2vmin}
+#dots i{display:block;width:3vmin;height:3vmin;min-width:18px;min-height:18px;border-radius:50%;background:#F3DFC6;margin:0 .6vmin}
+#dots i.done{background:#F59E8B}
+#lock{width:8vmin;height:8vmin;min-width:56px;min-height:56px;border-radius:50%;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:4vmin;position:relative;opacity:.7}
+#lock svg.ring{position:absolute;left:0;top:0;width:100%;height:100%}
+/* bear */
+#bear{position:absolute;left:1.5vmin;bottom:1vmin;width:19vmin;height:19vmin;min-width:120px;min-height:120px;z-index:15}
+#bear svg{width:100%;height:100%}
+#bear.talk svg{-webkit-animation:bob .5s ease-in-out infinite alternate;animation:bob .5s ease-in-out infinite alternate}
+@-webkit-keyframes bob{from{-webkit-transform:translateY(0)}to{-webkit-transform:translateY(-1.2vmin)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-1.2vmin)}}
+#mic{position:absolute;left:20vmin;bottom:4vmin;font-size:7vmin;display:none;z-index:16}
+#mic.on{display:block;-webkit-animation:pulse 1s infinite;animation:pulse 1s infinite}
+/* stage */
+#stage{position:absolute;left:0;right:0;top:13vmin;bottom:0}
+.area{position:absolute;left:4%;right:4%;top:2%;height:56%}
+.answers{position:absolute;left:20vmin;right:3vmin;bottom:3vmin;height:28%;display:flex;align-items:center;justify-content:center;flex-wrap:nowrap}
+.choice{min-width:19vmin;min-height:19vmin;padding:0 2vmin;margin:0 1.6vmin;border-radius:4vmin;background:#fff;box-shadow:0 6px 0 #E9C9A3;display:flex;align-items:center;justify-content:center;font-size:11vmin;font-weight:800;color:#5A3420;position:relative;-webkit-transition:-webkit-transform .15s;transition:transform .15s}
+.choice.wide{min-width:30vmin}
+.choice .lbl{font-size:4vmin;font-weight:700;margin-left:1vmin}
+.choice.small{font-size:7vmin}
+.glow{-webkit-animation:glow 1s ease-in-out infinite alternate;animation:glow 1s ease-in-out infinite alternate}
+@-webkit-keyframes glow{from{box-shadow:0 0 0 .6vmin #FFD34D,0 6px 0 #E9C9A3}to{box-shadow:0 0 0 2.2vmin #FFE58A,0 6px 0 #E9C9A3}}
+@keyframes glow{from{box-shadow:0 0 0 .6vmin #FFD34D,0 6px 0 #E9C9A3}to{box-shadow:0 0 0 2.2vmin #FFE58A,0 6px 0 #E9C9A3}}
+.right{background:#C9F2C0 !important;-webkit-transform:scale(1.08);transform:scale(1.08)}
+.nudge{-webkit-animation:nudge .35s;animation:nudge .35s}
+@-webkit-keyframes nudge{0%,100%{-webkit-transform:translateX(0)}30%{-webkit-transform:translateX(-1.2vmin)}70%{-webkit-transform:translateX(1.2vmin)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}30%{transform:translateX(-1.2vmin)}70%{transform:translateX(1.2vmin)}}
+@-webkit-keyframes pulse{0%,100%{-webkit-transform:scale(1)}50%{-webkit-transform:scale(1.12)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.pulse{-webkit-animation:pulse 1s infinite;animation:pulse 1s infinite}
+.unitbox{outline:.7vmin dashed #E8963A;outline-offset:.4vmin;border-radius:1.4vmin}
+.saying{box-shadow:0 0 0 1.4vmin #FFE58A,0 6px 0 #E9C9A3!important}
+#start .sign{font-size:7vmin;font-weight:800;color:#5A3420;margin-bottom:2vmin}
+#start .play{min-width:40vmin;min-height:24vmin;font-size:13vmin}
+#start .mictip{font-size:3.2vmin;color:#8A6A55;margin-top:3vmin;max-width:70vmin;text-align:center}
+/* items */
+.item{position:absolute;width:12vmin;height:12vmin;margin-left:-6vmin;margin-top:-6vmin;display:flex;align-items:center;justify-content:center;font-size:9vmin;border-radius:50%;-webkit-transition:all .35s;transition:all .35s}
+.item.sm{width:9vmin;height:9vmin;margin-left:-4.5vmin;margin-top:-4.5vmin;font-size:7vmin}
+.item.hl{background:rgba(255,211,77,.55);-webkit-transform:scale(1.15);transform:scale(1.15)}
+.item.counted{background:rgba(139,209,124,.35)}
+.item .num{position:absolute;right:-1vmin;top:-1vmin;min-width:5vmin;height:5vmin;border-radius:3vmin;background:#F59E8B;color:#fff;font-size:3.4vmin;font-weight:800;display:flex;align-items:center;justify-content:center;font-family:inherit;padding:0 .8vmin}
+.item.ghost{opacity:.25}
+.item.need{-webkit-animation:glowI 1s infinite alternate;animation:glowI 1s infinite alternate}
+@-webkit-keyframes glowI{from{box-shadow:0 0 0 0 #FFD34D}to{box-shadow:0 0 0 1.6vmin #FFE58A}}
+@keyframes glowI{from{box-shadow:0 0 0 0 #FFD34D}to{box-shadow:0 0 0 1.6vmin #FFE58A}}
+.plate{position:absolute;border-radius:50%;background:#fff;box-shadow:0 1vmin 0 #E9C9A3,inset 0 0 0 1.4vmin #F7EDE0}
+.tray{position:absolute;border-radius:3vmin;background:#E9C9A3;box-shadow:inset 0 -1vmin 0 #D8B188}
+.cloth{position:absolute;border-radius:3vmin;background:repeating-linear-gradient(45deg,#F59E8B 0,#F59E8B 3vmin,#FBD0C4 3vmin,#FBD0C4 6vmin);display:none;z-index:5}
+.frame{position:absolute;display:flex;flex-wrap:wrap;background:#fff;border:1vmin solid #C98B5A;border-radius:2vmin}
+.frame .cell{width:20%;height:50%;border:.4vmin solid #E3C29F;display:flex;align-items:center;justify-content:center;font-size:7.5vmin;position:relative}
+.big{font-size:12vmin;font-weight:800}
+.numeral{position:absolute;font-weight:800;font-size:16vmin;display:flex;align-items:center;justify-content:center}
+.lid{position:absolute;border-radius:2vmin;background:#C98B5A;box-shadow:inset 0 -1.2vmin 0 #A9703F;z-index:6;-webkit-transition:-webkit-transform .5s;transition:transform .5s;display:flex;align-items:center;justify-content:center;font-size:7vmin}
+.track{position:absolute;display:flex}
+.sq{flex:1 1 0;border:.5vmin solid #fff;border-radius:1.6vmin;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:5vmin;color:#5A3420;position:relative}
+.sq.on{background:#FFE58A !important}
+.token{position:absolute;font-size:8vmin;-webkit-transition:left .3s,top .3s;transition:left .3s,top .3s;z-index:4;margin-left:-4vmin;margin-top:-8.5vmin}
+.spin{position:absolute;width:20vmin;height:20vmin;border-radius:50%;background:#fff;box-shadow:0 6px 0 #E9C9A3;display:flex;align-items:center;justify-content:center;font-size:10vmin;font-weight:800}
+.car{display:inline-flex;align-items:center;justify-content:center;width:13vmin;height:11vmin;margin:0 .6vmin;border-radius:2vmin;font-size:6vmin;font-weight:800;color:#fff;position:relative}
+.car:after{content:"";position:absolute;left:2vmin;bottom:-2.4vmin;width:3vmin;height:3vmin;border-radius:50%;background:#5A3420;box-shadow:6vmin 0 0 #5A3420}
+.car.q{background:#fff !important;color:#F59E8B;border:.6vmin dashed #F59E8B}
+.car.hl{-webkit-transform:translateY(-1vmin);transform:translateY(-1vmin);box-shadow:0 0 0 1vmin #FFE58A}
+.rowpat{display:flex;align-items:center;justify-content:center}
+.rowpat span{font-size:8vmin;margin:0 .5vmin;padding:.5vmin;border-radius:2vmin}
+.rowpat span.hl{background:#FFE58A}
+.rowpat span.q{width:10vmin;height:10vmin;border:.6vmin dashed #F59E8B;display:inline-block}
+.bars .barr{position:absolute;height:7vmin;border-radius:3.5vmin;-webkit-transition:left .7s;transition:left .7s}
+.thumb{font-size:9vmin}
+/* home */
+#home .shop{position:absolute;left:21vmin;right:3vmin;top:15vmin;bottom:3vmin;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:flex-start;overflow:hidden}
+.tile{width:22vmin;height:22vmin;margin:1.2vmin;border-radius:4vmin;background:#fff;box-shadow:0 6px 0 #E9C9A3;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.tile .ic{font-size:10vmin}
+.tile .lv{position:absolute;bottom:1.2vmin;display:flex}
+.tile .lv i{display:block;width:1.8vmin;height:1.8vmin;border-radius:50%;background:#F3DFC6;margin:0 .3vmin}
+.tile .lv i.f{background:#F59E8B}
+.tile.locked{background:#F6E7D3;box-shadow:none;opacity:.55}
+.tile.locked .ic{-webkit-filter:grayscale(1);filter:grayscale(1);opacity:.5}
+.tile.picked{-webkit-transform:scale(1.08);transform:scale(1.08);box-shadow:0 0 0 1.4vmin #8BD17C,0 6px 0 #E9C9A3}
+.tile.case{background:#FDE7EF}
+/* overlays */
+#mash{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(255,243,223,.92);z-index:50;display:none;align-items:center;justify-content:center;font-size:14vmin}
+#mash.on{display:flex}
+.center{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.bigbtn{min-width:26vmin;min-height:20vmin;border-radius:5vmin;background:#8BD17C;box-shadow:0 7px 0 #5DA44F;color:#fff;font-size:10vmin;display:flex;align-items:center;justify-content:center;margin:2vmin;padding:0 3vmin}
+/* story */
+#storyText{position:absolute;left:21vmin;right:4vmin;top:15vmin;height:20vmin;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;font-size:7vmin;font-weight:800;line-height:1.3}
+#storyText span{margin:0 1vmin;padding:0 .6vmin;border-radius:1.4vmin}
+#storyText span.hl{background:#FFE58A}
+#storyArea{position:absolute;left:21vmin;right:4vmin;top:36vmin;bottom:4vmin}
+#storyNext{position:absolute;right:3vmin;bottom:3vmin;display:none}
+/* finale / closed */
+#finale{background:#FDE7EF}
+#closed{background:#2E2A4F;color:#FFF3DF}
+.conf{position:absolute;top:-10vmin;font-size:7vmin;-webkit-animation:fall 3s linear forwards;animation:fall 3s linear forwards}
+@-webkit-keyframes fall{to{-webkit-transform:translateY(120vh) rotate(360deg)}}
+@keyframes fall{to{transform:translateY(120vh) rotate(360deg)}}
+.grow{-webkit-animation:grow 1.4s ease-out;animation:grow 1.4s ease-out}
+@-webkit-keyframes grow{from{-webkit-transform:scale(.2)}to{-webkit-transform:scale(1)}}
+@keyframes grow{from{transform:scale(.2)}to{transform:scale(1)}}
+.fly{position:absolute;z-index:40;font-size:12vmin;-webkit-transition:all 1.2s ease-in-out;transition:all 1.2s ease-in-out}
+/* display case */
+#caseShelf{position:absolute;left:21vmin;right:3vmin;top:15vmin;bottom:3vmin;overflow:auto;-webkit-overflow-scrolling:touch}
+.shelfrow{display:flex;align-items:center;margin-bottom:1.5vmin;background:#fff;border-radius:2vmin;padding:1vmin;box-shadow:0 .6vmin 0 #E9C9A3}
+.shelfrow span{width:9%;text-align:center;font-size:5.5vmin}
+/* grown-ups */
+#gate .q{font-size:7vmin;font-weight:800;margin-bottom:2vmin}
+#gate .pad{display:flex;flex-wrap:wrap;width:60vmin;justify-content:center}
+#gate .k{width:15vmin;height:11vmin;margin:1vmin;border-radius:2vmin;background:#fff;box-shadow:0 4px 0 #E9C9A3;font-size:6vmin;font-weight:800;display:flex;align-items:center;justify-content:center}
+#gate .disp{font-size:7vmin;font-weight:800;min-height:9vmin;margin-bottom:1vmin;letter-spacing:1vmin}
+#grown{background:#FFFDF8;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#33231A}
+#grown .scrollok{position:absolute;left:0;right:0;top:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 28px 80px}
+#grown h2{margin:22px 0 8px;font-size:22px}
+#grown h1{margin:0 0 6px;font-size:26px}
+#grown p,#grown li{font-size:16px;line-height:1.45}
+.gb{display:inline-block;padding:12px 18px;margin:4px 6px 4px 0;border-radius:12px;background:#F3E6D6;font-size:17px;font-weight:600;min-width:52px;text-align:center}
+.gb.sel{background:#5DBB4F;color:#fff}
+.gb.red{background:#E5484D;color:#fff}
+.grow-row{padding:6px 0}
+.gcard{border-bottom:1px solid #EEE2D2;padding:4px 0 8px}
+#grown p.desc{font-size:14px;color:#6B5545;margin:2px 0 0}
+#grown p.small{font-size:13px;color:#7A6656;margin-top:30px}
+svg .fg.hl{fill:#FFD34D}
+.grow-row .nm{font-weight:700;font-size:17px}
+.grow-row .ds{font-size:14px;color:#6B5545;margin-top:4px}
+#report{width:100%;height:240px;font-size:13px;font-family:Menlo,monospace;-webkit-user-select:text;user-select:text;border:1px solid #DCC9B3;border-radius:8px;padding:8px}
+#grown .close{position:fixed;right:18px;top:14px;z-index:5}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="bar">
+  <div id="homeBtn" class="round emo">🏠</div>
+  <div id="replayBtn" class="round emo">🔊</div>
+  <div id="dots"></div>
+  <div id="ovenWrap"><span id="ovenIcon" class="emo">⏲️</span><div id="oven"><div id="ovenFill"></div></div></div>
+  <div id="lock" class="emo">🔒<svg class="ring" viewBox="0 0 40 40"><circle id="lockRing" cx="20" cy="20" r="18" fill="none" stroke="#5DBB4F" stroke-width="3" stroke-dasharray="113" stroke-dashoffset="113" transform="rotate(-90 20 20)"/></svg></div>
+ </div>
+ <div id="start" class="screen"><div class="center"><div class="sign">Priya's Number Bakery</div><div class="emo" style="font-size:18vmin">🧁🎂🍪</div><div id="playBtn" class="bigbtn play emo glow">▶️🧁</div><div class="mictip" id="micTip"></div></div></div>
+ <div id="home" class="screen"><div class="shop" id="shop"></div></div>
+ <div id="game" class="screen"><div id="stage"></div></div>
+ <div id="case" class="screen"><div id="caseShelf"></div></div>
+ <div id="storyOffer" class="screen"><div class="center"><div class="emo grow" style="font-size:22vmin">⏲️</div><div id="storyGo" class="bigbtn emo">📖</div></div></div>
+ <div id="story" class="screen"><div id="storyText"></div><div id="storyArea"></div><div id="storyNext" class="bigbtn emo">➡️</div></div>
+ <div id="finale" class="screen"><div class="center"><div id="cakeBig" class="emo" style="font-size:34vmin">🎂</div></div></div>
+ <div id="closed" class="screen"><div class="center"><div class="emo" style="font-size:18vmin">🌙</div><div class="emo" style="font-size:14vmin;margin-top:2vmin">🏪💤</div><div style="font-size:5vmin;margin-top:3vmin;font-weight:800">See you tomorrow!</div></div></div>
+ <div id="gate" class="screen"><div class="center"><div class="q" id="gateQ"></div><div class="disp" id="gateD"></div><div class="pad" id="gatePad"></div></div></div>
+ <div id="grown" class="screen"><div class="scrollok" id="grownBody"></div></div>
+ <div id="bear"></div>
+ <div id="mic" class="emo">🎤</div>
+ <div id="mash"><span class="emo">✋🐢</span></div>
+</div>
+<script>
+'use strict';
+/* ============ Priya's Number Bakery (merged: Claude Duet build + Claude build, Dec 16 2026) ============
+   Merge adds: spaced review of missed questions (seeded replay), Where Is It? (position words, lines, turned and flipped shapes),
+   same / before / between, patterns moved into clap-stomp, a steadier voice detector with one shared mic, and a "show Mom or Dad" finale.
+   Single file. No network. Saves only to localStorage on this device.
+   Mic (optional) checks loudness only; audio is never recorded or stored. */
+var SPEED = window.__NB_SPEED || 1;
+function T(ms){ return Math.max(1, Math.round(ms / SPEED)); }
+var KEY = 'priyaNumberBakery_v2';
+function $(id){ return document.getElementById(id); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function dayKey(d){ d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function rnd(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+/* Seeded random: each question gets a seed. If she misses it, the seed is saved and the same question comes back in a later round. */
+var _rand = Math.random;
+function seedRand(seed){ var a = seed >>> 0; Math.random = function(){ a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function unseed(){ Math.random = _rand; }
+function el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+var ABORT = { abort: true };
+
+/* ---------- treats ---------- */
+var TREATS = [
+ { e: '🧁', one: 'cupcake', many: 'cupcakes' }, { e: '🍪', one: 'cookie', many: 'cookies' },
+ { e: '🍩', one: 'donut', many: 'donuts' }, { e: '🥐', one: 'croissant', many: 'croissants' },
+ { e: '🍓', one: 'strawberry', many: 'strawberries' }, { e: '🍒', one: 'cherry', many: 'cherries' },
+ { e: '🍰', one: 'cake', many: 'cakes' }, { e: '🥨', one: 'pretzel', many: 'pretzels' },
+ { e: '🍎', one: 'apple', many: 'apples' }, { e: '🍬', one: 'candy', many: 'candies' },
+ { e: '🥧', one: 'pie', many: 'pies' }, { e: '🍞', one: 'loaf of bread', many: 'loaves of bread' }
+];
+function tname(t, n){ return n === 1 ? t.one : t.many; }
+var NUMW = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+function nword(n){ return NUMW[n] != null ? NUMW[n] : String(n); }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+/* ---------- state ---------- */
+var GAME_ORDER = ['countTreats','quickPeek','fillPlate','whichMore','findNumber','hidingTreats','numberPath','whereIsIt','patterns','countTrain','oopsBear','helpingHands','bakeryBox','shapesSizes'];
+function freshState(){
+ var s = { v: 1, lv: {}, demo: {}, st: {}, unlocked: ['countTreats','quickPeek'], newGame: null, rounds: 0, sinceUnlock: 0,
+  log: [], days: {}, caseItems: [], last: {}, rev: {}, revDone: 0, low: {}, ears: {},
+  set: { mins: 10, mic: true, rate: 'normal' }, created: Date.now() };
+ GAME_ORDER.forEach(function(g){ s.lv[g] = 1; s.demo[g] = 0; s.st[g] = { rounds: 0, q: 0, first: 0, recent: [] }; });
+ return s;
+}
+var S = load();
+function load(){
+ var s = null;
+ try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
+ var f = freshState();
+ if (!s || s.v !== 1) return f;
+ for (var k in f){ if (s[k] == null) s[k] = f[k]; }
+ GAME_ORDER.forEach(function(g){ if (!s.lv[g]) s.lv[g] = 1; if (s.demo[g] == null) s.demo[g] = 0; if (!s.st[g]) s.st[g] = f.st[g]; });
+ for (var k2 in f.set){ if (s.set[k2] == null) s.set[k2] = f.set[k2]; }
+ return s;
+}
+var saveWarned = false;
+function trimState(){ var ks = Object.keys(S.days).sort(); while (ks.length > 120) delete S.days[ks.shift()]; if (S.caseItems.length > 200) S.caseItems = S.caseItems.slice(-200); }
+function save(){ try { trimState(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!saveWarned){ saveWarned = true; console.warn('save failed', e); } } }
+function D(){ var k = dayKey(); if (!S.days[k]) S.days[k] = { sec: 0, rounds: 0, story: false, closed: false, reopen: false }; return S.days[k]; }
+function limitSec(){ return (S.set.mins || 0) * 60; }
+function timerOn(){ var d = D(); return limitSec() > 0 && !d.reopen; }
+function timerFull(){ return timerOn() && D().sec >= limitSec(); }
+
+/* ---------- sounds (Web Audio, generated, no files) ---------- */
+var AC = null;
+function actx(){
+ if (!AC){ var C = window.AudioContext || window.webkitAudioContext; if (C){ try { AC = new C(); } catch (e) { AC = null; } } }
+ if (AC && AC.state === 'suspended'){ try { AC.resume(); } catch (e) {} }
+ return AC;
+}
+function tone(freq, dur, type, vol, when){
+ var a = actx(); if (!a) return;
+ try {
+  var t0 = a.currentTime + (when || 0);
+  var o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+ } catch (e) {}
+}
+var SND = {
+ pop: function(){ tone(660, 0.09, 'sine', 0.12); },
+ ding: function(){ tone(880, 0.25, 'sine', 0.16); tone(1320, 0.35, 'sine', 0.12, 0.09); },
+ soft: function(){ tone(330, 0.22, 'triangle', 0.08); tone(262, 0.28, 'triangle', 0.07, 0.12); },
+ hop: function(){ tone(520, 0.08, 'square', 0.05); tone(780, 0.08, 'square', 0.04, 0.06); },
+ bell: function(){ tone(1046, 0.6, 'sine', 0.14); tone(1568, 0.5, 'sine', 0.08, 0.02); },
+ up: function(){ [523, 659, 784, 1046].forEach(function(f, i){ tone(f, 0.22, 'sine', 0.12, i * 0.11); }); },
+ fanfare: function(){ [523, 659, 784, 659, 784, 1046].forEach(function(f, i){ tone(f, 0.3, 'triangle', 0.12, i * 0.16); }); }
+};
+
+/* ---------- speech ---------- */
+var synthOK = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+var VOICE = null;
+function pickVoices(){
+ if (!synthOK) return;
+ var vs = []; try { vs = speechSynthesis.getVoices() || []; } catch (e) {}
+ var us = vs.filter(function(v){ return /en[-_]US/i.test(v.lang); });
+ VOICE = us.filter(function(v){ return /Samantha|Ava|Allison|Susan|Nicky|Zoe|Aria|Jenny|Google US English/i.test(v.name); })[0] ||
+  us.filter(function(v){ return v.localService; })[0] || us[0] ||
+  vs.filter(function(v){ return /^en/i.test(v.lang); })[0] || null;
+}
+if (synthOK){ pickVoices(); try { speechSynthesis.onvoiceschanged = pickVoices; } catch (e) {} }
+function rateNow(){ return S && S.set.rate === 'slow' ? 0.78 : (S && S.set.rate === 'fast' ? 1.0 : 0.9); }
+var talkId = 0, speaking = false, lastCancel = 0;
+function bearTalk(on){ var b = $('bear'); if (b) b.classList[on ? 'add' : 'remove']('talk'); }
+function sayOne(text, opt){
+ opt = opt || {};
+ return new Promise(function(res){
+  var done = false;
+  function fin(){ if (done) return; done = true; speaking = false; bearTalk(false); res(); }
+  if (!synthOK || window.__NB_MUTE){ setTimeout(fin, T(300 + text.length * 55)); bearTalk(true); return; }
+  var go = function(){
+   try {
+    var u = new SpeechSynthesisUtterance(text);
+    if (VOICE) u.voice = VOICE;
+    u.lang = 'en-US'; var r = rateNow() * (opt.r || 1); u.rate = r; u.pitch = opt.p || 1.1; u.volume = 1;
+    u.onend = fin; u.onerror = fin;
+    if (opt.onb) u.onboundary = opt.onb;
+    speaking = true; bearTalk(true);
+    speechSynthesis.speak(u);
+    // safety net: some iPad Safari versions never fire onend
+    setTimeout(fin, T(2200) + Math.round(text.length * 95 / r));
+   } catch (e) { fin(); }
+  };
+  // iPad Safari can drop an utterance spoken right after cancel(); wait a beat
+  var since = Date.now() - lastCancel;
+  if (since < 120) setTimeout(go, 120 - since); else go();
+ });
+}
+function hush(){ talkId++; if (synthOK){ try { speechSynthesis.cancel(); } catch (e) {} } lastCancel = Date.now(); speaking = false; bearTalk(false); }
+/* talk(list): items are strings or {t, r, pause, fn}. Resolves when finished or hushed. */
+function talk(list){
+ if (!Array.isArray(list)) list = [list];
+ // one sentence per utterance: shorter chunks, and onend is more reliable on iPad
+ var parts = []; list.forEach(function(it){ if (typeof it === 'string'){ var m = it.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [it]; m.forEach(function(x){ x = x.trim(); if (x) parts.push(x); }); } else parts.push(it); }); list = parts;
+ hush(); var id = talkId;
+ var p = Promise.resolve();
+ list.forEach(function(it){
+  p = p.then(function(){
+   if (id !== talkId) return;
+   if (typeof it === 'string') return sayOne(it);
+   if (it.fn){ try { it.fn(); } catch (e) {} }
+   var q = it.t ? sayOne(it.t, it) : Promise.resolve();
+   return q.then(function(){ if (it.pause && id === talkId) return new Promise(function(r){ setTimeout(r, T(it.pause)); }); });
+  });
+ });
+ return p;
+}
+var audioUnlocked = false;
+function unlockAudio(){
+ if (audioUnlocked) return; audioUnlocked = true; pickVoices();
+ actx();
+ if (synthOK && !window.__NB_MUTE){ try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
+}
+
+/* ---------- abortable context for one activity ---------- */
+function newCtx(){
+ var c = { dead: false, pend: [], timers: [], hooks: [] };
+ c.p = function(ex){
+  return new Promise(function(res, rej){
+   if (c.dead){ rej(ABORT); return; }
+   var en = { rej: rej }; c.pend.push(en);
+   ex(function(v){ var i = c.pend.indexOf(en); if (i >= 0) c.pend.splice(i, 1); if (c.dead) rej(ABORT); else res(v); });
+  });
+ };
+ c.wait = function(ms){ return c.p(function(res){ c.timers.push(setTimeout(res, T(ms))); }); };
+ c.say = function(list){ return c.p(function(res){ talk(list).then(res); }); };
+ c.kill = function(){ if (c.dead) return; c.dead = true; c.timers.forEach(clearTimeout); c.hooks.forEach(function(h){ try { h(); } catch (e) {} }); var p = c.pend; c.pend = []; p.forEach(function(e){ e.rej(ABORT); }); hush(); };
+ return c;
+}
+
+/* ---------- taps: touch first, click fallback, ignore drags, mash guard ---------- */
+var lastAct = Date.now(), lastTouchEnd = 0, tapTimes = [], mashUntil = 0, mashSaidAt = -1e9, lastFire = 0;
+function onTap(node, fn, opt){ node.__tap = fn; node.__tapOpt = opt || {}; return node; }
+function tapTarget(t){ while (t && t !== document){ if (t.__tap) return t; t = t.parentNode; } return null; }
+function markActive(){ lastAct = Date.now(); }
+function fireTap(t, ev){
+ var now = Date.now();
+ if (now < mashUntil) return;
+ var gap = t.__tapOpt.gap != null ? t.__tapOpt.gap : 260;
+ if (now - lastFire < T(gap)) return;
+ lastFire = now; markActive(); unlockAudio();
+ try { t.__tap(t, ev); } catch (e) { if (e !== ABORT) console.error(e); }
+}
+function mashCheck(){
+ if (typeof cur !== 'undefined' && (cur.screen === 'grown' || cur.screen === 'gate')) return;
+ var now = Date.now();
+ tapTimes.push(now); tapTimes = tapTimes.filter(function(x){ return now - x < T(2000); });
+ if (tapTimes.length >= 8 && now >= mashUntil){
+  mashUntil = now + T(2600); tapTimes = [];
+  $('mash').classList.add('on');
+  setTimeout(function(){ $('mash').classList.remove('on'); }, T(2600));
+  if (now - mashSaidAt > 8000){ mashSaidAt = now; talk(['Slow fingers. One tap at a time.']); }
+ }
+}
+var tStart = null;
+document.addEventListener('touchstart', function(e){
+ unlockAudio(); markActive(); mashCheck();
+ var t = e.touches[0];
+ if (e.touches.length > 1){ tStart = null; return; }
+ tStart = { x: t.clientX, y: t.clientY, tgt: tapTarget(e.target), moved: false };
+}, { passive: true, capture: true });
+document.addEventListener('touchmove', function(e){
+ if (tStart){ var t = e.touches[0]; if (Math.abs(t.clientX - tStart.x) > 10 || Math.abs(t.clientY - tStart.y) > 10) tStart.moved = true; }
+ var n = e.target; while (n && n !== document){ if (n.classList && n.classList.contains('scrollok')) return; n = n.parentNode; }
+ if (e.cancelable) e.preventDefault();
+}, { passive: false });
+document.addEventListener('touchend', function(e){
+ lastTouchEnd = Date.now();
+ var s = tStart; tStart = null;
+ if (!s || s.moved || !s.tgt) return;
+ var tag = (e.target && e.target.tagName) || '';
+ if (tag === 'TEXTAREA' || tag === 'INPUT') return;
+ if (e.cancelable) e.preventDefault(); // stops the delayed ghost click and double-tap zoom
+ fireTap(s.tgt, e);
+}, { passive: false });
+document.addEventListener('click', function(e){
+ if (Date.now() - lastTouchEnd < 800) return; // touch already handled it
+ var t = tapTarget(e.target); if (!t) return;
+ mashCheck(); fireTap(t, e);
+}, true);
+['gesturestart', 'gesturechange', 'gestureend', 'dblclick', 'contextmenu', 'selectstart'].forEach(function(ev){
+ document.addEventListener(ev, function(e){ var tag = (e.target && e.target.tagName) || ''; if (tag === 'TEXTAREA' && ev === 'selectstart') return; e.preventDefault(); }, { passive: false });
+});
+
+/* ---------- microphone: loudness only, never recorded or stored ---------- */
+var MIC = { failed: false };
+function micAvailable(){ return S.set.mic && !MIC.failed && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext); }
+/* One shared mic stream (the iPad doesn't re-ask each time). Voice gate from the Robot Workshop: the noise floor drops fast in quiet and
+   rises slowly, so talking right away can't raise the bar. Listens up to ms for about half a second of voice. Always resolves; never blocks the game. */
+var SHMIC = null, MICREQ = null;
+function getMic(){
+ if (SHMIC && SHMIC.getAudioTracks().some(function(t){ return t.readyState === 'live'; })) return Promise.resolve(SHMIC);
+ if (MICREQ) return MICREQ;
+ MICREQ = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function(st){ SHMIC = st; MICREQ = null; return st; }, function(e){ MICREQ = null; MIC.failed = true; throw e; });
+ return MICREQ;
+}
+function releaseMic(){ if (SHMIC){ try { SHMIC.getTracks().forEach(function(t){ t.stop(); }); } catch (e) {} SHMIC = null; } }
+function voiceGate(){ var floor = null; return function(rms){ if (floor === null) floor = Math.min(rms, 0.015); if (rms < floor) floor = floor * 0.6 + rms * 0.4; else floor += (rms - floor) * 0.006; return Math.max(0.007, floor * 2.2 + 0.003); }; }
+function listenForVoice(c, ms){
+ if (!micAvailable() || window.__NB_NOMIC) return Promise.resolve(null);
+ return c.p(function(res){
+  var src = null, timer = null, finished = false;
+  function end(v){ if (finished) return; finished = true; if (timer) clearInterval(timer); try { if (src) src.disconnect(); } catch (e) {} $('mic').classList.remove('on'); res(v); }
+  c.hooks.push(function(){ end(null); });
+  c.timers.push(setTimeout(function(){ end(null); }, T(ms + 4000)));
+  getMic().then(function(st){
+   if (c.dead){ end(null); return; }
+   var a = actx(); if (!a){ end(null); return; }
+   src = a.createMediaStreamSource(st); var an = a.createAnalyser(); an.fftSize = 1024; src.connect(an);
+   var buf = new Float32Array(an.fftSize), gate = voiceGate(), t0 = Date.now(), lastT = t0, voiced = 0;
+   $('mic').classList.add('on');
+   timer = setInterval(function(){
+    var now = Date.now(), dt = now - lastT; lastT = now;
+    an.getFloatTimeDomainData(buf); var sm = 0; for (var i = 0; i < buf.length; i++) sm += buf[i] * buf[i];
+    var rms = Math.sqrt(sm / buf.length), thr = gate(rms);
+    if (now - t0 < 150) return;
+    if (rms > thr) voiced += dt;
+    if (voiced >= 450) end(true); else if (now - t0 > ms) end(false);
+   }, 50);
+  }, function(){ end(null); });
+ });
+}
+
+/* ---------- Bear (original character) ---------- */
+var BEAR_SVG = '<svg viewBox="0 0 120 130" aria-hidden="true">' +
+ '<ellipse cx="60" cy="124" rx="34" ry="5" fill="#E9C9A3"/>' +
+ '<circle cx="28" cy="54" r="14" fill="#A8693F"/><circle cx="92" cy="54" r="14" fill="#A8693F"/>' +
+ '<circle cx="28" cy="54" r="7" fill="#E8B48C"/><circle cx="92" cy="54" r="7" fill="#E8B48C"/>' +
+ '<circle cx="60" cy="80" r="39" fill="#B87A4B"/>' +
+ '<ellipse cx="60" cy="95" rx="19" ry="14" fill="#F3D9BF"/>' +
+ '<ellipse cx="60" cy="88" rx="6.5" ry="4.8" fill="#4A2E1F"/>' +
+ '<path d="M51 99 Q60 107 69 99" stroke="#4A2E1F" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+ '<circle cx="45" cy="74" r="4.8" fill="#4A2E1F"/><circle cx="75" cy="74" r="4.8" fill="#4A2E1F"/>' +
+ '<circle cx="46.6" cy="72.4" r="1.5" fill="#fff"/><circle cx="76.6" cy="72.4" r="1.5" fill="#fff"/>' +
+ '<circle cx="36" cy="90" r="5" fill="#F59E8B" opacity=".55"/><circle cx="84" cy="90" r="5" fill="#F59E8B" opacity=".55"/>' +
+ '<rect x="36" y="36" width="48" height="12" rx="4" fill="#fff" stroke="#EADBC8" stroke-width="2"/>' +
+ '<circle cx="43" cy="26" r="11.5" fill="#fff"/><circle cx="60" cy="19" r="13.5" fill="#fff"/><circle cx="77" cy="26" r="11.5" fill="#fff"/>' +
+ '</svg>';
+
+/* ---------- screens ---------- */
+var cur = { screen: 'home', ctx: null, prompt: null, waiting: false, repeats: 0, gid: null };
+function showScreen(name){
+ ['start','home','game','case','storyOffer','story','finale','closed','gate','grown'].forEach(function(s){ $(s).classList[s === name ? 'add' : 'remove']('on'); });
+ cur.screen = name;
+ var bar = $('bar');
+ bar.style.display = (name === 'grown' || name === 'gate' || name === 'start') ? 'none' : 'flex';
+ $('homeBtn').classList[(name === 'game' || name === 'case') ? 'remove' : 'add']('hide');
+ $('replayBtn').classList[(name === 'game' || name === 'story') ? 'remove' : 'add']('hide');
+ $('dots').style.display = name === 'game' ? 'flex' : 'none';
+ $('bear').style.display = (name === 'grown' || name === 'gate' || name === 'finale' || name === 'closed') ? 'none' : 'block';
+ updateOven();
+}
+function updateOven(){
+ var w = $('ovenWrap');
+ if (!timerOn() || cur.screen === 'grown' || cur.screen === 'gate'){ w.classList.add('off'); return; }
+ w.classList.remove('off');
+ var pct = Math.min(100, D().sec / limitSec() * 100);
+ $('ovenFill').style.width = pct.toFixed(1) + '%';
+}
+
+/* ---------- small UI helpers ---------- */
+function stage(){ return $('stage'); }
+function clearStage(){ var s = stage(); s.innerHTML = ''; return s; }
+function area(cls){ var a = el('div', 'area' + (cls ? ' ' + cls : '')); stage().appendChild(a); return a; }
+function item(parent, emoji, x, y, small){
+ var it = el('div', 'item emo' + (small ? ' sm' : ''), emoji);
+ it.style.left = x + '%'; it.style.top = y + '%';
+ parent.appendChild(it); return it;
+}
+function rowPositions(n, y, x0, x1){
+ x0 = x0 == null ? 8 : x0; x1 = x1 == null ? 92 : x1; var out = [];
+ if (n === 1) return [[50, y]];
+ var step = Math.min(14, (x1 - x0) / (n - 1)); var w = step * (n - 1); var s = 50 - w / 2;
+ for (var i = 0; i < n; i++) out.push([s + i * step, y]);
+ return out;
+}
+function rowsPositions(n, perRow, yTop, yGap){
+ var out = []; var rows = Math.ceil(n / perRow);
+ for (var r = 0; r < rows; r++){
+  var m = Math.min(perRow, n - r * perRow);
+  var step = 84 / Math.max(perRow - 1, 1); var s = 8;
+  for (var i = 0; i < m; i++) out.push([s + i * step, yTop + r * yGap]);
+ }
+ return out;
+}
+function scatterPositions(n, box){
+ box = box || [6, 10, 94, 90];
+ var cols = n > 12 ? 6 : 5, rows = Math.ceil(Math.max(n, cols * 2) / cols) + 1;
+ if (n > 15){ cols = 7; rows = 4; }
+ var cells = []; for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) cells.push([r, c]);
+ cells = shuffle(cells).slice(0, n);
+ var cw = (box[2] - box[0]) / cols, ch = (box[3] - box[1]) / rows;
+ return cells.map(function(rc){
+  return [box[0] + cw * (rc[1] + 0.5) + (Math.random() - 0.5) * cw * 0.35, box[1] + ch * (rc[0] + 0.5) + (Math.random() - 0.5) * ch * 0.3];
+ });
+}
+var DICE = { 1: [[1,1]], 2: [[0,0],[2,2]], 3: [[0,0],[1,1],[2,2]], 4: [[0,0],[0,2],[2,0],[2,2]], 5: [[0,0],[0,2],[1,1],[2,0],[2,2]], 6: [[0,0],[1,0],[2,0],[0,2],[1,2],[2,2]] };
+function dicePositions(n, cx, cy, s){ return DICE[n].map(function(p){ return [cx + (p[0] - 1) * s, cy + (p[1] - 1) * s * 1.6]; }); }
+function tenFrame(parent, n, emoji, left, top, wid, hei){
+ var f = el('div', 'frame'); f.style.left = left + '%'; f.style.top = top + '%'; f.style.width = wid + '%'; f.style.height = hei + '%';
+ var cells = [];
+ for (var i = 0; i < 10; i++){ var c = el('div', 'cell emo', i < n ? emoji : ''); f.appendChild(c); cells.push(c); }
+ parent.appendChild(f); f.cells = cells; return f;
+}
+function answers(labels, opts){
+ opts = opts || {};
+ var box = el('div', 'answers'); if (opts.top) box.style.top = opts.top;
+ var els = labels.map(function(l){ var b = el('div', 'choice' + (opts.cls ? ' ' + opts.cls : ''), l); box.appendChild(b); return b; });
+ stage().appendChild(box); return els;
+}
+function numChoices(correct, lo, hi, k, near){
+ k = k || 3; var set = [correct]; var tries = 0;
+ while (set.length < k && tries < 200){
+  tries++;
+  var d = near ? correct + pick([-2, -1, 1, 2]) : rnd(lo, hi);
+  if (d >= lo && d <= hi && set.indexOf(d) < 0) set.push(d);
+ }
+ for (var x = lo; set.length < k && x <= hi; x++) if (set.indexOf(x) < 0) set.push(x);
+ return shuffle(set);
+}
+function good(e){ e.classList.remove('glow'); e.classList.add('right'); SND.ding(); }
+function bad(e){ e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); SND.soft(); }
+var PRAISE = ['You looked carefully!', 'You counted each one!', 'Good thinking!', 'You found it!', 'Nice careful work!', 'You checked it!'];
+
+/* ---------- waiting for taps ---------- */
+function waitAny(c, els){
+ return c.p(function(res){
+  cur.waiting = true; cur.repeats = 0; markActive();
+  els.forEach(function(e, i){ onTap(e, function(){ if (!cur.waiting) return; cur.waiting = false; els.forEach(function(x){ x.__tap = null; }); res(i); }); });
+ });
+}
+function waitRight(c, els, ok){
+ return c.p(function(res){
+  cur.waiting = true; cur.repeats = 0; markActive();
+  els.forEach(function(e, i){ onTap(e, function(){
+   if (!cur.waiting) return;
+   if (i !== ok){ bad(e); return; }
+   cur.waiting = false; els.forEach(function(x){ x.__tap = null; }); good(els[ok]); res(i);
+  }); });
+ });
+}
+/* choose: the core question. Wrong answers are never scolded: soft sound, "Let's look together", Bear models, right one glows, she taps it. Returns true only for a first-try right answer (null in Bear's demo). */
+async function choose(c, o){
+ var els = o.els, ok = o.ok;
+ els.forEach(function(e, i){ if (i === ok) e.setAttribute('data-ok', '1'); else e.removeAttribute('data-ok'); });
+ cur.prompt = o.prompt;
+ if (o.demo){
+  await c.say(o.prompt);
+  await c.say(['Watch me.']);
+  await o.model(c);
+  els[ok].classList.add('glow');
+  cur.prompt = ['Your turn. Tap it!'];
+  await c.say(cur.prompt);
+  await waitRight(c, els, ok);
+  return null;
+ }
+ talk(o.prompt);
+ var i = await waitAny(c, els);
+ SND.pop();
+ if (o.sayPick){ hush(); await c.say(o.sayPick(i)); }
+ if (i === ok){ good(els[ok]); return true; }
+ bad(els[i]); hush();
+ await c.wait(300);
+ await c.say(["Let's look together."]);
+ await o.model(c);
+ els[ok].classList.add('glow');
+ cur.prompt = o.again || ['Tap this one.'];
+ await c.say(cur.prompt);
+ await waitRight(c, els, ok);
+ return false;
+}
+/* Bear counts items aloud, lighting each one, then says the total (count-and-label). */
+async function bearCount(c, items, noun, opts){
+ opts = opts || {};
+ items.forEach(function(it){ it.classList.remove('counted'); var b = it.querySelector('.num'); if (b) b.parentNode.removeChild(b); });
+ var start = opts.from || 1;
+ for (var i = 0; i < items.length; i++){
+  items[i].classList.add('hl');
+  if (opts.badge !== false){ var b2 = el('span', 'num', String(start + i)); items[i].appendChild(b2); }
+  await c.say([{ t: nword(start + i) + (i === items.length - 1 ? '.' : ','), r: 1.05 }]);
+  items[i].classList.remove('hl'); items[i].classList.add('counted');
+ }
+ if (noun){ await c.say([cap(nword(start + items.length - 1)) + ' ' + noun + '!']); }
+}
+/* She taps each item once; Bear says each number. Resolves when all are counted. */
+function tapEach(c, items, opts){
+ opts = opts || {};
+ var n = 0, warned = false;
+ cur.prompt = opts.prompt || ['Tap each one to count.'];
+ return c.p(function(res){
+  cur.waiting = true; cur.repeats = 0; markActive();
+  items.forEach(function(it){
+   it.setAttribute('data-need', '1');
+   onTap(it, function(){
+    if (it.__counted){ if (!warned){ warned = true; talk(['Already counted!']); } return; }
+    it.__counted = true; n++; it.removeAttribute('data-need');
+    it.classList.add('counted'); it.appendChild(el('span', 'num', String(n)));
+    SND.pop(); talk([{ t: nword(n), r: 1.05 }]);
+    if (n === items.length){ cur.waiting = false; items.forEach(function(x){ x.__tap = null; }); setTimeout(function(){ res(n); }, T(650)); }
+   }, { gap: 200 });
+  });
+ });
+}
+
+/* ---------- idle repeat (about 12 s) and replay ---------- */
+setInterval(function(){
+ if (cur.screen !== 'game' && cur.screen !== 'story') return;
+ if (!cur.waiting || speaking || !cur.prompt) return;
+ if (Date.now() - lastAct > T(12000) && cur.repeats < 3){ cur.repeats++; lastAct = Date.now(); talk(cur.prompt); }
+}, 1000);
+onTap($('replayBtn'), function(){ if (cur.prompt) talk(cur.prompt); });
+
+/* ---------- oven timer: fills only while she is actively playing ---------- */
+var secTick = 0;
+setInterval(function(){
+ if (document.hidden) return;
+ if (cur.screen !== 'game') return;
+ if (Date.now() - lastAct > 25000) return; // not actively playing
+ var d = D(); d.sec++; secTick++;
+ if (secTick % 10 === 0) save();
+ updateOven();
+}, T(1000));
+document.addEventListener('visibilitychange', function(){ if (document.hidden){ save(); hush(); releaseMic(); } });
+window.addEventListener('pagehide', save);
+
+/* ================= GAMES ================= */
+function sortNums(a){ return a.slice().sort(function(x, y){ return x - y; }); }
+function numAnswers(c, n, lo, hi, k, near){ var opts = sortNums(numChoices(n, lo, hi, k, near)); return { opts: opts, els: answers(opts.map(String)), ok: opts.indexOf(n) }; }
+function dotsHTML(n){ var s = ''; for (var i = 0; i < n; i++) s += '<i style="display:inline-block;width:2.2vmin;height:2.2vmin;border-radius:50%;background:#F59E8B;margin:.3vmin"></i>'; return '<div style="position:absolute;bottom:1vmin;left:0;right:0;text-align:center;line-height:1">' + s + '</div>'; }
+async function maybeSayIt(c, phrase){
+ if (!micAvailable() || window.__NB_NOMIC || Math.random() > 0.5) return;
+ await c.say(['Say it: ' + phrase]);
+ var heard = await listenForVoice(c, 3500);
+ if (heard) await c.say(['I heard you!']);
+}
+
+var GAMES = {};
+
+/* 1. Count the Treats: one-to-one counting, then cardinality ("the last number tells how many") */
+GAMES.countTreats = { name: 'Count the Treats', icon: '🧁',
+ levels: ['Up to 5 treats in a row', 'Up to 7 in a row', '5 to 10, scattered', '8 to 15, scattered', '11 to 20, scattered'],
+ play: async function(c, L, demo){
+  var t = pick(TREATS), r = [[1,5],[2,7],[5,10],[8,15],[11,20]][L - 1], n = rnd(r[0], r[1]);
+  clearStage(); var a = area();
+  var pos = L <= 2 ? rowPositions(n, 50) : scatterPositions(n);
+  var items = pos.map(function(p){ return item(a, t.e, p[0], p[1], n > 12); });
+  var noun = tname(t, n);
+  if (!demo){ await c.say(['Tap each ' + t.one + ' to count.']); await tapEach(c, items, { prompt: ['Tap each ' + t.one + '.'] }); }
+  var A = numAnswers(c, n, Math.max(1, n - 2), n + 2, 3, true);
+  var res = await choose(c, { els: A.els, ok: A.ok, demo: demo, prompt: ['How many ' + t.many + '?'],
+   model: async function(c2){ await bearCount(c2, items, noun); await c2.say(['The last number tells how many.']); } });
+  await c.say([cap(nword(n)) + ' ' + noun + '!']);
+  if (res){ await maybeSayIt(c, nword(n) + ' ' + noun + '!'); await c.say([n >= 4 ? 'You counted all ' + n + '!' : pick(PRAISE)]); }
+  return res;
+ } };
+
+/* 2. Quick Peek: subitizing (perceptual, then conceptual with dice and ten frames) */
+GAMES.quickPeek = { name: 'Quick Peek', icon: '👀',
+ levels: ['1 to 3 in a row', '1 to 4 in a row', 'Dice dots 1 to 5', 'Dice dots 2 to 6', 'Ten frame 5 to 10'],
+ play: async function(c, L, demo){
+  var t = pick(TREATS), cfg = [[1,3,1400],[1,4,1200],[1,5,1300],[2,6,1200],[5,10,1600]][L - 1];
+  var n = rnd(cfg[0], cfg[1]);
+  clearStage(); var a = area();
+  var box = el('div', 'tray'); box.style.cssText = 'left:22%;top:4%;width:56%;height:92%;background:#FFF;box-shadow:0 1vmin 0 #E9C9A3'; a.appendChild(box);
+  var items = [], frame = null;
+  if (L <= 2) items = rowPositions(n, 50, 28, 72).map(function(p){ return item(a, t.e, p[0], p[1]); });
+  else if (L <= 4) items = dicePositions(n, 50, 50, 11).map(function(p){ return item(a, t.e, p[0], p[1]); });
+  else { frame = tenFrame(a, n, t.e, 24, 12, 52, 76); items = frame.cells.slice(0, n); frame.cells.slice(0, 5).forEach(function(x){ x.style.background = '#FFF1D2'; }); /* the full row of five stands out */ }
+  var cloth = el('div', 'cloth'); cloth.style.cssText += ';left:20%;top:2%;width:60%;height:96%;display:block'; a.appendChild(cloth);
+  await c.say(['Quick peek!']);
+  cloth.style.display = 'none';
+  await c.wait(cfg[2]);
+  cloth.style.display = 'block';
+  var A = numAnswers(c, n, L >= 5 ? 4 : 1, L >= 5 ? 10 : Math.max(3, cfg[1]), 3, L >= 3);
+  var res = await choose(c, { els: A.els, ok: A.ok, demo: demo, prompt: ['How many did you see?'],
+   model: async function(c2){
+    cloth.style.display = 'none';
+    if (frame && n > 5){
+     frame.cells.slice(0, 5).forEach(function(x){ x.classList.add('hl'); });
+     await c2.say(['A full row is five.']);
+     frame.cells.slice(0, 5).forEach(function(x){ x.classList.remove('hl'); });
+     await bearCount(c2, items.slice(5), null, { from: 6 });
+     await c2.say(['Five and ' + nword(n - 5) + ' more. ' + cap(nword(n)) + '!']);
+    } else await bearCount(c2, items, null);
+   } });
+  cloth.style.display = 'none';
+  if (res) await c.say([cap(nword(n)) + '! ' + (L >= 3 ? 'You saw it fast!' : pick(PRAISE))]);
+  else await c.wait(600);
+  return res;
+ } };
+
+/* 3. Fill the Plate: give-N, making a set of a given size (cardinality) */
+GAMES.fillPlate = { name: 'Fill the Plate', icon: '🍽️',
+ levels: ['Put 1 to 3 on the plate (Bear counts along)', '3 to 5 (Bear counts along)', '4 to 7, she counts', '6 to 10, she counts', 'One more than a number, up to 10'],
+ play: async function(c, L, demo){
+  var t = pick(TREATS), N, base = 0;
+  if (L === 5){ base = rnd(2, 8); N = base + 1; } else { var r = [[1,3],[3,5],[4,7],[6,10]][L - 1]; N = rnd(r[0], r[1]); }
+  var trayN = Math.min(13, N + 3);
+  clearStage(); var a = area(); a.style.height = '66%';
+  var plate = el('div', 'plate'); plate.style.cssText = 'left:28%;top:0;width:44%;height:58%'; a.appendChild(plate);
+  var tray = el('div', 'tray'); tray.style.cssText = 'left:2%;top:63%;width:96%;height:37%'; a.appendChild(tray);
+  var trayPos = rowsPositions(trayN, 7, 73, 17);
+  function slot(i){ return [34 + (i % 5) * 8, 12 + Math.floor(i / 5) * 15]; }
+  var items = [], onPlate = [];
+  for (var i = 0; i < trayN; i++){ var it = item(a, t.e, trayPos[i][0], trayPos[i][1], true); it.__home = trayPos[i]; items.push(it); }
+  function layout(){
+   onPlate.forEach(function(it, k){ var s = slot(k); it.style.left = s[0] + '%'; it.style.top = s[1] + '%'; });
+   items.forEach(function(it){ if (onPlate.indexOf(it) < 0){ it.style.left = it.__home[0] + '%'; it.style.top = it.__home[1] + '%'; } });
+   // test hooks: what the next correct tap would be
+   items.forEach(function(it){ it.removeAttribute('data-need'); });
+   bell.removeAttribute('data-need');
+   if (onPlate.length < N){ var off = items.filter(function(x){ return onPlate.indexOf(x) < 0; }); if (off[0]) off[0].setAttribute('data-need', '1'); }
+   else if (onPlate.length > N) onPlate[onPlate.length - 1].setAttribute('data-need', '1');
+   else bell.setAttribute('data-need', '1');
+  }
+  var bellEls = answers(['<span class="emo">🔔</span>']); var bell = bellEls[0]; bell.setAttribute('data-bell', '1');
+  var countAlong = L <= 2, fixing = false;
+  function toggle(it){
+   var k = onPlate.indexOf(it);
+   if (k >= 0) onPlate.splice(k, 1); else onPlate.push(it);
+   SND.pop(); layout();
+   if (countAlong || fixing){ if (k < 0) talk([{ t: nword(onPlate.length), r: 1.05 }]); }
+   if (fixing){ items.forEach(function(x){ x.classList.remove('need'); }); bell.classList.remove('glow'); guide(); }
+  }
+  function guide(){
+   if (onPlate.length < N){ var off = items.filter(function(x){ return onPlate.indexOf(x) < 0; }); if (off[0]) off[0].classList.add('need'); }
+   else if (onPlate.length > N) onPlate[onPlate.length - 1].classList.add('need');
+   else bell.classList.add('glow');
+  }
+  layout();
+  var prompt = L === 5 ? ['Bear has ' + nword(base) + '.', 'Put one more than ' + nword(base) + ' on the plate.', 'Then ring the bell.'] :
+   ['Put ' + nword(N) + ' ' + tname(t, N) + ' on the plate.', 'Then ring the bell.'];
+  cur.prompt = prompt;
+  if (demo){
+   await c.say(prompt); await c.say(['Watch me.']);
+   if (L === 5) await c.say([cap(nword(base)) + ', and one more, is ' + nword(N) + '.']);
+   for (var d = 0; d < N; d++){ onPlate.push(items[d]); SND.pop(); layout(); await c.say([{ t: nword(d + 1), r: 1.05 }]); }
+   await c.say(['Ring the bell!']); SND.bell(); await c.say([cap(nword(N)) + ' on the plate!']); return null;
+  }
+  talk(prompt);
+  items.forEach(function(it){ onTap(it, function(){ toggle(it); }, { gap: 180 }); });
+  var first = true;
+  while (true){
+   cur.waiting = true; cur.repeats = 0;
+   await c.p(function(res){ onTap(bell, function(){ res(); }); });
+   cur.waiting = false; SND.bell(); hush();
+   if (onPlate.length === N){ bell.classList.remove('glow'); good(bell); break; }
+   first = false; SND.soft();
+   await c.say(["Let's look together."]);
+   await bearCount(c, onPlate.slice(), null, { badge: false });
+   await c.say(['That is ' + nword(onPlate.length) + '. We need ' + nword(N) + '.']);
+   if (L === 5 && onPlate.length !== N) await c.say([cap(nword(base)) + ' and one more is ' + nword(N) + '.']);
+   await c.say([onPlate.length > N ? 'Take some off.' : 'Put more on.']);
+   fixing = true; guide(); cur.prompt = ['Then ring the bell.'];
+  }
+  items.forEach(function(x){ x.classList.remove('need'); x.__tap = null; });
+  await c.say([cap(nword(N)) + ' ' + tname(t, N) + ' on the plate!']);
+  if (first) await c.say([L === 5 ? 'One more than ' + base + ' is ' + N + '!' : pick(PRAISE)]);
+  return first;
+ } };
+
+/* 4. Which Has More? comparing sets (counting beats looking), then numerals */
+GAMES.whichMore = { name: 'Which Has More?', icon: '⚖️',
+ levels: ['Big difference: which plate has more?', 'Close amounts: more, fewer, or the same?', 'Trick plates: spread out vs bunched up; same or not', 'Which number is more, 1 to 10', 'Which number is more, 1 to 20'],
+ play: async function(c, L, demo){
+  if ((L === 2 || L === 3) && Math.random() < 0.3) return await sameQ(c, L, demo);
+  clearStage();
+  var t = pick(TREATS), a, b, ask = 'more';
+  if (L === 1){ a = rnd(1, 3); b = rnd(a * 2 + 1, 9); }
+  else if (L === 2){ a = rnd(2, 7); b = a + rnd(1, 2); ask = Math.random() < 0.5 ? 'more' : 'fewer'; }
+  else if (L === 3){ a = rnd(3, 6); b = a + rnd(1, 2); ask = Math.random() < 0.7 ? 'more' : 'fewer'; }
+  else if (L === 4){ a = rnd(1, 9); b = rnd(a + 1, 10); }
+  else { a = rnd(2, 18); b = rnd(a + 1, Math.min(20, a + 8)); }
+  var swap = Math.random() < 0.5; var left = swap ? b : a, right = swap ? a : b;
+  var target = ask === 'more' ? Math.max(a, b) : Math.min(a, b);
+  var okIdx = left === target ? 0 : 1;
+  var box = el('div', 'answers'); box.style.top = '4%'; box.style.height = 'auto'; box.style.bottom = '6%';
+  stage().appendChild(box);
+  var els = [], sets = [];
+  [left, right].forEach(function(n, side){
+   var ch = el('div', 'choice'); ch.style.cssText = 'width:36vmin;height:' + (L >= 4 ? '30' : '40') + 'vmin;margin:0 3vmin;position:relative';
+   box.appendChild(ch); els.push(ch);
+   if (L <= 3){
+    var spread = L === 3 && n === Math.min(a, b);
+    var bunch = L === 3 && n === Math.max(a, b);
+    var pos = spread ? scatterPositions(n, [8, 8, 92, 92]) : bunch ? scatterPositions(n, [30, 28, 70, 72]) : scatterPositions(n, [12, 12, 88, 88]);
+    sets.push(pos.map(function(p){ return item(ch, t.e, p[0], p[1], true); }));
+   } else { ch.innerHTML = '<span style="font-size:16vmin">' + n + '</span>'; sets.push(null); }
+  });
+  var prompt = L >= 4 ? ['Which number is more?'] : ['Which plate has ' + ask + '?'];
+  var res = await choose(c, { els: els, ok: okIdx, demo: demo, prompt: prompt,
+   model: async function(c2){
+    if (L <= 3){
+     if (L === 3) await c2.say(["Let's count. Don't just look."]);
+     await bearCount(c2, sets[0], tname(t, left), { badge: true });
+     await bearCount(c2, sets[1], tname(t, right), { badge: true });
+     var big = Math.max(a, b), sm = Math.min(a, b);
+     await c2.say([cap(nword(big)) + ' is more than ' + nword(sm) + '.']);
+    } else if (L === 4){
+     els.forEach(function(e, k){ e.insertAdjacentHTML('beforeend', dotsHTML(k === 0 ? left : right)); });
+     await c2.say([Math.max(a, b) + ' is more than ' + Math.min(a, b) + '. It has more dots.']);
+    } else {
+     await c2.say(['When we count, ' + Math.max(a, b) + ' comes after ' + Math.min(a, b) + '.', 'So ' + Math.max(a, b) + ' is more.']);
+    }
+   } });
+  if (res) await c.say([L <= 3 ? (L === 3 ? 'You counted, not just looked!' : 'Yes! That plate has ' + ask + '.') : 'Yes! ' + Math.max(a, b) + ' is more.']);
+  return res;
+ } };
+
+async function sameQ(c, L, demo){
+ clearStage(); var t = pick(TREATS), a = rnd(2, 6), b = Math.random() < 0.55 ? a : Math.max(1, a + pick([-1, 1]));
+ var ar = area(), sets = [];
+ [a, b].forEach(function(n, i){ var pl = el('div', 'plate'); pl.style.cssText = 'left:' + (i ? 54 : 6) + '%;top:0;width:40%;height:100%'; ar.appendChild(pl);
+  sets.push(scatterPositions(n, [18, 18, 82, 82]).map(function(p){ return item(pl, t.e, p[0], p[1], true); })); });
+ function bars(x, y){ function col(n){ var d = ''; for (var i = 0; i < n; i++) d += '<i style="display:block;width:3.2vmin;height:3.2vmin;border-radius:50%;background:#F59E8B;margin:.5vmin auto"></i>'; return '<span style="display:flex;flex-direction:column-reverse;justify-content:flex-start;margin:0 .8vmin;height:16vmin">' + d + '</span>'; } return '<span style="display:flex;align-items:flex-end">' + col(x) + col(y) + '</span>'; }
+ var els = answers([bars(3, 3) + '<span class="lbl" style="font-size:5vmin;margin-left:2vmin">Same</span>', bars(2, 4) + '<span class="lbl" style="font-size:5vmin;margin-left:2vmin">Not same</span>'], { cls: 'wide small' });
+ els.forEach(function(e){ e.style.minHeight = '22vmin'; e.style.padding = '0 3vmin'; });
+ /* Bear points at each button as he names it, so a non-reader knows which is which */
+ els[0].classList.add('saying'); await c.say(['Same?']); els[0].classList.remove('saying');
+ els[1].classList.add('saying'); await c.say(['Or not the same?']); els[1].classList.remove('saying');
+ var res = await choose(c, { els: els, ok: a === b ? 0 : 1, demo: demo, prompt: ['Do both plates have the same number of ' + t.many + '?'],
+  model: async function(c2){ await bearCount(c2, sets[0], tname(t, a)); await bearCount(c2, sets[1], tname(t, b)); await c2.say([a === b ? cap(nword(a)) + ' and ' + nword(b) + '. The same!' : cap(nword(a)) + ' and ' + nword(b) + '. Not the same.']); } });
+ if (res) await c.say([a === b ? 'Yes! The same!' : 'Yes! Not the same. You counted!']);
+ return res;
+}
+
+/* 5. Find the Number: numeral recognition, then number order: next, before, between */
+GAMES.findNumber = { name: 'Find the Number', icon: '🔢',
+ levels: ['Find 1, 2 or 3', 'Find numbers 1 to 5', 'Numbers 1 to 10, including 6 and 9', 'Teen numbers 11 to 20, with look-alikes like 12 and 21', 'What comes next, before, or between, up to 30'],
+ play: async function(c, L, demo){
+  if (L === 5) return await findOrder(c, demo);
+  clearStage(); var n, opts, prompt, model;
+  if (L === 1){ n = rnd(1, 3); opts = [1, 2, 3]; }
+  else if (L === 2){ n = rnd(1, 5); opts = sortNums(numChoices(n, 1, 5, 3)); }
+  else if (L === 3){ n = rnd(1, 10); var o3 = [n]; if (n === 6) o3.push(9); if (n === 9) o3.push(6); while (o3.length < 4){ var d = rnd(1, 10); if (o3.indexOf(d) < 0) o3.push(d); } opts = shuffle(o3); }
+  else if (L === 4){ n = rnd(11, 20); var rev = parseInt(String(n).split('').reverse().join(''), 10); var o4 = [n]; if (rev !== n && rev > 0) o4.push(rev); while (o4.length < 3){ var d4 = rnd(11, 20); if (o4.indexOf(d4) < 0) o4.push(d4); } opts = shuffle(o4); }
+  else { var s = rnd(3, 26); n = s + 3; opts = shuffle([n, n + 1, s + 1 === n ? n - 2 : s + 1]); opts = opts.filter(function(x, i){ return opts.indexOf(x) === i; }); while (opts.length < 3){ var d5 = rnd(n - 3, n + 3); if (opts.indexOf(d5) < 0) opts.push(d5); } opts = shuffle(opts); }
+  var a = area();
+  if (L === 5){
+   var row = el('div', 'rowpat'); row.style.cssText = 'position:absolute;left:0;right:0;top:20%';
+   var cars = [];
+   for (var k = 0; k < 3; k++){ var cr = el('span', '', String(n - 3 + k)); cr.style.cssText = 'font-size:12vmin;font-weight:800;margin:0 3vmin'; row.appendChild(cr); cars.push(cr); }
+   var q = el('span', 'q'); q.style.cssText = 'width:16vmin;height:16vmin;border:.6vmin dashed #F59E8B;display:inline-block;border-radius:2vmin'; row.appendChild(q);
+   a.appendChild(row);
+   prompt = [(n - 3) + ', ' + (n - 2) + ', ' + (n - 1) + '.', 'What comes next?'];
+   model = async function(c2){ for (var j = 0; j < 3; j++){ cars[j].classList.add('hl'); await c2.say([{ t: String(n - 3 + j), r: 1.05 }]); cars[j].classList.remove('hl'); } q.innerHTML = '<span style="font-size:12vmin;font-weight:800;color:#5DBB4F">' + n + '</span>'; await c2.say([n + '! After ' + (n - 1) + ' comes ' + n + '.']); };
+  } else {
+   prompt = ['Find the number ' + n + '.'];
+   model = async function(c2){
+    var e = els[opts.indexOf(n)];
+    if (n <= 10){ e.insertAdjacentHTML('beforeend', dotsHTML(n)); await c2.say(['This is ' + n + '. ' + cap(nword(n)) + ', like ' + nword(n) + ' dots.']); }
+    else await c2.say([n + ' starts with a one, then a ' + (n % 10) + '.', 'One, ' + (n % 10) + '. ' + n + '.']);
+   };
+  }
+  var els = answers(opts.map(String), { cls: opts.length > 3 ? 'small' : '' });
+  if (opts.length > 3) els.forEach(function(e){ e.style.minWidth = '16vmin'; e.style.margin = '0 1.2vmin'; });
+  var res = await choose(c, { els: els, ok: opts.indexOf(n), demo: demo, prompt: prompt, model: model, again: ['Tap ' + n + '.'] });
+  if (res) await c.say([L === 5 ? n + ' comes next!' : 'Yes! That is ' + n + '.']);
+  return res;
+ } };
+
+async function findOrder(c, demo){
+ clearStage(); var a = area(), mode = pick(['next', 'next', 'next', 'before', 'between']), n, seq, prompt, sayAll;
+ if (mode === 'next'){ n = rnd(4, 30); seq = [n - 3, n - 2, n - 1, null]; prompt = [(n - 3) + ', ' + (n - 2) + ', ' + (n - 1) + '.', 'What comes next?']; }
+ else if (mode === 'before'){ n = rnd(1, 27); seq = [null, n + 1, n + 2, n + 3]; prompt = ['What comes before ' + (n + 1) + '?']; }
+ else { n = rnd(2, 29); seq = [n - 1, null, n + 1]; prompt = ['What is between ' + (n - 1) + ' and ' + (n + 1) + '?']; }
+ var row = el('div', 'rowpat'); row.style.cssText = 'position:absolute;left:0;right:0;top:20%'; var spans = [], qb = null;
+ seq.forEach(function(x){ if (x === null){ qb = el('span', 'q'); qb.style.cssText = 'width:16vmin;height:16vmin;border:.6vmin dashed #F59E8B;display:inline-block;border-radius:2vmin;margin:0 2vmin'; row.appendChild(qb); spans.push(qb); }
+  else { var sp = el('span', '', String(x)); sp.style.cssText = 'font-size:12vmin;font-weight:800;margin:0 3vmin'; row.appendChild(sp); spans.push(sp); } });
+ a.appendChild(row);
+ var opts = sortNums(numChoices(n, Math.max(1, n - 3), n + 3, 3, true));
+ var els = answers(opts.map(String));
+ var res = await choose(c, { els: els, ok: opts.indexOf(n), demo: demo, prompt: prompt, again: ['Tap ' + n + '.'],
+  model: async function(c2){
+   qb.innerHTML = '<span style="font-size:12vmin;font-weight:800;color:#5DBB4F">' + n + '</span>';
+   for (var j = 0; j < seq.length; j++){ spans[j].classList.add('hl'); await c2.say([{ t: String(seq[j] === null ? n : seq[j]), r: 1.05 }]); spans[j].classList.remove('hl'); }
+   if (mode === 'before'){ var cnt = []; for (var z = Math.max(1, n - 2); z <= n + 1; z++) cnt.push(z); await c2.say(['Count up to ' + (n + 1) + '.']); await c2.say([{ t: cnt.join(', ') + '.', r: 1.05 }]); await c2.say(['We say ' + n + ' just before ' + (n + 1) + '.']); }
+   else await c2.say([mode === 'next' ? 'After ' + (n - 1) + ' comes ' + n + '.' : n + ' is between ' + (n - 1) + ' and ' + (n + 1) + '.']);
+  } });
+ if (qb && !qb.innerHTML) qb.innerHTML = '<span style="font-size:12vmin;font-weight:800;color:#5DBB4F">' + n + '</span>';
+ if (res) await c.say([mode === 'next' ? n + ' comes next!' : mode === 'before' ? n + ' comes before ' + (n + 1) + '!' : n + ' is in between!']);
+ return res;
+}
+
+/* 6. Number Path: linear number board game (Ramani & Siegler), counting on from your square (Laski & Siegler) */
+function tapOnce(c, e){ return c.p(function(res){ cur.waiting = true; cur.repeats = 0; e.setAttribute('data-need', '1'); onTap(e, function(){ if (!cur.waiting) return; cur.waiting = false; e.__tap = null; e.removeAttribute('data-need'); res(); }); }); }
+GAMES.numberPath = { name: 'Number Path', icon: '🐾',
+ levels: ['Track 1 to 10, spin 1 or 2', 'Track 1 to 10, spin 1 to 3', 'Straight track 1 to 20, count on from your square', 'Track 1 to 20: where will you land? (hops of 1 to 3)', 'Track 1 to 20: where will you land? (hops of 2 to 4)'],
+ state: null,
+ play: async function(c, L, demo){
+  var g = GAMES.numberPath, max = L <= 2 ? 10 : 20;
+  var hopMin = L === 5 ? 2 : 1, hopMax = L === 1 ? 2 : (L <= 4 ? 3 : 4);
+  if (!g.state || g.state.max !== max) g.state = { pos: L <= 2 ? 0 : rnd(1, 8), max: max };
+  var st = g.state, fresh = false;
+  if (st.pos + hopMin > max){ st.pos = L <= 2 ? 0 : rnd(1, 6); fresh = true; }
+  clearStage(); var a = area(); a.style.height = '58%';
+  var sqs = [], COLS = ['#FCD7CC', '#D3E9F7', '#D8F0CF', '#FBE8B6', '#E7D9F3'];
+  /* one straight row, even for 1 to 20: the number line must run left to right without wrapping (Siegler & Ramani) */
+  var tr = el('div', 'track'); tr.style.cssText = 'left:0;right:0;top:30%;height:44%';
+  for (var i = 1; i <= max; i++){ var sq = el('div', 'sq', String(i)); sq.style.background = COLS[(i - 1) % 5]; sq.style.alignItems = 'flex-end'; if (max > 10){ sq.style.fontSize = '3.4vmin'; sq.style.borderWidth = '.3vmin'; sq.style.borderRadius = '1vmin'; } tr.appendChild(sq); sqs.push(sq); }
+  a.appendChild(tr);
+  var token = el('div', 'token emo', '🐻'); if (max > 10){ token.style.fontSize = '5.5vmin'; token.style.marginLeft = '-2.75vmin'; token.style.marginTop = '-6vmin'; } a.appendChild(token);
+  var cw = 100 / max;
+  function place(p){
+   if (p <= 0){ token.style.left = '-2%'; token.style.top = '52%'; return; }
+   token.style.left = ((p - 1) * cw + cw / 2) + '%';
+   token.style.top = '52%';
+  }
+  place(st.pos);
+  sqs.forEach(function(s, k){ if (k + 1 === st.pos) s.classList.add('on'); });
+  var ctr = answers(['?', '<span class="emo">🐾</span>']); var spinEl = ctr[0], hopEl = ctr[1];
+  spinEl.style.borderRadius = '50%';
+  if (fresh) await c.say(['New track!']);
+  var k = rnd(hopMin, Math.min(hopMax, max - st.pos));
+  if (demo) await c.say(['Watch me. I spin.']);
+  else { cur.prompt = ['Tap the spinner!']; talk(cur.prompt); await tapOnce(c, spinEl); hush(); }
+  for (var sp = 0; sp < 6; sp++){ spinEl.innerHTML = L <= 2 ? dotsBig(rnd(1, hopMax)) : String(rnd(1, hopMax)); SND.pop(); await c.wait(110); }
+  spinEl.innerHTML = L <= 2 ? dotsBig(k) : String(k);
+  await c.say([cap(nword(k)) + '!']);
+  async function hop(auto){
+   var left = k;
+   if (auto){ while (left > 0){ await c.wait(250); left--; doHop(); await c.say([{ t: String(st.pos), r: 1.05 }]); } return; }
+   cur.prompt = ['Tap the paw to hop ' + nword(k) + '.'];
+   await c.say(L >= 3 ? ['Hop ' + nword(k) + '. Count on!'] : ['Tap the paw. Hop ' + nword(k) + '.']);
+   await c.p(function(res){
+    cur.waiting = true; cur.repeats = 0; hopEl.setAttribute('data-need', '1'); hopEl.classList.add('pulse');
+    onTap(hopEl, function(){
+     if (left <= 0) return;
+     left--; doHop(); talk([{ t: String(st.pos), r: 1.05 }]);
+     if (left === 0){ cur.waiting = false; hopEl.__tap = null; hopEl.removeAttribute('data-need'); hopEl.classList.remove('pulse'); c.timers.push(setTimeout(res, T(900))); }
+    }, { gap: 220 });
+   });
+  }
+  function doHop(){ sqs.forEach(function(s){ s.classList.remove('on'); }); st.pos++; place(st.pos); sqs[st.pos - 1].classList.add('on'); SND.hop(); }
+  var res;
+  if (L >= 4){
+   var land = st.pos + k;
+   var A = numAnswers(c, land, Math.max(1, st.pos), max, 3, true);
+   res = await choose(c, { els: A.els, ok: A.ok, demo: demo, prompt: ["You're on " + st.pos + '. Hop ' + nword(k) + '.', 'Where will you land?'],
+    model: async function(c2){
+     await c2.say(["You're on " + st.pos + '. Count on.']);
+     for (var j = 1; j <= k; j++){ sqs[st.pos + j - 1].style.boxShadow = '0 0 0 1vmin #FFD34D'; await c2.say([{ t: String(st.pos + j), r: 1.05 }]); }
+     await c2.say(['You land on ' + land + '.']);
+    } });
+   sqs.forEach(function(s){ s.style.boxShadow = ''; });
+   A.els.forEach(function(e){ e.style.visibility = 'hidden'; });
+   if (A.els[0] && A.els[0].parentNode) A.els[0].parentNode.style.display = 'none'; /* merge fix: the empty answer row was covering the paw, so she couldn't hop at levels 4-5 */
+   await c.say(['Now hop and check!']);
+   await hop(demo);
+   if (res) await c.say(['Yes! You landed on ' + land + '!']);
+  } else {
+   if (L === 3) await c.say(["You're on " + st.pos + '.']);
+   await hop(demo);
+   var A2 = numAnswers(c, st.pos, 1, max, 3, true);
+   res = await choose(c, { els: A2.els, ok: A2.ok, demo: demo, prompt: ['What number are you on?'],
+    model: async function(c2){ sqs[st.pos - 1].style.boxShadow = '0 0 0 1.4vmin #FFD34D'; await c2.say(['Look at your square. You are on ' + st.pos + '.']); } });
+   if (res) await c.say(['Yes! You are on ' + st.pos + '!']);
+  }
+  if (st.pos >= max){ SND.up(); await c.say(['You made it to ' + max + '! Hooray!']); st.pos = L <= 2 ? 0 : rnd(1, 6); }
+  return res;
+ } };
+function dotsBig(n){ var s = ''; for (var i = 0; i < n; i++) s += '<i style="display:inline-block;width:4.4vmin;height:4.4vmin;border-radius:50%;background:#F59E8B;margin:.6vmin"></i>'; return '<span style="line-height:1">' + s + '</span>'; }
+
+/* 7. Sprinkle Patterns: copy/extend, then the same pattern with different things (abstraction) */
+var PAT = [{ e: '🍪', n: 'cookie' }, { e: '🍒', n: 'cherry' }, { e: '🍩', n: 'donut' }, { e: '🍓', n: 'berry' }, { e: '🧁', n: 'cupcake' }, { e: '🍬', n: 'candy' }, { e: '🍎', n: 'apple' }, { e: '🥨', n: 'pretzel' }];
+GAMES.patterns = { name: 'Sprinkle Patterns', icon: '🍬',
+ levels: ['AB: what comes next?', 'Longer AB rows', 'AAB patterns, plus "same pattern in new things"', 'ABC patterns, plus "same pattern in new things"', 'AABB, and more "same pattern in new things" (clap and stomp)'],
+ play: async function(c, L, demo){
+  clearStage(); var a = area();
+  var P = shuffle(PAT), A = P[0], B = P[1], C = P[2];
+  var unit = ['AB', 'AB', 'AAB', 'ABC', 'AABB'][L - 1];
+  var map = { A: A, B: B, C: C };
+  if ((L === 5 && Math.random() < 0.5) || ((L === 3 || L === 4) && Math.random() < 0.3)) return await patternAbstract(c, a, demo, P, L);
+  var shown = L === 1 ? 5 : (L === 2 ? 7 : rnd(5, 7));
+  var seq = []; for (var i = 0; i < shown + 1; i++) seq.push(map[unit.charAt(i % unit.length)]);
+  var row = el('div', 'rowpat'); row.style.cssText = 'position:absolute;left:0;right:0;top:22%';
+  var spans = seq.slice(0, shown).map(function(u){ var s = el('span', 'emo', u.e); row.appendChild(s); return s; });
+  var q = el('span', 'q'); row.appendChild(q); a.appendChild(row);
+  var ans = seq[shown];
+  var opts = L === 1 ? shuffle([A, B]) : shuffle([A, B, C]);
+  var els = answers(opts.map(function(u){ return '<span class="emo">' + u.e + '</span>'; }));
+  var unitTalk = { AAB: 'Two ' + A.n + 's, one ' + B.n + '. Again and again.', AABB: 'Two ' + A.n + 's, two ' + B.n + 's. Again and again.' }[unit];
+  var res = await choose(c, { els: els, ok: opts.indexOf(ans), demo: demo, prompt: ['What comes next?'],
+   sayPick: function(i){ return [{ t: opts[i].n, r: 1.05 }]; },
+   model: async function(c2){
+    for (var j = 0; j < shown; j++){ spans[j].classList.add('hl'); await c2.say([{ t: seq[j].n, r: 1.1 }]); spans[j].classList.remove('hl'); }
+    for (var u = 0; u < unit.length; u++) spans[u].classList.add('unitbox');
+    await c2.say(['This part repeats.']);
+    if (unitTalk) await c2.say([unitTalk]);
+    for (var u2 = 0; u2 < unit.length; u2++) spans[u2].classList.remove('unitbox');
+    await c2.say(['Next comes ' + ans.n + '!']);
+   } });
+  q.className = 'emo'; q.innerHTML = ans.e; q.style.fontSize = '8vmin';
+  if (res) await c.say(['Yes! ' + cap(ans.n) + ' comes next. You found the pattern!']);
+  return res;
+ } };
+async function patternAbstract(c, a, demo, P, L){
+ /* The same pattern in new things (abstract patterning, Rittle-Johnson): treats become claps and stomps, or other treats. */
+ var A = P[0], B = P[1];
+ var body = Math.random() < 0.5, X = body ? { e: '👏', n: 'clap' } : P[2], Y = body ? { e: '🦶', n: 'stomp' } : P[3];
+ var UN = { AB: [0, 1], AAB: [0, 0, 1], ABB: [0, 1, 1], AABB: [0, 0, 1, 1] };
+ var u = pick(L && L < 5 ? ['AB', 'AAB', 'ABB'] : ['AB', 'AAB', 'ABB', 'AABB']), other = pick(Object.keys(UN).filter(function(k){ return k !== u; }));
+ function mk(unit, p, q, len){ var o = []; for (var i = 0; i < len; i++) o.push(UN[unit][i % UN[unit].length] ? q : p); return o; }
+ function rowHTML(list, size){ return '<div class="rowpat">' + list.map(function(x){ return '<span class="emo" style="font-size:' + size + 'vmin">' + x.e + '</span>'; }).join('') + '</div>'; }
+ var model = mk(u, A, B, 8), same = mk(u, X, Y, 8), diff = mk(other, X, Y, 8);
+ a.innerHTML = '<div style="position:absolute;left:0;right:0;top:18%">' + rowHTML(model, 8) + '</div>';
+ var mspans = a.querySelectorAll('.rowpat span');
+ function unitSay(list){ var one = list.slice(0, UN[u].length).map(function(x){ return x.n; }).join(', ') + '.'; return [{ t: one, r: 1.05 }, { t: one, r: 1.05 }]; }
+ var box = el('div', 'answers'); box.style.flexDirection = 'column'; box.style.height = '40%'; box.style.top = '50%'; box.style.bottom = 'auto';
+ stage().appendChild(box);
+ var okFirst = Math.random() < 0.5, lists = okFirst ? [same, diff] : [diff, same];
+ var els = lists.map(function(l){ var ch = el('div', 'choice wide', rowHTML(l, 5)); ch.style.cssText = 'min-height:15vmin;width:66vmin;margin:1vmin 0'; box.appendChild(ch); return ch; });
+ var res = await choose(c, { els: els, ok: okFirst ? 0 : 1, demo: demo, prompt: ['Which row has the same pattern?'],
+  sayPick: function(i){ return unitSay(lists[i]); },
+  model: async function(c2){
+   for (var k = 0; k < UN[u].length; k++) mspans[k].classList.add('unitbox');
+   await c2.say(['This part repeats.']); await c2.say(unitSay(model));
+   for (var k2 = 0; k2 < UN[u].length; k2++) mspans[k2].classList.remove('unitbox');
+   await c2.say(unitSay(same)); await c2.say(['Same pattern, new things!']); } });
+ if (res) await c.say([body ? 'Yes! Now clap and stomp it with your body!' : 'Yes! Same pattern, new things!']);
+ return res;
+}
+
+/* 8. Counting Train: the counting sequence past 20, decade changes, counting by tens */
+var CARCOL = ['#F59E8B', '#7FB9E0', '#7CC46C', '#E8B34A', '#B58BD6'];
+GAMES.countTrain = { name: 'Counting Train', icon: '🚂',
+ levels: ['What comes next, 1 to 10', 'What comes next, 10 to 20', 'Decade changes like 29 to 30, up to 50', 'Next number up to 100', 'Counting by tens'],
+ play: async function(c, L, demo){
+  clearStage(); var a = area(); var s, step = 1, ans, opts, cross = false;
+  if (L === 1) s = rnd(1, 7);
+  else if (L === 2) s = rnd(9, 16);
+  else if (L === 3){ var d = rnd(1, 4); s = d * 10 + (Math.random() < 0.7 ? 7 : 8); }
+  else if (L === 4){ if (Math.random() < 0.5){ var d4 = rnd(2, 9); s = d4 * 10 + 7; } else s = rnd(20, 96); }
+  else { var d5 = rnd(1, 6); s = d5 * 10; step = 10; }
+  var seq = [s, s + step, s + 2 * step]; ans = s + 3 * step;
+  cross = step === 1 && ans % 10 === 0;
+  if (step === 10) opts = [ans, ans + 10, ans - 9];
+  else if (cross) opts = [ans, ans - 10, ans + 10];
+  else opts = [ans, ans + 1, ans + 2];
+  opts = shuffle(opts);
+  var train = el('div', 'rowpat'); train.style.cssText = 'position:absolute;left:0;right:0;top:28%';
+  train.appendChild(el('span', 'emo', '🚂'));
+  var cars = seq.map(function(n, i){ var cr = el('div', 'car', String(n)); cr.style.background = CARCOL[i]; train.appendChild(cr); return cr; });
+  var q = el('div', 'car q', '?'); train.appendChild(q); a.appendChild(train);
+  var prompt = [seq.join(', ') + '.', 'What comes next?'];
+  var res = await choose(c, { els: answers(opts.map(String)), ok: opts.indexOf(ans), demo: demo, prompt: prompt,
+   sayPick: function(i){ return [{ t: String(opts[i]), r: 1 }]; },
+   model: async function(c2){
+    for (var j = 0; j < 3; j++){ cars[j].classList.add('hl'); await c2.say([{ t: String(seq[j]), r: 1.05 }]); cars[j].classList.remove('hl'); }
+    q.className = 'car'; q.style.background = CARCOL[3]; q.textContent = String(ans);
+    if (step === 10) await c2.say([ans + '! Counting by tens.']);
+    else await c2.say([ans + '! After ' + (ans - 1) + ' comes ' + ans + '.']);
+   } });
+  q.className = 'car'; q.style.background = CARCOL[3]; q.textContent = String(ans);
+  if (res) await c.say([step === 10 ? 'Yes! ' + seq.concat([ans]).join(', ') + '!' : 'Yes! After ' + (ans - 1) + ' comes ' + ans + '!']);
+  return res;
+ } };
+
+/* 9. Oops, Bear! Catch Bear's counting mistakes (one-to-one, stable order, cardinality, order doesn't matter) */
+GAMES.oopsBear = { name: 'Oops, Bear!', icon: '🙈',
+ levels: ['Bear sometimes mixes up the number order (3 to 4 treats)', 'Bear sometimes skips one or counts one twice (3 to 6)', 'Bear sometimes says the wrong total, or counts from the other end (4 to 8)', 'All kinds of mistakes (5 to 10)', 'All kinds of mistakes, bigger sets (8 to 12)'],
+ play: async function(c, L, demo){
+  var cfg = [[3,4,['seq']],[3,6,['skip','double']],[4,8,['total']],[5,10,['seq','skip','double','total']],[8,12,['seq','skip','double','total']]][L - 1];
+  var n = rnd(cfg[0], cfg[1]), t = pick(TREATS);
+  var type = Math.random() < 0.45 ? ((L >= 3 && Math.random() < 0.4) ? 'okRev' : 'ok') : pick(cfg[2]);
+  clearStage(); var a = area();
+  var pos = n <= 8 ? rowPositions(n, 50) : rowsPositions(n, 6, 28, 44);
+  var items = pos.map(function(p){ return item(a, t.e, p[0], p[1], n > 8); });
+  var p = rnd(1, n - 2), steps = [], total;
+  for (var i = 0; i < n; i++) steps.push(i);
+  if (type === 'okRev') steps.reverse();
+  if (type === 'skip') steps.splice(p, 1);
+  if (type === 'double') steps.splice(p + 1, 0, p);
+  var words = steps.map(function(x, k){ return k + 1; });
+  if (type === 'seq'){ for (var w = p; w < words.length; w++) words[w] = words[w] + 1; }
+  total = words[words.length - 1];
+  if (type === 'total') total = n + pick([1, 2, -1]);
+  var correct = type === 'ok' || type === 'okRev';
+  await c.say(['Watch me count. Did I get it right?']);
+  for (var k2 = 0; k2 < steps.length; k2++){
+   var it = items[steps[k2]]; it.classList.add('hl');
+   var old = it.querySelector('.num'); if (old) old.parentNode.removeChild(old);
+   it.appendChild(el('span', 'num', String(words[k2])));
+   await c.say([{ t: nword(words[k2]) + ',', r: 1 }]);
+   it.classList.remove('hl');
+  }
+  await c.say([cap(nword(total)) + ' ' + tname(t, total) + '!']);
+  var els = answers(['<span class="emo thumb">👍</span>', '<span class="emo thumb">😮</span>']);
+  var res = await choose(c, { els: els, ok: correct ? 0 : 1, demo: demo, prompt: ['Did I count right? Thumbs up, or oops?'],
+   model: async function(c2){
+    if (type === 'ok') await c2.say(['I touched each one once.', 'I said the numbers in order.', 'That was right!']);
+    else if (type === 'okRev') await c2.say(['I started at the other end. That is okay!', 'Each one got counted once.', 'That was right!']);
+    else if (type === 'skip'){ items[p].classList.add('need'); await c2.say(['Oops! I skipped this one.']); items[p].classList.remove('need'); }
+    else if (type === 'double'){ items[p].classList.add('need'); await c2.say(['Oops! I counted this one two times.']); items[p].classList.remove('need'); }
+    else if (type === 'seq') await c2.say(['Oops! After ' + nword(p) + ' comes ' + nword(p + 1) + '. I skipped a number.']);
+    else await c2.say(['Oops! The last number I said was ' + nword(n) + '.', 'So there are ' + nword(n) + '!']);
+    if (!correct) await bearCount(c2, items, tname(t, n));
+   } });
+  if (res) await c.say([correct ? 'Yes, I counted right!' : 'You caught my mistake! There are ' + nword(n) + '.']);
+  return res;
+ } };
+
+/* 10. Helping Hands: finger patterns for 1 to 10 (five and more), adding on two hands, making ten */
+function handSVG(n, mirror){
+ var fx = [30, 44, 58, 72], top = [14, 8, 12, 24], s = '<svg viewBox="0 0 100 120" width="100%" height="100%"' + (mirror ? ' style="-webkit-transform:scaleX(-1);transform:scaleX(-1)"' : '') + '>';
+ s += '<rect x="24" y="56" width="62" height="56" rx="20" fill="#F2C29B"/>';
+ for (var i = 0; i < 4; i++){
+  if (i < n) s += '<rect class="fg up" x="' + fx[i] + '" y="' + top[i] + '" width="12" height="' + (64 - top[i]) + '" rx="6" fill="#F2C29B" stroke="#D9A47C" stroke-width="1.5"/>';
+  else s += '<rect class="fg down" x="' + fx[i] + '" y="50" width="12" height="16" rx="6" fill="#E3AE86" stroke="#D9A47C" stroke-width="1.5"/>';
+ }
+ if (n >= 5) s += '<rect class="fg up" x="6" y="50" width="13" height="38" rx="6.5" fill="#F2C29B" stroke="#D9A47C" stroke-width="1.5" transform="rotate(-35 12 70)"/>';
+ else s += '<rect class="fg down" x="22" y="68" width="13" height="22" rx="6.5" fill="#E3AE86" stroke="#D9A47C" stroke-width="1.5" transform="rotate(-20 28 79)"/>';
+ return s + '</svg>';
+}
+function handEl(parent, n, mirror, left, top, w, h){
+ var d = el('div', '', handSVG(n, mirror)); d.style.cssText = 'position:absolute;left:' + left + '%;top:' + top + '%;width:' + w + '%;height:' + h + '%';
+ parent.appendChild(d); return d;
+}
+function ups(h){ return Array.prototype.slice.call(h.querySelectorAll('.fg.up')); }
+function downs(h){ return Array.prototype.slice.call(h.querySelectorAll('.fg.down')); }
+GAMES.helpingHands = { name: 'Helping Hands', icon: '🖐️',
+ levels: ['How many fingers? 1 to 5', 'How many fingers? 6 to 10 (five and more)', 'Pick the hand that shows a number', '3 on this hand, 2 on that hand: how many in all?', 'How many more fingers to make 10?'],
+ play: async function(c, L, demo){
+  clearStage(); var a = area(); var n, res, H1, H2, A;
+  if (L === 1){
+   n = rnd(1, 5); H1 = handEl(a, n, false, 36, 0, 28, 100);
+   A = numAnswers(c, n, 1, 5, 3, true);
+   res = await choose(c, { els: A.els, ok: A.ok, demo: demo, prompt: ['How many fingers are up?'],
+    model: async function(c2){ await bearCount(c2, ups(H1), null, { badge: false }); await c2.say([cap(nword(n)) + ' fingers!']); } });
+   if (res) await c.say([cap(nword(n)) + ' fingers! Show ' + nword(n) + ' on your hand!']);
+  } else if (L === 2){
+   n = rnd(6, 10); H1 = handEl(a, 5, true, 20, 0, 26, 100); H2 = handEl(a, n - 5, false, 54, 0, 26, 100);
+   A = numAnswers(c, n, 5, 10, 3, true);
+   res = await choose(c, { els: A.els, ok: A.ok, demo: demo, prompt: ['How many fingers are up?'],
+    model: async function(c2){
+     ups(H1).forEach(function(f){ f.classList.add('hl'); }); await c2.say(['Five on this hand.']); ups(H1).forEach(function(f){ f.classList.remove('hl'); });
+     await bearCount(c2, ups(H2), null, { badge: false, from: 6 });
+     await c2.say(['Five and ' + nword(n - 5) + ' more. ' + cap(nword(n)) + '!']);
+    } });
+   if (res) await c.say(['Yes! Five and ' + nword(n - 5) + ' more is ' + nword(n) + '!']);
+  } else if (L === 3){
+   n = rnd(2, 5); var set = [n - 1, n, n === 5 ? 3 : n + 1]; set = shuffle(set);
+   var box = el('div', 'answers'); box.style.top = '4%'; box.style.height = 'auto'; box.style.bottom = '6%'; stage().appendChild(box);
+   var els = set.map(function(m){ var ch = el('div', 'choice', handSVG(m)); ch.style.cssText = 'width:24vmin;height:34vmin;padding:1vmin;margin:0 2vmin'; box.appendChild(ch); return ch; });
+   res = await choose(c, { els: els, ok: set.indexOf(n), demo: demo, prompt: ['Show me ' + nword(n) + ' on your fingers!', 'Which hand shows ' + nword(n) + '?'],
+    model: async function(c2){ var h = els[set.indexOf(n)]; await bearCount(c2, ups(h), null, { badge: false }); await c2.say(['This hand shows ' + nword(n) + '.']); } });
+   if (res) await c.say(['Yes! That hand shows ' + nword(n) + '.']);
+  } else if (L === 4){
+   var x = rnd(1, 4), y = rnd(1, Math.min(4, 8 - x)); n = x + y;
+   H1 = handEl(a, x, true, 20, 0, 26, 100); H2 = handEl(a, y, false, 54, 0, 26, 100);
+   A = numAnswers(c, n, 2, 9, 3, true);
+   res = await choose(c, { els: A.els, ok: A.ok, demo: demo, prompt: [cap(nword(x)) + ' on this hand. ' + cap(nword(y)) + ' on that hand.', 'How many in all?'],
+    model: async function(c2){ await bearCount(c2, ups(H1).concat(ups(H2)), null, { badge: false }); await c2.say([cap(nword(x)) + ' and ' + nword(y) + ' make ' + nword(n) + '.']); } });
+   if (res) await c.say(['Yes! ' + cap(nword(x)) + ' and ' + nword(y) + ' make ' + nword(n) + '!']);
+  } else {
+   n = rnd(5, 9); H1 = handEl(a, 5, true, 20, 0, 26, 100); H2 = handEl(a, n - 5, false, 54, 0, 26, 100);
+   var need = 10 - n;
+   A = numAnswers(c, need, 1, 5, 3, true);
+   res = await choose(c, { els: A.els, ok: A.ok, demo: demo, prompt: [cap(nword(n)) + ' fingers are up.', 'How many more to make ten?'],
+    model: async function(c2){ await c2.say(['Count the fingers that are down.']); await bearCount(c2, downs(H2), null, { badge: false }); await c2.say([cap(nword(n)) + ' and ' + nword(need) + ' make ten!']); } });
+   if (res) await c.say(['Yes! ' + cap(nword(n)) + ' and ' + nword(need) + ' make ten!']);
+  }
+  return res;
+ } };
+
+/* 11. Bakery Box: ten-frame box, adding and taking away, with a lid that hides the treats */
+GAMES.bakeryBox = { name: 'Bakery Box', icon: '📦',
+ levels: ['One more goes in (up to 6)', 'Two more go in (up to 8)', 'The lid closes, then more go in (up to 10)', 'Bear sells some: how many are left? (up to 5)', 'In or out, with the lid closed (up to 10)'],
+ play: async function(c, L, demo){
+  var t = pick(TREATS), x, y, add = true, hidden = false;
+  if (L === 1){ x = rnd(1, 5); y = 1; }
+  else if (L === 2){ x = rnd(1, 6); y = 2; }
+  else if (L === 3){ x = rnd(1, 6); y = rnd(1, Math.min(4, 10 - x)); hidden = true; }
+  else if (L === 4){ x = rnd(2, 5); y = rnd(1, x - 1); add = false; }
+  else { hidden = true; if (Math.random() < 0.5){ x = rnd(2, 7); y = rnd(1, Math.min(3, 10 - x)); } else { add = false; x = rnd(4, 10); y = rnd(1, 3); } }
+  var ans = add ? x + y : x - y;
+  clearStage(); var a = area();
+  var frame = tenFrame(a, 0, t.e, 22, 14, 56, 64);
+  var lid = el('div', 'lid emo', '🎀'); lid.style.cssText += ';left:20%;top:8%;width:60%;height:76%;display:none'; a.appendChild(lid);
+  function fill(k){ frame.cells.forEach(function(cl, i){ cl.innerHTML = i < k ? t.e : ''; cl.classList.remove('ghost', 'counted', 'hl'); }); }
+  fill(x);
+  await c.say([cap(nword(x)) + ' ' + tname(t, x) + ' in the box.']);
+  if (hidden){ lid.style.display = 'flex'; SND.pop(); await c.say(['Close the lid!']); }
+  async function fly(inward){
+   var W = window.innerWidth, fr = frame.getBoundingClientRect();
+   for (var i = 0; i < y; i++){
+    var f = el('div', 'fly emo', t.e);
+    var cx = fr.left + fr.width / 2, cy = fr.top + fr.height / 2;
+    f.style.left = (inward ? W - 120 : cx) + 'px'; f.style.top = (inward ? cy - 60 : cy - 40) + 'px';
+    document.body.appendChild(f); void f.offsetWidth;
+    f.style.left = (inward ? cx - 40 : W + 40) + 'px'; f.style.top = (inward ? cy - 40 : cy - 80) + 'px';
+    if (!hidden && !inward){ frame.cells[x - 1 - i].innerHTML = ''; }
+    SND.pop();
+    (function(ff){ setTimeout(function(){ if (ff.parentNode) ff.parentNode.removeChild(ff); }, T(1300)); })(f);
+    await c.wait(650);
+    if (!hidden && inward) frame.cells[x + i].innerHTML = t.e;
+   }
+  }
+  if (add){ await c.say(['Bear puts in ' + nword(y) + ' more.']); await fly(true); }
+  else { await c.say(['Bear sells ' + nword(y) + '.']); await fly(false); }
+  if (!hidden) fill(ans);
+  var A = numAnswers(c, ans, Math.max(0, ans - 2), Math.min(10, ans + 2), 3, true);
+  var prompt = add ? ['How many in the box now?'] : ['How many are left?'];
+  var res = await choose(c, { els: A.els, ok: A.ok, demo: demo, prompt: prompt,
+   model: async function(c2){
+    if (hidden){ lid.style.display = 'none'; await c2.say(["Let's open the lid."]); }
+    fill(ans);
+    await bearCount(c2, frame.cells.slice(0, ans), tname(t, ans), { badge: false });
+    await c2.say([add ? cap(nword(x)) + ' and ' + nword(y) + ' more make ' + nword(ans) + '.' : cap(nword(x)) + ' take away ' + nword(y) + ' is ' + nword(ans) + '.']);
+   } });
+  lid.style.display = 'none'; fill(ans);
+  if (res) await c.say(['Yes! ' + cap(nword(ans)) + ' ' + tname(t, ans) + '. ' + (hidden ? 'You figured it out without peeking!' : pick(PRAISE))]);
+  return res;
+ } };
+
+/* 12. Shapes and Sizes: shapes in many turns and stretches, length, spatial words */
+function shapeSVG(kind, color){
+ color = color || '#F59E8B';
+ var b = '<svg viewBox="0 0 100 100" width="100%" height="100%">', s = ' fill="' + color + '" stroke="#5A3420" stroke-width="3" stroke-linejoin="round"';
+ var m = {
+  circle: '<circle cx="50" cy="50" r="40"' + s + '/>',
+  square: '<rect x="14" y="14" width="72" height="72"' + s + '/>',
+  triangle: '<polygon points="50,10 90,86 10,86"' + s + '/>',
+  rect: '<rect x="4" y="30" width="92" height="40"' + s + '/>',
+  triTurned: '<polygon points="12,22 90,38 32,92"' + s + '/>',
+  triSkinny: '<polygon points="52,4 66,96 38,96"' + s + '/>',
+  triRight: '<polygon points="14,12 14,88 90,88"' + s + '/>',
+  diamond: '<polygon points="50,8 92,50 50,92 8,50"' + s + '/>',
+  trapezoid: '<polygon points="28,24 72,24 94,80 6,80"' + s + '/>',
+  oval: '<ellipse cx="50" cy="50" rx="45" ry="28"' + s + '/>'
+ };
+ return b + m[kind] + '</svg>';
+}
+var SHAPE_COL = ['#F59E8B', '#7FB9E0', '#7CC46C', '#E8B34A', '#B58BD6'];
+/* Shape Composer (Clements & Sarama): which two pieces make the big shape? Bear's model draws the line where the pieces meet. */
+var PIECE = {
+ sq: '<rect x="12" y="12" width="76" height="76"/>',
+ rt: '<polygon points="12,12 12,88 88,88"/>',
+ tt: '<polygon points="30,6 30,94 74,94"/>',
+ tri: '<polygon points="50,10 90,88 10,88"/>',
+ circ: '<circle cx="50" cy="50" r="38"/>'
+};
+function pieceSVG(k, col){ return '<svg viewBox="0 0 100 100" width="100%" height="100%"><g fill="' + col + '" stroke="#5A3420" stroke-width="4" stroke-linejoin="round">' + PIECE[k] + '</g></svg>'; }
+var WHOLE = {
+ square: { svg: function(split, col){ return '<svg viewBox="0 0 100 100" width="100%" height="100%"><rect x="10" y="10" width="80" height="80" fill="' + col + '" stroke="#5A3420" stroke-width="4"/>' + (split ? '<line x1="10" y1="10" x2="90" y2="90" stroke="#5A3420" stroke-width="3" stroke-dasharray="6 5"/>' : '') + '</svg>'; },
+  ok: ['rt', 'rt'], bad: [['sq', 'sq'], ['tri', 'circ']], name: 'square', say: 'Two triangles make a square!' },
+ rect: { svg: function(split, col){ return '<svg viewBox="0 0 160 100" width="100%" height="100%"><rect x="6" y="15" width="148" height="70" fill="' + col + '" stroke="#5A3420" stroke-width="4"/>' + (split ? '<line x1="80" y1="15" x2="80" y2="85" stroke="#5A3420" stroke-width="3" stroke-dasharray="6 5"/>' : '') + '</svg>'; },
+  ok: ['sq', 'sq'], bad: [['rt', 'tri'], ['circ', 'circ']], name: 'rectangle', say: 'Two squares make a rectangle!' },
+ tri: { svg: function(split, col){ return '<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="50,6 92,92 8,92" fill="' + col + '" stroke="#5A3420" stroke-width="4" stroke-linejoin="round"/>' + (split ? '<line x1="50" y1="6" x2="50" y2="92" stroke="#5A3420" stroke-width="3" stroke-dasharray="6 5"/>' : '') + '</svg>'; },
+  ok: ['tt', 'tt'], bad: [['sq', 'sq'], ['circ', 'tt']], name: 'triangle', say: 'Two skinny triangles make a big triangle!' }
+};
+async function composeQ(c, demo){
+ clearStage(); var k = pick(['square', 'rect', 'tri']), W = WHOLE[k], col = pick(SHAPE_COL);
+ var a = area(); var big = el('div', ''); big.style.cssText = 'position:absolute;left:' + (k === 'rect' ? 30 : 37) + '%;top:2%;width:' + (k === 'rect' ? 40 : 26) + '%;height:94%'; big.innerHTML = W.svg(false, col); a.appendChild(big);
+ var pairs = shuffle([W.ok].concat(W.bad)), ok = pairs.indexOf(W.ok);
+ var els = answers(pairs.map(function(pp){ return '<span style="display:flex;width:26vmin;height:13vmin">' + '<span style="flex:1">' + pieceSVG(pp[0], col) + '</span><span style="flex:1;transform:' + (pp[0] === pp[1] && pp[0] === 'rt' ? 'rotate(180deg)' : pp[0] === pp[1] && pp[0] === 'tt' ? 'scaleX(-1)' : 'none') + '">' + pieceSVG(pp[1], col) + '</span></span>'; }));
+ els.forEach(function(e){ e.style.padding = '1.5vmin 2vmin'; });
+ var res = await choose(c, { els: els, ok: ok, demo: demo, prompt: ['Which two pieces make this ' + W.name + '?'],
+  model: async function(c2){ big.innerHTML = W.svg(true, col); await c2.say(['Look at the line.', W.say]); } });
+ big.innerHTML = W.svg(true, col);
+ if (res) await c.say(['Yes! ' + W.say]);
+ return res;
+}
+async function lengthQ(c, demo, trick){
+ var big = rnd(62, 92), sm = big - rnd(16, 30), ask = trick ? 'longer' : (Math.random() < 0.5 ? 'longer' : 'shorter');
+ var firstBig = Math.random() < 0.5, lens = firstBig ? [big, sm] : [sm, big];
+ var offs = [4, 4]; if (trick){ var si = firstBig ? 1 : 0; offs[si] = 4 + (big - sm) + rnd(4, 8); }
+ var box = el('div', 'answers'); box.style.cssText += ';flex-direction:column;top:6%;bottom:6%;height:auto'; stage().appendChild(box);
+ var cols = shuffle(SHAPE_COL);
+ var bars = [];
+ var els = lens.map(function(len, i){
+  var ch = el('div', 'choice wide'); ch.style.cssText = 'width:78vmin;height:15vmin;margin:2vmin 0;position:relative';
+  var bar = el('div'); bar.style.cssText = 'position:absolute;top:22%;height:56%;border-radius:4vmin;-webkit-transition:left .8s;transition:left .8s;left:' + offs[i] + '%;width:' + len + '%;background:' + cols[i];
+  ch.appendChild(bar); bars.push(bar); box.appendChild(ch); return ch;
+ });
+ var target = ask === 'longer' ? Math.max.apply(null, lens) : Math.min.apply(null, lens);
+ var res = await choose(c, { els: els, ok: lens.indexOf(target), demo: demo, prompt: ['Which one is ' + ask + '?'],
+  model: async function(c2){
+   if (trick){ await c2.say(['Line up the ends first!']); bars.forEach(function(bb){ bb.style.left = '4%'; }); await c2.wait(900); }
+   await c2.say([ask === 'longer' ? 'Look at the ends. This one goes farther. It is longer.' : 'Look at the ends. This one stops sooner. It is shorter.']);
+  } });
+ if (res) await c.say([trick ? 'Yes! You lined them up in your head!' : 'Yes! That one is ' + ask + '.']);
+ return res;
+}
+var SPATIAL = {
+ on: { p: 'Which cupcake is on the box?', d: 'On means on top.' },
+ under: { p: 'Which cupcake is under the table?', d: 'Under means below.' },
+ 'next to': { p: 'Which cupcake is next to the box?', d: 'Next to means right beside it.' },
+ between: { p: 'Which cupcake is between the boxes?', d: 'Between means in the middle of two things.' }
+};
+function spatialPic(rel){
+ var cup = function(l, t){ return '<span class="emo" style="position:absolute;font-size:7vmin;left:' + l + '%;top:' + t + '%">🧁</span>'; };
+ var boxE = function(l, t){ return '<span class="emo" style="position:absolute;font-size:9vmin;left:' + l + '%;top:' + t + '%">📦</span>'; };
+ if (rel === 'on') return boxE(30, 46) + cup(36, 12);
+ if (rel === 'under') return '<div style="position:absolute;left:12%;right:12%;top:38%;height:2vmin;background:#A9703F;border-radius:1vmin"></div><div style="position:absolute;left:18%;top:40%;width:1.6vmin;height:16vmin;background:#A9703F"></div><div style="position:absolute;right:18%;top:40%;width:1.6vmin;height:16vmin;background:#A9703F"></div>' + cup(36, 52);
+ if (rel === 'next to') return boxE(14, 40) + cup(58, 48);
+ return boxE(2, 40) + cup(38, 48) + boxE(64, 40);
+}
+GAMES.shapesSizes = { name: 'Shapes and Sizes', icon: '🔺',
+ levels: ['Find the circle, square or triangle', 'Triangles that are turned or stretched', 'Which is longer, which is shorter?', 'Put two shapes together: which two make this one?', 'Trick lengths, and squares that are turned'],
+ play: async function(c, L, demo){
+  clearStage();
+  if (L === 3) return await lengthQ(c, demo, false);
+  if (L === 5 && Math.random() < 0.5) return await lengthQ(c, demo, true);
+  var kinds, target, prompt, desc, name;
+  if (L === 1){ kinds = shuffle(['circle', 'square', 'triangle']); target = pick(kinds); name = target;
+   desc = { circle: 'A circle is round all the way around.', square: 'A square has four sides that match.', triangle: 'A triangle has three sides. One, two, three.' }[target]; }
+  else if (L === 2){ target = pick(['triTurned', 'triSkinny', 'triRight']); kinds = shuffle([target].concat(shuffle(['square', 'rect', 'trapezoid', 'oval', 'diamond']).slice(0, 2))); name = 'triangle';
+   desc = 'Count the sides. One, two, three. Three sides! Turned or stretched, still a triangle.'; }
+  else if (L === 4) return await composeQ(c, demo);
+  else if (L === -4){
+   var rels = shuffle(['on', 'under', 'next to', 'between']), rel = rels[0], three = shuffle(rels.slice(0, 3));
+   var bx = el('div', 'answers'); bx.style.cssText += ';top:6%;bottom:8%;height:auto'; stage().appendChild(bx);
+   var els4 = three.map(function(r){ var ch = el('div', 'choice'); ch.style.cssText = 'width:27vmin;height:30vmin;margin:0 2vmin;position:relative;overflow:hidden'; ch.innerHTML = spatialPic(r); bx.appendChild(ch); return ch; });
+   var res4 = await choose(c, { els: els4, ok: three.indexOf(rel), demo: demo, prompt: [SPATIAL[rel].p],
+    model: async function(c2){ await c2.say([SPATIAL[rel].d]); } });
+   if (res4) await c.say(['Yes! That cupcake is ' + rel + ' ' + (rel === 'between' ? 'the boxes' : (rel === 'under' ? 'the table' : 'the box')) + '.']);
+   return res4;
+  } else { target = 'diamond'; kinds = shuffle(['diamond', 'rect', pick(['trapezoid', 'triTurned'])]); name = 'square';
+   desc = 'A square has four sides, all the same. Turned, it is still a square!'; }
+  var cols = shuffle(SHAPE_COL);
+  var box = el('div', 'answers'); box.style.cssText += ';top:8%;bottom:10%;height:auto'; stage().appendChild(box);
+  var els = kinds.map(function(k, i){ var ch = el('div', 'choice', shapeSVG(k, cols[i])); ch.style.cssText = 'width:26vmin;height:26vmin;padding:2.5vmin;margin:0 2.4vmin'; box.appendChild(ch); return ch; });
+  var res = await choose(c, { els: els, ok: kinds.indexOf(target), demo: demo, prompt: ['Find the ' + name + '.'],
+   model: async function(c2){ await c2.say([desc]); } });
+  if (res) await c.say(['Yes! That is a ' + name + '.' + (L >= 2 ? ' You looked closely!' : '')]);
+  return res;
+ } };
+
+/* 13. Where Is It? Position words (on, under, next to), line words (first, last, middle, between), and turned vs flipped shapes.
+   Spatial skill and spatial words predict later math (Verdine et al.; Levine et al. puzzle play). */
+var POLY = { L: [[0,0],[0,1],[0,2],[1,2]], P: [[0,0],[1,0],[0,1],[1,1],[0,2]], S: [[1,0],[2,0],[0,1],[1,1]], F: [[1,0],[2,0],[0,1],[1,1],[1,2]], T: [[0,0],[1,0],[2,0],[1,1]] };
+function polySVG(k, rot, mir, col){
+ var z = 30, sq = POLY[k].map(function(p){ return '<rect x="' + (p[0] * z + 2) + '" y="' + (p[1] * z + 2) + '" width="' + (z - 4) + '" height="' + (z - 4) + '" rx="6" fill="' + col + '" stroke="#5A3420" stroke-width="2"/>'; }).join('');
+ return '<svg viewBox="-10 -10 110 110" width="100%" height="100%"><g transform="rotate(' + rot + ' 45 45)' + (mir ? ' translate(90 0) scale(-1 1)' : '') + '">' + sq + '</g></svg>';
+}
+GAMES.whereIsIt = { name: 'Where Is It?', icon: '🧭',
+ levels: ['On or under?', 'On, under, or next to?', 'In a line: first, last, middle, between', 'Find the same shape, just turned', 'Turned is okay, flipped is not'],
+ play: async function(c, L, demo){
+  clearStage(); var res;
+  if (L <= 2){
+   var rels = L === 1 ? shuffle(['on', 'under']) : shuffle(['on', 'under', 'next to']), rel = pick(rels);
+   var bx = el('div', 'answers'); bx.style.cssText += ';top:6%;bottom:8%;height:auto'; stage().appendChild(bx);
+   var els = rels.map(function(r){ var ch = el('div', 'choice'); ch.style.cssText = 'width:27vmin;height:30vmin;margin:0 2vmin;position:relative;overflow:hidden'; ch.innerHTML = spatialPic(r); bx.appendChild(ch); return ch; });
+   res = await choose(c, { els: els, ok: rels.indexOf(rel), demo: demo, prompt: [SPATIAL[rel].p], model: async function(c2){ await c2.say([SPATIAL[rel].d]); } });
+   if (res) await c.say(['Yes! ' + SPATIAL[rel].d]);
+   return res;
+  }
+  if (L === 3){
+   var row = shuffle(TREATS).slice(0, 5), q = pick(['first', 'last', 'middle', 'between']), ok, prompt, why;
+   if (q === 'first'){ ok = 0; prompt = ['The arrow shows where the line starts.', 'Tap the first one.']; why = 'The first one is right by the arrow.'; }
+   else if (q === 'last'){ ok = 4; prompt = ['Tap the last one in the line.']; why = 'The last one is at the end.'; }
+   else if (q === 'middle'){ ok = 2; prompt = ['Tap the one in the middle.']; why = 'The middle one has two on each side.'; }
+   else { ok = rnd(1, 3); prompt = ['Tap the one between the ' + row[ok - 1].one + ' and the ' + row[ok + 1].one + '.']; why = 'This one is in between them.'; }
+   var els3 = answers(row.map(function(t){ return '<span class="emo">' + t.e + '</span>'; }), { top: '30%', cls: 'small' });
+   els3.forEach(function(e){ e.style.minWidth = '0'; e.style.width = 'calc((100vw - 36vmin) / 6.4)'; e.style.maxWidth = '15vmin'; e.style.minHeight = '16vmin'; e.style.padding = '0'; e.style.margin = '0 .8vmin'; });
+   /* a big arrow marks the front of the line. It sits in the row itself, so it can never land on Bear */
+   var arw = el('div', 'emo', '➡️'); arw.style.cssText = 'font-size:9vmin;line-height:1;margin-right:1.2vmin;flex:none'; els3[0].parentNode.insertBefore(arw, els3[0]);
+   res = await choose(c, { els: els3, ok: ok, demo: demo, prompt: prompt, model: async function(c2){ await c2.say([why]); } });
+   if (res) await c.say(['Yes! The ' + q + ' one!'.replace('The between one', 'In between')]);
+   return res;
+  }
+  var k = pick(L === 5 ? ['L', 'P', 'S', 'F'] : ['L', 'P', 'S', 'F', 'T']), rot = pick([90, 180, 270]);
+  var others = shuffle(Object.keys(POLY).filter(function(x){ return x !== k; }));
+  var opts = shuffle([{ k: k, rot: rot, mir: false, ok: 1 }, L === 5 ? { k: k, rot: pick([0, 90, 180, 270]), mir: true } : { k: others[1], rot: pick([0, 90, 180]), mir: false }, { k: others[0], rot: pick([0, 90, 180]), mir: false }]);
+  var a4 = area(); a4.innerHTML = '<div style="position:absolute;left:39%;top:0;width:22%;height:100%;background:#fff;border-radius:3vmin;box-shadow:0 1vmin 0 #E9C9A3;padding:1vmin">' + polySVG(k, 0, false, '#E8B34A') + '</div>';
+  var els4 = answers(opts.map(function(o){ return polySVG(o.k, o.rot, o.mir, '#E8B34A'); }));
+  els4.forEach(function(e){ e.style.width = '21vmin'; e.style.height = '21vmin'; e.style.padding = '1.5vmin'; });
+  var ok4 = 0; opts.forEach(function(o, i){ if (o.ok) ok4 = i; });
+  res = await choose(c, { els: els4, ok: ok4, demo: demo, prompt: L === 5 ? ['Find the same shape.', 'Turned is okay. Flipped is not.'] : ['Find the same shape, just turned.'],
+   model: async function(c2){ await c2.say([L === 5 ? 'One is flipped, like in a mirror. The right one only turns.' : 'Turn it in your head. This one matches.']); } });
+  if (res) await c.say(['Yes! Same shape, just turned!']);
+  return res;
+ } };
+
+/* 14. Hiding Treats: part-part-whole. She sees how many in all, some hide under the cloth, how many are hiding?
+   This is the Building Blocks "hiding game" (Composer to 5, then to 10), the bridge to kindergarten adding and subtracting. */
+GAMES.hidingTreats = { name: 'Hiding Treats', icon: '🧺',
+ levels: ['3 in all: how many are hiding?', '4 in all', '5 in all', '6 or 7 in all', '8 to 10 in all'],
+ play: async function(c, L, demo){
+  var t = pick(TREATS), n = [3, 4, 5, rnd(6, 7), rnd(8, 10)][L - 1], h = rnd(1, n - 1), k = n - h;
+  clearStage(); var a = area();
+  var pos = rowPositions(n, 46), items = pos.map(function(p){ return item(a, t.e, p[0], p[1], n > 7); });
+  await c.say([cap(nword(n)) + ' ' + tname(t, n) + ' in all.']);
+  if (L <= 2 || demo) await bearCount(c, items, tname(t, n), { badge: false });
+  items.forEach(function(it){ it.classList.remove('counted'); });
+  var half = (pos.length > 1 ? (pos[1][0] - pos[0][0]) : 14) / 2;
+  var cloth = el('div', 'cloth'); cloth.style.cssText += ';display:block;left:' + (pos[k][0] - half - 1) + '%;width:' + (pos[n - 1][0] - pos[k][0] + half * 2 + 2) + '%;top:20%;height:52%'; a.appendChild(cloth);
+  SND.pop(); await c.say(['Some are hiding!']);
+  var A = numAnswers(c, h, 1, Math.min(n, h + 2), 3, true);
+  var res = await choose(c, { els: A.els, ok: A.ok, demo: demo, prompt: [cap(nword(k)) + ' ' + (k === 1 ? 'is' : 'are') + ' out. How many are hiding?'],
+   model: async function(c2){
+    await bearCount(c2, items.slice(0, k), null, { badge: false });
+    await c2.say(["Let's peek."]); cloth.style.display = 'none';
+    await bearCount(c2, items.slice(k), null, { badge: false, from: k + 1 });
+    await c2.say([cap(nword(k)) + ' and ' + nword(h) + ' make ' + nword(n) + '.', cap(nword(h)) + ' ' + (h === 1 ? 'was' : 'were') + ' hiding.']);
+   } });
+  cloth.style.display = 'none';
+  if (res) await c.say(['Yes! ' + cap(nword(k)) + ' and ' + nword(h) + ' make ' + nword(n) + '!']);
+  return res;
+ } };
+
+/* ================= ROUNDS, HOME, STORY, FINALE ================= */
+function renderDots(n){ var d = $('dots'); d.innerHTML = ''; for (var i = 0; i < 5; i++) d.appendChild(el('i', i < n ? 'done' : '')); }
+function levelDots(L){ var s = '<div class="lv">'; for (var i = 1; i <= 5; i++) s += '<i class="' + (i <= L ? 'f' : '') + '"></i>'; return s + '</div>'; }
+function killCtx(){ if (cur.ctx){ cur.ctx.kill(); cur.ctx = null; } cur.waiting = false; cur.prompt = null; }
+function record(g, L, r){
+ if (r === null) return;
+ var st = S.st[g]; st.q++; if (r) st.first++;
+ st.recent.push({ L: L, r: r ? 1 : 0 }); if (st.recent.length > 30) st.recent.shift();
+}
+function recentPct(g){
+ var L = S.lv[g], rec = S.st[g].recent.filter(function(x){ return x.L === L; });
+ if (!rec.length) return null;
+ var ok = rec.filter(function(x){ return x.r; }).length; return { pct: Math.round(ok / rec.length * 100), n: rec.length };
+}
+var ROUND_PRAISE = ['You finished a round!', 'Round done! You kept going.', 'That was a whole round!', 'You worked hard on that round!'];
+async function runRound(g){
+ killCtx();
+ if (timerFull()){ goStoryOffer(); return; }
+ var c = newCtx(); cur.ctx = c; cur.gid = g;
+ GAMES[g].state = null;
+ if (S.newGame === g) S.newGame = null;
+ showScreen('game'); renderDots(0); clearStage();
+ try {
+  var G = GAMES[g], L = S.lv[g];
+  await c.say(["Let's play " + G.name + '!']);
+  if ((S.demo[g] || 0) < L){
+   await c.say([L === 1 ? 'Watch me first.' : 'New level! Watch me first.']);
+   await G.play(c, L, true);
+   S.demo[g] = L; save();
+   await c.wait(500);
+   await c.say(['Now you!']);
+  }
+  var first = 0;
+  /* Spaced review (retrieval practice): up to 2 questions she missed before come back first, after 1, then 2, then 4 more rounds of this game. They don't count toward levels. */
+  if (g === 'numberPath') GAMES.numberPath.state = null; /* fresh board after Bear's demo */
+  var due = g === 'numberPath' ? [] : (S.rev[g] || []).filter(function(x){ return x.due <= S.st[g].rounds; }).slice(0, 1);
+  for (var v = 0; v < due.length; v++){
+   var it = due[v], rv;
+   await c.say(["Let's try one from before!"]);
+   seedRand(it.seed); try { rv = await G.play(c, it.L, false); } finally { unseed(); }
+   if (rv){ it.step++; if (it.step >= 3) S.rev[g] = S.rev[g].filter(function(x){ return x !== it; }); else it.due = S.st[g].rounds + [1, 2, 4][it.step]; }
+   else { it.step = 0; it.due = S.st[g].rounds + 1; }
+   S.revDone = (S.revDone || 0) + 1; renderDots(v + 1); save();
+   await c.wait(600);
+  }
+  var nq = 5 - due.length; /* a round is always 5 questions: 1 review + 4 new, or 5 new */
+  for (var q = 0; q < nq; q++){
+   var seed = Math.floor(_rand() * 4294967296), r;
+   seedRand(seed); try { r = await G.play(c, L, false); } finally { unseed(); }
+   record(g, L, r); if (r) first++;
+   if (r === false && g !== 'numberPath'){ var list = S.rev[g] || (S.rev[g] = []); list.push({ seed: seed, L: L, due: S.st[g].rounds + 1, step: 0 }); if (list.length > 12) list.shift(); }
+   renderDots(due.length + q + 1); save();
+   await c.wait(700);
+  }
+  await endRound(c, g, L, first, nq);
+ } catch (e) { if (e !== ABORT) console.error(e); }
+}
+async function endRound(c, g, L, first, nq){
+ nq = nq || 5;
+ var st = S.st[g]; st.rounds++; S.rounds++; D().rounds++; S.last[g] = dayKey(); S.sinceUnlock++;
+ var change = 0;
+ /* up: all but one right on the first try. down: only after two low rounds in a row, so one tired day doesn't knock her back */
+ var low = first <= nq - 3;
+ if (first >= nq - 1 && L < 5){ S.lv[g] = L + 1; change = 1; S.low[g] = 0; }
+ else if (low){ S.low[g] = (S.low[g] || 0) + 1; if (S.low[g] >= 2 && L > 1){ S.lv[g] = L - 1; change = -1; S.low[g] = 0; } }
+ else S.low[g] = 0;
+ if (change){ S.log.push({ t: Date.now(), g: g, from: L, to: S.lv[g], why: first + ' of ' + nq + ' right on the first try' + (change < 0 ? ' (second low round in a row)' : '') }); if (S.log.length > 120) S.log.shift(); }
+ var unlockedNew = null;
+ if (S.sinceUnlock >= 2){
+  var nx = GAME_ORDER.filter(function(x){ return S.unlocked.indexOf(x) < 0; })[0];
+  if (nx){ S.unlocked.push(nx); S.newGame = nx; unlockedNew = nx; }
+  S.sinceUnlock = 0;
+ }
+ var surprise = Math.random() < 0.7 || D().rounds === 1;
+ var tr = pick(TREATS);
+ if (surprise) S.caseItems.push(tr.e);
+ save();
+ clearStage(); renderDots(5);
+ var mid = el('div', 'center'); stage().appendChild(mid);
+ await c.say([pick(ROUND_PRAISE)]);
+ if (change === 1){ SND.up(); await c.say(["You're ready for something harder!"]); }
+ if (surprise){
+  var f = el('div', 'fly emo', tr.e); f.style.left = '45%'; f.style.top = '40%'; f.style.fontSize = '20vmin'; mid.appendChild(f);
+  SND.ding();
+  await c.say(['A surprise for the display case!', 'A ' + tr.one + '!']);
+ }
+ if (unlockedNew){ SND.up(); await c.say(['A new game is open. ' + GAMES[unlockedNew].name + '!']); }
+ await c.wait(400);
+ cur.ctx = null;
+ if (timerFull()) goStoryOffer(); else goHome(true);
+}
+function suggestGame(){
+ if (S.newGame && S.unlocked.indexOf(S.newGame) >= 0) return { g: S.newGame, why: 'new' };
+ var today = dayKey();
+ if (D().rounds === 0){
+  var played = S.unlocked.filter(function(g){ return S.st[g].rounds > 0 && S.last[g] && S.last[g] !== today; });
+  if (played.length){ played.sort(function(a, b){ return S.last[a] < S.last[b] ? -1 : 1; }); return { g: played[0], why: 'review' }; }
+ }
+ var un = S.unlocked.slice().sort(function(a, b){ return S.st[a].rounds - S.st[b].rounds; });
+ return { g: un[0], why: 'least' };
+}
+var picked = null, pickedAt = 0, greetedDay = null;
+/* 14 games + the display case must all fit on one screen (no scrolling for a 3-year-old): shrink tiles until they fit */
+function fitTiles(shop){
+ var n = shop.children.length, W = shop.clientWidth, H = shop.clientHeight, vm = Math.min(window.innerWidth, window.innerHeight) / 100, t = 22;
+ if (!W || !H) return;
+ for (; t > 12; t -= 0.5){ var cell = (t + 2.4) * vm; if (Math.floor(W / cell) * Math.floor(H / cell) >= n) break; }
+ Array.prototype.forEach.call(shop.children, function(x){ x.style.width = t + 'vmin'; x.style.height = t + 'vmin'; var ic = x.querySelector('.ic'); if (ic) ic.style.fontSize = (t * 0.45) + 'vmin'; });
+}
+window.addEventListener('resize', function(){ if (cur.screen === 'home') fitTiles($('shop')); });
+function goHome(afterRound){
+ if (timerFull()){ if (!D().story) goStoryOffer(); else showClosed(); return; }
+ if (D().closed && !D().reopen){ showClosed(); return; }
+ killCtx(); showScreen('home'); renderHome();
+ var sug = suggestGame(), name = GAMES[sug.g].name;
+ var msg;
+ if (greetedDay !== dayKey() && !afterRound){ greetedDay = dayKey(); msg = ['Hi Priya! Welcome to the bakery.', sug.why === 'review' ? "Let's warm up with " + name + '.' : 'Pick a game!']; }
+ else msg = [sug.why === 'new' ? 'Try the new game, ' + name + '!' : 'Pick a game!'];
+ cur.prompt = msg; talk(msg);
+}
+function renderHome(){
+ var shop = $('shop'); shop.innerHTML = ''; picked = null;
+ var sug = suggestGame().g;
+ GAME_ORDER.forEach(function(g){
+  var G = GAMES[g], un = S.unlocked.indexOf(g) >= 0;
+  var t = el('div', 'tile' + (un ? '' : ' locked'), '<div class="ic emo">' + G.icon + '</div>' + (un ? levelDots(S.lv[g]) : ''));
+  t.setAttribute('data-game', g);
+  if (un && g === sug) t.classList.add('glow');
+  onTap(t, function(){ tapTile(g, t, un); });
+  shop.appendChild(t);
+ });
+ var cs = el('div', 'tile case', '<div class="ic emo">🍰</div>'); cs.setAttribute('data-game', 'case');
+ onTap(cs, function(){ openCase(); });
+ shop.appendChild(cs);
+ fitTiles(shop);
+}
+function tapTile(g, t, un){
+ if (!un){ SND.soft(); talk(['Not yet! Keep playing to open it.']); return; }
+ var now = Date.now();
+ if (picked === g && now - pickedAt < 9000){ SND.pop(); runRound(g); return; }
+ picked = g; pickedAt = now;
+ Array.prototype.forEach.call(document.querySelectorAll('.tile.picked'), function(x){ x.classList.remove('picked'); });
+ t.classList.add('picked'); SND.pop();
+ talk([GAMES[g].name + '!', 'Tap again to play.']);
+}
+function openCase(){
+ killCtx(); showScreen('case');
+ var sh = $('caseShelf'); sh.innerHTML = '';
+ var items = S.caseItems, n = items.length;
+ for (var r = 0; r < Math.ceil(n / 10); r++){
+  var row = el('div', 'shelfrow');
+  for (var i = 0; i < 10; i++){ var e = items[r * 10 + i]; row.appendChild(el('span', 'emo', e || '')); }
+  sh.appendChild(row);
+ }
+ var tens = Math.floor(n / 10), ones = n % 10, msg;
+ if (n === 0) msg = ['The display case is empty. Surprises come after you play!'];
+ else if (n < 10) msg = ['Look at your treats!', cap(nword(n)) + ' treats!'];
+ else msg = ['Look at your treats!', tens === 1 ? 'One full row of ten' + (ones ? ', and ' + ones + ' more.' : '.') : tens + ' full rows of ten' + (ones ? ', and ' + ones + ' more.' : '.'), n + ' treats!'];
+ cur.prompt = msg; talk(msg);
+}
+
+/* ---------- story at the end of the day ---------- */
+var STORY_POOL = [
+ { t: 'Bear cracks {n} eggs.', e: '🥚', many: 'eggs' },
+ { t: 'Bear adds {n} strawberries.', e: '🍓', many: 'strawberries' },
+ { t: 'Bear stirs in {n} lemons.', e: '🍋', many: 'lemons' },
+ { t: '{n} friends come to help.', e: ['🐰','🐭','🦊','🐸','🐥','🐼','🐨','🐷','🐮','🐯'], many: 'friends' },
+ { t: 'Bear lights {n} candles.', e: '🕯️', many: 'candles' },
+ { t: 'Bear sprinkles {n} stars on top.', e: '⭐', many: 'stars' },
+ { t: '{n} balloons float up.', e: '🎈', many: 'balloons' },
+ { t: 'Bear washes {n} grapes.', e: '🍇', many: 'grapes' }
+];
+function makeStory(){
+ var mx = [5, 7, 10, 10, 10][S.lv.countTreats - 1];
+ var pages = shuffle(STORY_POOL).slice(0, 4).map(function(p){ var n = rnd(2, mx); return { text: p.t.replace('{n}', String(n)), n: n, e: p.e, many: p.many }; });
+ pages.unshift({ text: 'Bear is baking a big cake.', n: 0, e: '🐻' });
+ pages.push({ text: 'The cake is ready! Yum!', n: 0, e: '🎂' });
+ return pages;
+}
+function readAlong(c, spans, text){
+ return c.p(function(res){
+  var starts = [], pos = 0, idx = 0, gotB = false;
+  spans.forEach(function(s){ var w = s.textContent, at = text.indexOf(w, pos); starts.push(at); pos = at + w.length; });
+  function hl(i){ spans.forEach(function(s, k){ s.classList[k === i ? 'add' : 'remove']('hl'); }); }
+  hl(0);
+  var fb = setInterval(function(){ if (gotB) return; idx = Math.min(spans.length - 1, idx + 1); hl(idx); }, T(Math.round(420 / rateNow())));
+  talk([{ t: text, r: 0.9, onb: function(e){ gotB = true; var k = 0; for (var i = 0; i < starts.length; i++) if (starts[i] <= e.charIndex) k = i; hl(k); } }]).then(function(){ clearInterval(fb); hl(-1); res(); });
+ });
+}
+function goStoryOffer(){
+ killCtx(); showScreen('storyOffer'); SND.bell();
+ var msg = ['Ding! The oven timer is done.', 'Time for our story! Tap the book.'];
+ cur.prompt = msg; talk(msg);
+}
+onTap($('storyGo'), function(){ runStory(); });
+async function runStory(){
+ killCtx(); var c = newCtx(); cur.ctx = c; showScreen('story');
+ var txt = $('storyText'), ar = $('storyArea'), nx = $('storyNext');
+ try {
+  var pages = makeStory();
+  for (var p = 0; p < pages.length; p++){
+   var pg = pages[p]; txt.innerHTML = ''; ar.innerHTML = ''; nx.style.display = 'none';
+   var spans = pg.text.split(' ').map(function(w){ var s = el('span', '', w); txt.appendChild(s); return s; });
+   var items = [];
+   if (pg.n){
+    var pos = pg.n <= 6 ? rowPositions(pg.n, 45) : rowsPositions(pg.n, 5, 25, 45);
+    items = pos.map(function(q, i){ return item(ar, Array.isArray(pg.e) ? pg.e[i % pg.e.length] : pg.e, q[0], q[1]); });
+   } else { var big = el('div', 'center emo grow', pg.e); big.style.fontSize = '26vmin'; ar.appendChild(big); }
+   cur.prompt = [pg.text];
+   await readAlong(c, spans, pg.text);
+   if (pg.n){
+    await c.say(['Count the ' + pg.many + '! Tap each one.']);
+    await tapEach(c, items, { prompt: ['Tap each one.'] });
+    await c.say([cap(nword(pg.n)) + ' ' + pg.many + '!']);
+   }
+   if (p === pages.length - 1) break;
+   nx.style.display = 'flex'; nx.classList.add('glow');
+   cur.prompt = ['Tap the arrow.'];
+   await tapOnce(c, nx);
+   nx.classList.remove('glow'); SND.pop();
+  }
+  D().story = true; save();
+  await c.wait(600);
+  runFinale();
+ } catch (e) { if (e !== ABORT) console.error(e); }
+}
+var CHALLENGES = ['Tonight, count {n} spoons with a grown-up!', 'Can you find {n} socks with a grown-up?', 'Ask a grown-up to count {n} steps with you!', 'Tonight, put {n} toys in a row and count them!', 'Show a grown-up {n} on your fingers!'];
+async function runFinale(){
+ killCtx(); var c = newCtx(); cur.ctx = c; showScreen('finale');
+ var cake = $('cakeBig'); cake.classList.remove('grow'); void cake.offsetWidth; cake.classList.add('grow');
+ SND.fanfare();
+ var fin = $('finale');
+ for (var i = 0; i < 24; i++){ var cf = el('div', 'conf emo', pick(['🎉','⭐','🧁','🍓','🎈','✨'])); cf.style.left = rnd(2, 95) + '%'; cf.style.animationDelay = (Math.random() * 1.5) + 's'; cf.style.webkitAnimationDelay = cf.style.animationDelay; fin.appendChild(cf); }
+ try {
+  await c.say(['The cake is ready!', 'You counted so carefully today.']);
+  await c.say([pick(CHALLENGES).replace('{n}', String(rnd(3, Math.min(10, 3 + S.lv.countTreats * 2))))]);
+  var ctr = fin.querySelector('.center'), msg = el('div', '', 'Go show Mom or Dad!'); msg.style.cssText = 'font-size:6vmin;font-weight:800;margin-top:2vmin';
+  var shown = el('div', 'bigbtn emo glow', '🙌'); shown.setAttribute('data-act', 'showed'); ctr.appendChild(msg); ctr.appendChild(shown);
+  cur.prompt = ['Go show Mom or Dad your cake!', 'Tell them what you counted.', 'Then tap the hands.'];
+  await c.say(cur.prompt);
+  await tapOnce(c, shown); SND.ding();
+  if (msg.parentNode) msg.parentNode.removeChild(msg); if (shown.parentNode) shown.parentNode.removeChild(shown);
+  D().closed = true; save();
+  await c.wait(600);
+  showClosed();
+ } catch (e) { if (e !== ABORT) console.error(e); }
+ Array.prototype.forEach.call(fin.querySelectorAll('.conf'), function(x){ x.parentNode.removeChild(x); });
+}
+function tomorrowTreat(){ var d = new Date(Date.now() + 864e5), k = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate(); return TREATS[k % TREATS.length]; }
+function showClosed(){
+ killCtx(); D().closed = true; save(); showScreen('closed');
+ talk(['The bakery is closed for the night.', 'Tomorrow we bake ' + tomorrowTreat().many + '!', 'See you after you sleep!']);
+}
+onTap($('closed'), function(){ unlockAudio(); talk(['The bakery is closed for the night.', 'Tomorrow we bake ' + tomorrowTreat().many + '!']); });
+function route(){
+ var d = D();
+ if (d.closed && !d.reopen) return showClosed();
+ if (timerFull()){ if (!d.story) return goStoryOffer(); return showClosed(); }
+ goHome();
+}
+// a new day while the bakery sits closed
+var lastDay = dayKey();
+setInterval(function(){ if (dayKey() !== lastDay){ lastDay = dayKey(); if (cur.screen === 'closed' || cur.screen === 'storyOffer' || cur.screen === 'home') route(); } }, 60000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && dayKey() !== lastDay){ lastDay = dayKey(); route(); } });
+
+onTap($('homeBtn'), function(){ SND.pop(); if (cur.screen === 'case' || cur.screen === 'game') goHome(true); });
+onTap($('bear'), function(){ if (cur.prompt) talk(cur.prompt); else talk(['Hi Priya!']); });
+
+/* ================= GROWN-UPS ================= */
+var hold = { t0: 0, raf: null, timer: null };
+function lockReset(){ if (hold.timer){ clearInterval(hold.timer); hold.timer = null; } $('lockRing').setAttribute('stroke-dashoffset', '113'); }
+function lockStart(e){
+ if (e && e.cancelable) e.preventDefault();
+ lockReset(); hold.t0 = Date.now();
+ hold.timer = setInterval(function(){
+  var f = Math.min(1, (Date.now() - hold.t0) / 2000);
+  $('lockRing').setAttribute('stroke-dashoffset', String(Math.round(113 * (1 - f))));
+  if (f >= 1){ lockReset(); openGate(); }
+ }, 50);
+}
+(function(){
+ var lk = $('lock');
+ lk.addEventListener('touchstart', lockStart, { passive: false });
+ lk.addEventListener('mousedown', lockStart);
+ ['touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(function(ev){ lk.addEventListener(ev, lockReset); });
+})();
+var gate = { a: 0, b: 0, typed: '', back: 'home' };
+function openGate(){
+ gate.back = cur.screen; killCtx(); hush();
+ gate.a = rnd(6, 9); gate.b = rnd(6, 9); gate.typed = '';
+ showScreen('gate');
+ $('gateQ').textContent = gate.a + ' × ' + gate.b + ' = ?';
+ $('gateD').textContent = '';
+ var pad = $('gatePad'); pad.innerHTML = '';
+ ['1','2','3','4','5','6','7','8','9','✕','0','⌫'].forEach(function(k){
+  var b = el('div', 'k', k); b.setAttribute('data-k', k);
+  onTap(b, function(){ gateKey(k); }, { gap: 60 });
+  pad.appendChild(b);
+ });
+}
+function gateKey(k){
+ if (k === '✕'){ route(); return; }
+ if (k === '⌫'){ gate.typed = gate.typed.slice(0, -1); }
+ else if (gate.typed.length < 3) gate.typed += k;
+ $('gateD').textContent = gate.typed;
+ var want = String(gate.a * gate.b);
+ if (gate.typed.length >= want.length){
+  if (gate.typed === want){ openGrown(); }
+  else { setTimeout(function(){ openGate(); }, 500); }
+ }
+}
+function fmtMin(sec){ return Math.round(sec / 60) + ' min'; }
+function pct(a, b){ return b ? Math.round(a / b * 100) + '%' : 'none yet'; }
+function buildReport(){
+ var lines = [];
+ lines.push("Priya's Number Bakery progress (" + dayKey() + ')');
+ lines.push('');
+ lines.push('Time and rounds, last 14 days:');
+ var keys = Object.keys(S.days).sort().slice(-14);
+ if (!keys.length) lines.push('  none yet');
+ keys.forEach(function(k){ var d = S.days[k]; lines.push('  ' + k + ': ' + fmtMin(d.sec) + ', ' + d.rounds + (d.rounds === 1 ? ' round' : ' rounds') + (d.story ? ', story done' : '')); });
+ lines.push('');
+ lines.push('Games:');
+ GAME_ORDER.forEach(function(g){
+  var st = S.st[g], open = S.unlocked.indexOf(g) >= 0, rp = recentPct(g);
+  lines.push('  ' + GAMES[g].name + ': ' + (!open ? 'not open yet' : 'level ' + S.lv[g] + ', ' + st.rounds + (st.rounds === 1 ? ' round' : ' rounds') + (st.q ? ', ' + pct(st.first, st.q) + ' right on the first try (' + st.q + ' questions)' + (rp && rp.n < st.q ? ', ' + rp.pct + '% at this level' : '') : ', not played yet')));
+ });
+ lines.push('');
+ lines.push('Recent level changes:');
+ var lg = S.log.slice(-12).reverse();
+ if (!lg.length) lines.push('  none yet');
+ lg.forEach(function(x){ var d = new Date(x.t); lines.push('  ' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + GAMES[x.g].name + ': ' + x.from + ' to ' + x.to + ' (' + x.why + ')'); });
+ lines.push('');
+ var ek = Object.keys(S.ears).sort().slice(-7);
+ lines.push('Mic check at start (last 7 days): ' + (ek.length ? ek.map(function(k){ return k.slice(5) + ' ' + (S.ears[k] === 'heard' ? 'heard her' : 'quiet'); }).join(', ') : 'none yet') + '.');
+ var rv = GAME_ORDER.filter(function(g){ return (S.rev[g] || []).length; }).map(function(g){ return GAMES[g].name + ' ' + S.rev[g].length; });
+ lines.push('Missed questions waiting to come back (spaced review): ' + (rv.length ? rv.join(', ') : 'none') + '. Review questions answered so far: ' + (S.revDone || 0) + '.');
+ lines.push('Treats in the display case: ' + S.caseItems.length);
+ return lines.join('\n');
+}
+var GUIDE = [
+ ['Count things, then say how many.', 'After counting "1, 2, 3", ask "So how many?" and say "Three!" The last number tells how many.'],
+ ['Use small numbers you can see at a glance.', 'Dice, fingers and egg cartons help her see 3 or 5 without counting.'],
+ ['Count on from a number.', 'Board games like Chutes and Ladders, counting each square as you move, build number sense.'],
+ ['Talk about more, fewer, and the same.', '"Who has more grapes?" Then line them up to check.'],
+ ['Make mistakes on purpose.', 'Skip a number or count one twice, and let her catch you. It is great practice.'],
+ ['Praise the effort, not the child.', 'Say "You counted so carefully" instead of "You are so smart".'],
+ ['Keep it short and fun.', 'Five playful minutes a day beat a long lesson. Stop while she still wants more.'],
+ ['Puzzles and blocks.', 'Puzzle play at ages 2 to 4 predicts later spatial skill, and spatial skill predicts math. Use words like on, under, between and next to.'],
+ ['Patterns with her body.', 'Clap, stomp, clap, stomp. Then make the same pattern with toys. Pattern skill in pre-K predicts later math.'],
+ ['Read counting books and ask questions.', '"How many? Which page has more?" Let her retell the story.'],
+ ['Timing.', 'Play earlier in the day, before nap or quiet time. Naps help preschoolers keep what they learned. No screens in the hour before bed.'],
+ ['Screen total.', 'Pediatricians advise about 1 hour a day of quality media for ages 2 to 5, ideally with you. All her apps together should fit.']
+];
+var resetArmed = 0;
+function openGrown(){
+ killCtx(); showScreen('grown'); renderGrown();
+}
+function gbtn(label, sel, fn, cls){ var b = el('div', 'gb' + (sel ? ' sel' : '') + (cls ? ' ' + cls : ''), label); onTap(b, fn, { gap: 120 }); return b; }
+function section(body, title, note){ body.appendChild(el('h2', '', title)); if (note) body.appendChild(el('p', '', note)); var r = el('div', 'grow-row'); body.appendChild(r); return r; }
+function renderGrown(){
+ var body = $('grownBody'), y = body.scrollTop; body.innerHTML = '';
+ var done = el('div', 'gb close sel', 'Done'); done.setAttribute('data-act', 'done'); onTap(done, function(){ save(); route(); }); body.appendChild(done);
+ body.appendChild(el('h1', '', 'Grown-ups'));
+ var d = D();
+ body.appendChild(el('p', '', 'Today: ' + fmtMin(d.sec) + ' played, ' + d.rounds + ' rounds' + (d.story ? ', story finished' : '') + (d.closed && !d.reopen ? '. The bakery is closed for tonight.' : '.')));
+ var r1 = section(body, 'Daily play time', 'The oven timer only fills while she is playing. When it is full, she gets the story, and then the bakery closes until tomorrow.');
+ [[0, 'No limit'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [20, '20 min']].forEach(function(o){ r1.appendChild(gbtn(o[1], S.set.mins === o[0], function(){ S.set.mins = o[0]; save(); renderGrown(); })); });
+ if (d.closed || timerFull()){
+  var rr = section(body, 'Reopen the bakery', 'Opens the bakery for the rest of today, with no timer.');
+  var ro = gbtn('Reopen for today', false, function(){ d.reopen = true; d.closed = false; save(); renderGrown(); }); ro.setAttribute('data-act', 'reopen'); rr.appendChild(ro);
+ }
+ var r2 = section(body, 'Microphone', 'Bear sometimes says "Say it!" The game only checks that she is talking, for a few seconds. Nothing is recorded or saved, and the game moves on even if she stays quiet.');
+ r2.appendChild(gbtn('On', S.set.mic, function(){ S.set.mic = true; MIC.failed = false; save(); renderGrown(); }));
+ r2.appendChild(gbtn('Off', !S.set.mic, function(){ S.set.mic = false; save(); renderGrown(); }));
+ var r3 = section(body, 'Voice speed');
+ [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']].forEach(function(o){ r3.appendChild(gbtn(o[1], S.set.rate === o[0], function(){ S.set.rate = o[0]; save(); renderGrown(); talk(['Hi Priya! One, two, three.']); })); });
+ body.appendChild(el('h2', '', 'Levels'));
+ body.appendChild(el('p', '', 'Levels change by themselves: 4 or 5 right on the first try moves up, 2 or fewer moves down. You can also set one here.'));
+ GAME_ORDER.forEach(function(g){
+  var G = GAMES[g], open = S.unlocked.indexOf(g) >= 0;
+  var box = el('div', 'gcard'); body.appendChild(box);
+  box.appendChild(el('p', '', '<b><span class="emo">' + G.icon + '</span> ' + G.name + '</b>' + (open ? '' : ' (not open yet)')));
+  var row = el('div', 'grow-row'); box.appendChild(row);
+  for (var L = 1; L <= 5; L++) (function(L){
+   var b = gbtn(String(L), S.lv[g] === L, function(){
+    if (S.lv[g] !== L){ S.log.push({ t: Date.now(), g: g, from: S.lv[g], to: L, why: 'set by a grown-up' }); S.lv[g] = L; save(); }
+    renderGrown();
+   });
+   b.setAttribute('data-lv', g + ':' + L); row.appendChild(b);
+  })(L);
+  box.appendChild(el('p', 'desc', 'Level ' + S.lv[g] + ': ' + G.levels[S.lv[g] - 1]));
+ });
+ var r4 = section(body, 'Games', S.unlocked.length + ' of ' + GAME_ORDER.length + ' games are open. A new one opens about every 2 rounds.');
+ if (S.unlocked.length < GAME_ORDER.length){ var oa = gbtn('Open all games', false, function(){ S.unlocked = GAME_ORDER.slice(); save(); renderGrown(); }); oa.setAttribute('data-act', 'openall'); r4.appendChild(oa); }
+ body.appendChild(el('h2', '', 'Progress report'));
+ var ta = el('textarea'); ta.id = 'report'; ta.readOnly = true; ta.value = buildReport(); body.appendChild(ta);
+ var cr = el('div', 'grow-row'); body.appendChild(cr);
+ var cp = gbtn('Copy report', false, function(){
+  var ok = function(){ cp.textContent = 'Copied!'; setTimeout(function(){ cp.textContent = 'Copy report'; }, 2000); };
+  var fallback = function(){ try { ta.readOnly = false; ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); var r = document.execCommand('copy'); ta.readOnly = true; ta.blur(); if (r) ok(); else cp.textContent = 'Select the text and copy'; } catch (e) { cp.textContent = 'Select the text and copy'; } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(ok, fallback); else fallback();
+ });
+ cr.appendChild(cp);
+ body.appendChild(el('h2', '', 'Built in from the research'));
+ body.appendChild(el('p', '', 'Bear shows each new level first. A round is 5 questions; when one she missed is due, it comes back as one of the 5, on a growing gap (spaced review). She moves up a level after a strong round, and down only after two low rounds in a row. Praise is about effort and care, never "smart." The number path has her count on from her square. The day ends with a counting story she reads along with, then "go show Mom or Dad," then the bakery closes.'));
+ body.appendChild(el('h2', '', 'Math at home: a short guide'));
+ var ul = el('ul'); body.appendChild(ul);
+ GUIDE.forEach(function(x){ ul.appendChild(el('li', '', '<b>' + x[0] + '</b> ' + x[1])); });
+ var r5 = section(body, 'Start over', 'Erases all progress, levels and treats on this iPad.');
+ var rs = gbtn(resetArmed && Date.now() - resetArmed < 5000 ? 'Tap again to erase everything' : 'Reset progress', false, function(){
+  if (resetArmed && Date.now() - resetArmed < 5000){ resetArmed = 0; S = freshState(); save(); greetedDay = null; renderGrown(); return; }
+  resetArmed = Date.now(); renderGrown();
+ }, 'red');
+ rs.setAttribute('data-act', 'reset'); r5.appendChild(rs);
+ body.appendChild(el('p', 'small', 'Everything stays on this iPad. The game never sends anything anywhere.'));
+ body.scrollTop = y;
+}
+
+/* ================= BOOT ================= */
+// iPad Safari will not speak until the first tap, so repeat the greeting then.
+var firstTapDone = false;
+function firstTap(e){
+ if (firstTapDone) return; firstTapDone = true;
+ if (tapTarget(e.target)) return;
+ setTimeout(function(){ if (!speaking && cur.prompt && (cur.screen === 'home' || cur.screen === 'storyOffer')) talk(cur.prompt); }, 150);
+}
+document.addEventListener('touchend', firstTap, true);
+document.addEventListener('click', firstTap, true);
+$('bear').innerHTML = BEAR_SVG;
+/* Start page, like her other apps: one big Play button. The tap lets the iPad speak, and (if the mic is on in grown-ups)
+   asks for mic permission once here, instead of in the middle of a game. Then Bear does a quick, gentle ears check:
+   "Say hi to Bear!" If he hears her, great. If not, the game just goes on (nothing ever waits on the mic). */
+function showStart(){ killCtx(); showScreen('start'); $('micTip').textContent = ''; }
+var starting = false;
+onTap($('playBtn'), async function(){
+ if (starting) return; starting = true; unlockAudio(); SND.pop();
+ killCtx(); var c = newCtx(); cur.ctx = c;
+ try {
+  var d = D(), heard = null;
+  if (!(d.closed && !d.reopen) && micAvailable() && !window.__NB_NOMIC){
+   try { await getMic(); } catch (e) {}
+   if (micAvailable() && !(S.ears[dayKey()])){
+    cur.prompt = ['Hi Priya!', 'Say hi to Bear!']; await c.say(cur.prompt);
+    heard = await listenForVoice(c, 4000);
+    S.ears[dayKey()] = heard ? 'heard' : 'quiet'; var ek = Object.keys(S.ears).sort(); while (ek.length > 30) delete S.ears[ek.shift()]; save();
+    await c.say([heard ? 'I heard you! My ears work!' : "That's okay. Let's bake!"]);
+   }
+  } else if (!(d.closed && !d.reopen)) await c.say(['Hi Priya!']);
+ } catch (e) { if (e !== ABORT) console.error(e); }
+ starting = false; cur.ctx = null; route();
+});
+showStart();
+window.__NB = { showStart: showStart, seedRand: seedRand, unseed: unseed, listenForVoice: listenForVoice, newCtx: newCtx, S: function(){ return S; }, setS: function(x){ S = x; save(); }, GAMES: GAMES, cur: cur, runRound: runRound, goHome: goHome, route: route, D: D, save: save, openGate: openGate, openGrown: openGrown, buildReport: buildReport, killCtx: killCtx, goStoryOffer: goStoryOffer, runStory: runStory };
+</script>
+</body>
+</html>
