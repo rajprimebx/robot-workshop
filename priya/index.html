@@ -269,6 +269,19 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 .setup .btn.primary{background:#5b3c88;color:#fff;border-color:#5b3c88}
 .setup .heard{background:#f1ecf8;border-radius:10px;padding:10px;margin-top:10px;min-height:44px}
 @media (prefers-reduced-motion: reduce){ .petal,.confetti i{animation-duration:4s} }
+/* Dec 21 2026: one big guided Play button on home; the 12 garden spots sit behind the small corner button */
+.home-wrap .spots{display:none}
+.home-wrap.showall .spots{display:grid}
+.home-wrap:not(.showall) .home-side{flex:1}
+.home-wrap:not(.showall) #go{min-width:clamp(240px,38vmin,400px);min-height:clamp(150px,22vmin,220px);font-size:clamp(80px,12vmin,130px)}
+.runsteps{display:flex;gap:14px;font-size:clamp(44px,6.5vmin,68px)}
+.runsteps span{width:clamp(70px,9vmin,96px);height:clamp(70px,9vmin,96px);border-radius:50%;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.allbtn{position:absolute;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;z-index:30}
+.allbtn .grid4{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:32px;height:32px}
+.allbtn .grid4 i{display:block;border-radius:6px;background:#8e6cc5}
+.allbtn .back{display:none;font-size:34px}
+.home-wrap.showall ~ .allbtn .grid4{display:none}
+.home-wrap.showall ~ .allbtn .back{display:block}
 </style>
 </head>
 <body>
@@ -2272,6 +2285,7 @@ function pickNext(justPlayed){
 /* ---------- navigation ---------- */
 function go(name, arg){
   hush(); hideHand(); stopMusic();
+  if(name==='home' || name==='start' || name==='sleep' || name==='party' || name==='flower') RUN = null;
   const c = newCtx();
   $$('.overlay').forEach(o=>{ if(o.id!=='gate' && o.id!=='adult') o.remove(); });
   if(['home','act','end','shop','tree','breathe'].includes(name)){
@@ -2389,6 +2403,11 @@ function gardenBedHTML(){
   return `<div class="gardenbed">${h.join('')}</div>`;
 }
 let greeted = false;
+/* Dec 21 2026: guided Play. One tap on the big button plays 3 activities in a row; the bunny moves on by herself in between.
+   The garden picks each next activity the same way as before (pickNext). The home button or a spot from the grid ends the run. */
+const RUN_LEN = 3;
+let RUN = null;
+function runStepsHTML(){ const done = RUN ? RUN.done : 0; return `<div class="runsteps" aria-hidden="true">${Array.from({length:RUN_LEN},(_,i)=>`<span>${i<done?'🌷':'🌱'}</span>`).join('')}</div>`; }
 async function homeScreen(c){
   if(S.lastDay!==today()){ dayStart(); S.pathIdx = 0; S.nextAct = 'letters'; save(); }
   if(!S.nextAct || !S.unlocked.includes(S.nextAct)) S.nextAct = pickNext(null);
@@ -2403,24 +2422,26 @@ async function homeScreen(c){
       <div class="home-side">
         ${bunnyHTML('idle')}
         <button class="gobtn" id="go">${story?'📚<span style="font-size:.7em">🌸</span>':`▶️<span style="font-size:.7em">${ACTS[next].e}</span>`}</button>
+        ${story?'':runStepsHTML()}
         <div class="row" style="gap:14px">
           <button class="round" id="shop" aria-label="Shop">🛍️</button>
           <button class="round" id="tree" aria-label="Friend tree">🌳</button>
         </div>
       </div>
       <div class="spots">${spots}</div>
-    </div>${gardenBedHTML()}${gearHTML()}`);
+    </div>${gardenBedHTML()}<button class="allbtn" id="allbtn" aria-label="All garden games"><span class="grid4"><i></i><i></i><i></i><i></i></span><span class="back">▶️</span></button>${gearHTML()}`);
   wireTopbar(root); wireGear(root);
   $$('.spot',root).forEach(b=>b.onclick=()=>{
     if(!guard()) return; const id=b.dataset.id;
     if(!S.unlocked.includes(id)){ hush(); b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble'); talk([`That place opens soon! Let's play ${ACTS[next].name}!`]); pointAt($('#go')); return; }
-    go('act', id);
+    RUN = null; go('act', id);
   });
-  $('#go').onclick = ()=>{ if(guard()) go(story ? 'flower' : 'act', next); };
+  $('#go').onclick = ()=>{ if(!guard()) return; RUN = story ? null : {done:0}; go(story ? 'flower' : 'act', next); };
+  $('#allbtn').onclick = ()=>{ if(!guard(250)) return; const w=$('.home-wrap',root), on=!w.classList.contains('showall'); w.classList.toggle('showall', on); hush(); hideHand(); talk(on ? ['Pick a place in the garden!'] : ['Tap the big glowing button!']); };
   $('#shop').onclick = ()=>{ if(guard()) go('shop'); };
   $('#tree').onclick = ()=>{ if(guard()) go('tree'); };
   const line = story ? ['Your watering can is full! Let\'s read the magic flower story. Tap the glowing book!']
-                     : [`Let's go to ${ACTS[next].name}! Tap the glowing button.`];
+                     : [`Let's go to ${ACTS[next].name}! Tap the big glowing button.`];
   c.repeat = ()=>{ hush(); talk(line); };
   const first = !greeted; greeted = true;
   await c.say([first ? rnd([`Hi Priya! It's me, ${petName()}!`, `Hello, Priya! ${petName()} is so happy to see you!`, `Yay, Priya is here!`]) : rnd(['Welcome back to the garden!','Here we are in the garden!']), ...line]);
@@ -2502,6 +2523,18 @@ async function endScreen(c, info){
   if(info.streakBonus) lines.push(`And you played ${S.streak} days in a row! Here are ${info.streakBonus} bonus ${info.streakBonus===1?'seed':'seeds'}!`);
   if(info.levelMsg==='up') lines.push('Wow, you\'re ready for some bigger challenges there!');
   if(info.opened) lines.push(`Look! A new place opened in the garden: ${ACTS[info.opened].name}!`);
+  if(RUN){
+    RUN.done++;
+    if(RUN.done < RUN_LEN){
+      const nl = [`Next, ${ACTS[next].name}!`];
+      c.repeat = ()=>{ hush(); talk(nl); };
+      await c.say([...lines, ...nl]);
+      await c.wait(700);
+      go('act', next); return;
+    }
+    lines.push(`You played ${NUMS[RUN_LEN]} games in a row, Priya!`);
+    RUN = null;
+  }
   const line = [`Next, let's go to ${ACTS[next].name}! Tap the glowing button.`];
   if(offerBreath) line.push('Or tap the balloon for a calm breathing break.');
   c.repeat = ()=>{ hush(); talk(line); };

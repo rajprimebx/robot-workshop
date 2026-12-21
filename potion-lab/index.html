@@ -275,10 +275,10 @@ function freshRoom(){return {lvl:1,strong:0,rough:0,att:0,first:0,hints:0,worked
 function fresh(){const rooms={};LR.forEach(r=>rooms[r]=freshRoom());
  return {v:1,familiar:null,coins:0,hat:null,hats:[],color:'green',colors:['green'],book:{},brewed:0,rooms,
   mix:{att:0,first:0,rounds:0},pre:{qT:0,qOk:0,nT:0,nOk:0},hints:0,worked:0,explains:0,draws:0,sty:{t:0,ok:0},daily:{},missed:[],review:[],
-  rush:{best:0,scores:[]},set:{goal:20,rate:0.85,mic:true,rush:true,sayCheck:'mic',sens:'normal',earCheck:true},unlockDay:null};}
+  rush:{best:0,scores:[]},set:{goal:20,rate:0.85,mic:true,rush:false,sayCheck:'mic',sens:'normal',earCheck:false},d21:true,unlockDay:null};}
 let S=fresh();
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return;const o=JSON.parse(raw);const f=fresh();
-  S=Object.assign(f,o);S.set=Object.assign(fresh().set,o.set||{});if(S.set.goal===15&&!S.d20)S.set.goal=20;S.d20=true;S.pre=Object.assign(fresh().pre,o.pre||{});S.mix=Object.assign(fresh().mix,o.mix||{});S.rush=Object.assign(fresh().rush,o.rush||{});
+  S=Object.assign(f,o);S.set=Object.assign(fresh().set,o.set||{});if(S.set.goal===15&&!S.d20)S.set.goal=20;S.d20=true;if(!o.d21){S.set.rush=false;S.set.earCheck=false;S.d21=true;}/* Dec 21 2026: Brew Rush and the ears check start off; a grown-up can turn them on */S.pre=Object.assign(fresh().pre,o.pre||{});S.mix=Object.assign(fresh().mix,o.mix||{});S.rush=Object.assign(fresh().rush,o.rush||{});
   LR.forEach(r=>{S.rooms[r]=Object.assign(freshRoom(),(o.rooms||{})[r]||{});});
   ['daily','book'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={};});
   ['missed','review','hats','colors'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=k==='colors'?['green']:[];});
@@ -1009,8 +1009,8 @@ function showGU(msg){SCREEN='gu';hush();const s=S.set;const sel=(c)=>c?' sel':''
  <h3>Say it out loud (after right answers and explanations)</h3><div class="opt"><button class="btn small${sel((s.sayCheck||'mic')==='mic')}" data-a="saycheck" data-v="mic">🎤 Listen for his voice</button><button class="btn small${sel(s.sayCheck==='tap')}" data-a="saycheck" data-v="tap">Tap "I said it"</button><button class="btn small${sel(s.sayCheck==='off')}" data-a="saycheck" data-v="off">Off</button></div>
  <p style="font-size:16px">With 🎤 on, "I said it" stays greyed out until the lab has listened 3 times, so he can't skip. After 3 tries it turns on, so a mic that misses him can't trap him. The report shows how often that happens; if it's often, set Mic sensitivity to High.</p>
  <h3>Mic sensitivity</h3><div class="opt">${['low','normal','high'].map(k=>`<button class="btn small${sel((s.sens||'normal')===k)}" data-a="sens" data-v="${k}">${{low:'Low',normal:'Normal',high:'High'}[k]}</button>`).join('')}</div><p style="font-size:16px">If it misses him when he talks, choose High. If it moves on by itself in a noisy room, choose Low.</p>
- <h3>Ears check when the lab opens</h3><div class="opt"><button class="btn small${sel(s.earCheck!==false)}" data-a="earcheck" data-v="1">On</button><button class="btn small${sel(s.earCheck===false)}" data-a="earcheck" data-v="0">Off</button></div>
- <h3>Brew Rush (timed fluency)</h3><div class="opt"><button class="btn small${sel(s.rush)}" data-a="rushset" data-v="1">On</button><button class="btn small${sel(!s.rush)}" data-a="rushset" data-v="0">Off</button></div>
+ <h3>Ears check when the lab opens (off unless you turn it on)</h3><div class="opt"><button class="btn small${sel(s.earCheck!==false)}" data-a="earcheck" data-v="1">On</button><button class="btn small${sel(s.earCheck===false)}" data-a="earcheck" data-v="0">Off</button></div>
+ <h3>Brew Rush (60-second timed drill, off unless you turn it on)</h3><div class="opt"><button class="btn small${sel(s.rush)}" data-a="rushset" data-v="1">On</button><button class="btn small${sel(!s.rush)}" data-a="rushset" data-v="0">Off</button></div>
  <h3>Levels</h3>${LR.map(r=>`<div class="lvrow"><span class="nm">${ROOMS[r].i} ${ROOMS[r].n}</span><button class="btn small" data-a="lv" data-v="${r}|-1">−</button><span class="v">${S.rooms[r].lvl}</span><button class="btn small" data-a="lv" data-v="${r}|1">+</button></div>`).join('')}<div class="lvrow"><span class="nm">💬 How-I-solved-it step</span><button class="btn small" data-a="lv" data-v="explain|-1">−</button><span class="v">${S.explainLv||2}</span><button class="btn small" data-a="lv" data-v="explain|1">+</button></div>
  <h3>Progress report</h3><button class="btn gold" data-a="copy">📋 Copy report</button> <span id="cpm" style="font-weight:800"></span><pre id="rep">${esc(report())}</pre>
  <h3>Reset</h3><button class="btn" style="background:#ffcdd2" data-a="reset">Reset all progress…</button></div>`;}

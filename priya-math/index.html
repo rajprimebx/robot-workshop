@@ -166,6 +166,23 @@ svg .fg.hl{fill:#FFD34D}
 #bear .bearpic.swap{-webkit-animation:bearPoseIn .35s ease-out;animation:bearPoseIn .35s ease-out}
 @-webkit-keyframes bearPoseIn{0%{-webkit-transform:scale(.9)}60%{-webkit-transform:scale(1.06)}100%{-webkit-transform:scale(1)}}
 @keyframes bearPoseIn{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+/* Dec 21 2026: one big guided Play button on home; the full game grid sits behind the small corner button */
+#home .guide{position:absolute;left:21vmin;right:3vmin;top:15vmin;bottom:3vmin;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#home .guide .bigbtn{min-width:40vmin;min-height:24vmin;font-size:13vmin;margin:0 0 3vmin}
+#home .steps{display:flex;align-items:center;justify-content:center}
+#home .steps span{width:13vmin;height:13vmin;min-width:64px;min-height:64px;margin:0 1.4vmin;border-radius:3vmin;background:#fff;box-shadow:0 5px 0 #E9C9A3;display:flex;align-items:center;justify-content:center;font-size:7.5vmin;position:relative}
+#home .steps span.done{background:#E3F4DD;box-shadow:0 5px 0 #A8D79C}
+#home .steps span.done:after{content:"\2714";position:absolute;right:-1.2vmin;top:-1.2vmin;width:5vmin;height:5vmin;min-width:26px;min-height:26px;border-radius:50%;background:#5DBB4F;color:#fff;font-size:3.4vmin;display:flex;align-items:center;justify-content:center}
+#home .shop{display:none}
+#home.showall .shop{display:flex}
+#home.showall .guide{display:none}
+#allBtn{position:absolute;right:2.5vmin;bottom:2.5vmin;width:10vmin;height:10vmin;min-width:64px;min-height:64px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #E9C9A3;display:flex;align-items:center;justify-content:center;z-index:16}
+#allBtn .grid4{display:grid;grid-template-columns:1fr 1fr;grid-gap:.8vmin;width:4.6vmin;height:4.6vmin;min-width:28px;min-height:28px}
+#allBtn .grid4 i{display:block;border-radius:.6vmin;background:#C98B5A}
+#allBtn .back{font-size:5.5vmin;display:none}
+#home.showall #allBtn .grid4{display:none}
+#home.showall #allBtn .back{display:block}
+.item.sm{min-width:56px;min-height:56px}
 </style>
 </head>
 <body>
@@ -178,7 +195,7 @@ svg .fg.hl{fill:#FFD34D}
   <div id="lock" class="emo">🔒<svg class="ring" viewBox="0 0 40 40"><circle id="lockRing" cx="20" cy="20" r="18" fill="none" stroke="#5DBB4F" stroke-width="3" stroke-dasharray="113" stroke-dashoffset="113" transform="rotate(-90 20 20)"/></svg></div>
  </div>
  <div id="start" class="screen"><div class="center"><div class="sign">Priya's Number Bakery</div><div class="emo" style="font-size:18vmin">🧁🎂🍪</div><div id="playBtn" class="bigbtn play emo glow">▶️🧁</div><div class="mictip" id="micTip"></div></div></div>
- <div id="home" class="screen"><div class="shop" id="shop"></div></div>
+ <div id="home" class="screen"><div class="guide" id="guide"><div id="guideBtn" class="bigbtn play emo glow">▶️🧁</div><div class="steps" id="steps"></div></div><div class="shop" id="shop"></div><div id="allBtn" aria-label="All games"><div class="grid4"><i></i><i></i><i></i><i></i></div><div class="back emo">▶️</div></div></div>
  <div id="game" class="screen"><div id="stage"></div></div>
  <div id="case" class="screen"><div id="caseShelf"></div></div>
  <div id="storyOffer" class="screen"><div class="center"><div class="emo grow" style="font-size:22vmin">⏲️</div><div id="storyGo" class="bigbtn emo">📖</div></div></div>
@@ -233,7 +250,7 @@ var GAME_ORDER = ['countTreats','quickPeek','fillPlate','whichMore','findNumber'
 function freshState(){
  var s = { v: 1, lv: {}, demo: {}, st: {}, unlocked: ['countTreats','quickPeek'], newGame: null, rounds: 0, sinceUnlock: 0,
   log: [], days: {}, caseItems: [], last: {}, rev: {}, revDone: 0, low: {}, ears: {},
-  set: { mins: 10, mic: true, rate: 'normal' }, created: Date.now() };
+  set: { mins: 10, mic: true, rate: 'normal', earsCheck: false }, created: Date.now() };
  GAME_ORDER.forEach(function(g){ s.lv[g] = 1; s.demo[g] = 0; s.st[g] = { rounds: 0, q: 0, first: 0, recent: [] }; });
  return s;
 }
@@ -1543,6 +1560,24 @@ function suggestGame(){
  return { g: un[0], why: 'least' };
 }
 var picked = null, pickedAt = 0, greetedDay = null;
+/* Dec 21 2026: guided Play. One tap plays 3 short games in a row (2 while only 2 are open): the suggested game first,
+   then the open games she has played least recently. Bear moves on by himself between games. */
+var GUIDE = null;
+function planGuide(){
+ var first = suggestGame().g, rest = S.unlocked.filter(function(g){ return g !== first && GAMES[g]; });
+ rest.sort(function(a, b){ var la = S.last[a] || '', lb = S.last[b] || ''; if (la !== lb) return la < lb ? -1 : 1; return S.st[a].rounds - S.st[b].rounds; });
+ return [first].concat(rest.slice(0, 2));
+}
+function startGuided(){
+ if (timerFull() || (D().closed && !D().reopen)){ route(); return; }
+ greetedDay = dayKey(); GUIDE = { list: planGuide(), i: 0 }; SND.pop(); runRound(GUIDE.list[0]);
+}
+function renderSteps(){
+ var box = $('steps'); if (!box) return; box.innerHTML = '';
+ var list = GUIDE ? GUIDE.list : planGuide();
+ list.forEach(function(g, i){ box.appendChild(el('span', 'emo' + (GUIDE && i < GUIDE.i ? ' done' : ''), GAMES[g].icon)); });
+}
+function showAll(on){ var h = $('home'); h.classList.toggle('showall', !!on); if (on) fitTiles($('shop')); }
 /* 14 games + the display case must all fit on one screen (no scrolling for a 3-year-old): shrink tiles until they fit */
 function fitTiles(shop){
  var n = shop.children.length, W = shop.clientWidth, H = shop.clientHeight, vm = Math.min(window.innerWidth, window.innerHeight) / 100, t = 22;
@@ -1552,16 +1587,19 @@ function fitTiles(shop){
 }
 window.addEventListener('resize', function(){ if (cur.screen === 'home') fitTiles($('shop')); });
 function goHome(afterRound){
- if (timerFull()){ if (!D().story) goStoryOffer(); else showClosed(); return; }
- if (D().closed && !D().reopen){ showClosed(); return; }
- killCtx(); showScreen('home'); renderHome();
- var sug = suggestGame(), name = GAMES[sug.g].name;
+ if (timerFull()){ GUIDE = null; if (!D().story) goStoryOffer(); else showClosed(); return; }
+ if (D().closed && !D().reopen){ GUIDE = null; showClosed(); return; }
+ if (afterRound && GUIDE && GUIDE.i < GUIDE.list.length - 1){ GUIDE.i++; runRound(GUIDE.list[GUIDE.i]); return; }
+ var finished = afterRound && GUIDE ? GUIDE.list.length : 0; GUIDE = null;
+ killCtx(); showScreen('home'); showAll(false); renderHome();
  var msg;
- if (greetedDay !== dayKey() && !afterRound){ greetedDay = dayKey(); msg = ['Hi Priya! Welcome to the bakery.', sug.why === 'review' ? "Let's warm up with " + name + '.' : 'Pick a game!']; }
- else msg = [sug.why === 'new' ? 'Try the new game, ' + name + '!' : 'Pick a game!'];
+ if (greetedDay !== dayKey() && !afterRound){ greetedDay = dayKey(); msg = ['Hi Priya! Welcome to the bakery.', 'Tap the big Play button!']; }
+ else if (finished) msg = ['You played ' + nword(finished) + ' games!', 'Tap Play for more!'];
+ else msg = ['Tap the big Play button!'];
  cur.prompt = msg; talk(msg);
 }
 function renderHome(){
+ renderSteps();
  var shop = $('shop'); shop.innerHTML = ''; picked = null;
  var sug = suggestGame().g;
  GAME_ORDER.forEach(function(g){
@@ -1580,7 +1618,7 @@ function renderHome(){
 function tapTile(g, t, un){
  if (!un){ SND.soft(); talk(['Not yet! Keep playing to open it.']); return; }
  var now = Date.now();
- if (picked === g && now - pickedAt < 9000){ SND.pop(); runRound(g); return; }
+ if (picked === g && now - pickedAt < 9000){ SND.pop(); GUIDE = null; runRound(g); return; }
  picked = g; pickedAt = now;
  Array.prototype.forEach.call(document.querySelectorAll('.tile.picked'), function(x){ x.classList.remove('picked'); });
  t.classList.add('picked'); SND.pop();
@@ -1706,7 +1744,9 @@ var lastDay = dayKey();
 setInterval(function(){ if (dayKey() !== lastDay){ lastDay = dayKey(); if (cur.screen === 'closed' || cur.screen === 'storyOffer' || cur.screen === 'home') route(); } }, 60000);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && dayKey() !== lastDay){ lastDay = dayKey(); route(); } });
 
-onTap($('homeBtn'), function(){ SND.pop(); if (cur.screen === 'case' || cur.screen === 'game') goHome(true); });
+onTap($('homeBtn'), function(){ SND.pop(); if (cur.screen === 'case' || cur.screen === 'game'){ GUIDE = null; goHome(false); } });
+onTap($('guideBtn'), function(){ unlockAudio(); startGuided(); });
+onTap($('allBtn'), function(){ SND.pop(); var on = !$('home').classList.contains('showall'); showAll(on); var m = on ? ['Pick a game!'] : ['Tap the big Play button!']; cur.prompt = m; talk(m); });
 onTap($('bear'), function(){ if (cur.prompt) talk(cur.prompt); else talk(['Hi Priya!']); });
 
 /* ================= GROWN-UPS ================= */
@@ -1816,6 +1856,9 @@ function renderGrown(){
  var r2 = section(body, 'Microphone', 'Bear sometimes says "Say it!" The game only checks that she is talking, for a few seconds. Nothing is recorded or saved, and the game moves on even if she stays quiet.');
  r2.appendChild(gbtn('On', S.set.mic, function(){ S.set.mic = true; MIC.failed = false; save(); renderGrown(); }));
  r2.appendChild(gbtn('Off', !S.set.mic, function(){ S.set.mic = false; save(); renderGrown(); }));
+ var r2b = section(body, 'Ears check when she taps Play', 'Bear asks her to say hi once a day before the games start. Off unless you turn it on, so a missed hello never holds up play.');
+ r2b.appendChild(gbtn('On', !!S.set.earsCheck, function(){ S.set.earsCheck = true; save(); renderGrown(); }));
+ r2b.appendChild(gbtn('Off', !S.set.earsCheck, function(){ S.set.earsCheck = false; save(); renderGrown(); }));
  var r3 = section(body, 'Voice speed');
  [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']].forEach(function(o){ r3.appendChild(gbtn(o[1], S.set.rate === o[0], function(){ S.set.rate = o[0]; save(); renderGrown(); talk(['Hi Priya! One, two, three.']); })); });
  body.appendChild(el('h2', '', 'Levels'));
@@ -1916,10 +1959,14 @@ function showStart(){ killCtx(); showScreen('start'); $('micTip').textContent = 
 var starting = false;
 onTap($('playBtn'), function(){
  if (starting) return; starting = true; unlockAudio(); SND.pop();
- var d = D(), check = !(d.closed && !d.reopen) && micAvailable() && !window.__NB_NOMIC && !S.ears[dayKey()];
- if (check) getMic().catch(function(){}); // the iPad asks for the mic now, from this tap
+ var d = D(), open = !(d.closed && !d.reopen) && !timerFull();
+ var wantMic = open && micAvailable() && !window.__NB_NOMIC;
+ var check = wantMic && S.set.earsCheck && !S.ears[dayKey()];
+ if (wantMic) getMic().catch(function(){}); // the iPad asks for the mic now, from this tap, not in the middle of a game
  route(); starting = false;
- if (check && cur.screen === 'home') earsCheck();
+ if (cur.screen !== 'home') return;
+ if (check) earsCheck().then(function(){ if (cur.screen === 'home' && !cur.ctx && !GUIDE) startGuided(); });
+ else startGuided();
 });
 async function earsCheck(){
  killCtx(); var c = newCtx(); cur.ctx = c;
@@ -1928,8 +1975,7 @@ async function earsCheck(){
   var heard = await listenForVoice(c, 3000);
   if (heard === null) return;
   S.ears[dayKey()] = heard ? 'heard' : 'quiet'; var ek = Object.keys(S.ears).sort(); while (ek.length > 30) delete S.ears[ek.shift()]; save();
-  cur.prompt = ['Pick a game!'];
-  await c.say([heard ? 'I heard you! Pick a game!' : "Let's bake! Pick a game!"]);
+  await c.say([heard ? "I heard you! Let's bake!" : "Let's bake!"]);
  } catch (e) { if (e !== ABORT) console.error(e); }
  if (cur.ctx === c) cur.ctx = null;
 }

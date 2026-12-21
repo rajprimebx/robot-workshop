@@ -679,7 +679,7 @@ function fresh(){
   return {gears:0,built:[],paint:'blue',paints:['blue'],robots:0,
     levels:Object.fromEntries(IDS.map(i=>[i,1])),
     stats:Object.fromEntries(IDS.map(i=>[i,{rounds:0,first:0,shown:0,missions:0}])),
-    rate:0.9,showWords:false,sfx:true,log:[],lvlog:[],quits:[],timerMin:20,play:null,ears:'listen',earCheck:true,checks:[],books:{}};
+    rate:0.9,showWords:false,sfx:true,log:[],lvlog:[],quits:[],timerMin:20,play:null,ears:'listen',earCheck:false,eck21:true,checks:[],books:{}};
 }
 let S = fresh();
 function load(){
@@ -694,6 +694,7 @@ function load(){
       if(!MODELS[S.model]) S.model='classic';
       if(S.flew && S.launched===undefined) S.launched=true;
       if(S.timerMin===15 && !S.d20) S.timerMin=20; S.d20=true; // default moved to 20 min (Dec 2026); a parent can still change it
+      if(!d.eck21){ S.earCheck=false; S.eck21=true; } // Dec 21 2026: the ears check on open is off unless a grown-up turns it on
       if(S.newBotNext===undefined){ setParts(); S.newBotNext = !!(S.timerMin && S.flew && PARTS.every(p=>S.built.includes(p.id))); }
       if(!Array.isArray(S.paints)) S.paints=['blue'];
       if(!S.books||typeof S.books!=='object'||Array.isArray(S.books)) S.books={};
@@ -2201,7 +2202,7 @@ function grownups(){
     <div class="setting"><label>🎤 Robot ears (microphone): <b>${{off:'Off',listen:'Listen for talking',words:'Listen + write down words'}[S.ears||'listen']}</b><br><span class="hint">Listen: the iPad only checks that he is talking. Nothing is recorded or sent anywhere. Listen + words: uses the iPad's speech recognition (Apple may process the audio), and the words it heard go into the progress report on this iPad. Recognition of children's speech is often wrong, so treat the words as a rough guide. Read-along always follows his voice word by word, even on + Words, because recognition often misses a child reading one word at a time.</span></label><div class="lvpick">${[['off','Off'],['listen','Listen'],['words','+ Words']].map(([k,l])=>`<button class="btn small ${(S.ears||'listen')===k?'on':''}" data-ears="${k}">${l}</button>`).join('')}</div></div>
     <p class="hint">🎤 The iPad may ask “Allow microphone?” once each time the game is opened. That is Apple’s rule for Home Screen web apps. The game asks when a mission starts, so be nearby to tap <b>Allow</b>. If he taps Don’t Allow, tap <b>🎤 Turn on robot ears</b> in the game. To skip the extra speech-recognition question, keep this on <b>Listen</b>.</p>
     ${micBlocked?`<p class="hint" style="color:var(--warm)">⚠️ The microphone is blocked, so talking checks are paused. On the iPad: in Safari tap <b>aA</b> (or the page menu) → <b>Website Settings</b> → <b>Microphone</b> → <b>Allow</b>, then reload. If you open the game from the Home Screen icon (no address bar), use iPad <b>Settings → Apps → Safari → Microphone → Allow</b>.</p>`:''}
-    <div class="setting"><label>Ears check each time the game opens<br><span class="hint">A big button asks him to say “Hello robot!” and shows whether the microphone${S.ears==='words'?' and word writing are':' is'} working.</span></label><button class="btn small toggle ${S.earCheck!==false?'on':''}" id="tck">${S.earCheck!==false?'On':'Off'}</button></div>
+    <div class="setting"><label>Ears check each time the game opens (off unless you turn it on)<br><span class="hint">A big button asks him to say “Hello robot!” and shows whether the microphone${S.ears==='words'?' and word writing are':' is'} working.</span></label><button class="btn small toggle ${S.earCheck!==false?'on':''}" id="tck">${S.earCheck!==false?'On':'Off'}</button></div>
     <div class="setting"><label>🎤 Mic sensitivity: <b>${{low:'Low',normal:'Normal',high:'High'}[S.sens||'normal']}</b><br><span class="hint">If the robot misses short words like “I” or “my,” choose High. If it moves on by itself in a noisy room, choose Low. The red line on the meter is how loud he needs to be.</span></label><div class="lvpick">${[['low','Low'],['normal','Normal'],['high','High']].map(([k,l])=>`<button class="btn small ${(S.sens||'normal')===k?'on':''}" data-sens="${k}">${l}</button>`).join('')}</div></div>
     <div class="setting"><label>Test the microphone (have him say “hello robot”)</label><div id="mictest" style="flex:1 1 260px"></div></div>
     <div class="setting"><label>Sound effects</label><button class="btn small toggle ${S.sfx?'on':''}" id="ts">${S.sfx?'On':'Off'}</button></div>
