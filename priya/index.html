@@ -95,27 +95,42 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 .glow{animation:glow 1.3s ease-in-out infinite}
 
 /* ---------- bunny ---------- */
-.bunny{position:relative;width:clamp(120px,19vmin,210px);aspect-ratio:200/230;flex:0 0 auto}
+/* New 2D bunny (Dec 21) */
+.bunny{position:relative;width:clamp(132px,21vmin,232px);aspect-ratio:512/502;flex:0 0 auto}
+.bunny .bfig{width:100%;height:100%;transform-origin:50% 90%}
 .bunny svg{width:100%;height:100%;overflow:visible}
+.bunny .bpic{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;transform-origin:50% 100%;filter:drop-shadow(0 4px 3px rgba(60,40,80,.18))}
+.bunny .bpic.swap{animation:poseIn .35s ease-out}
+@keyframes poseIn{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.bunny.talking .bpic{animation:chat .3s ease-in-out infinite alternate}
+@keyframes chat{from{transform:scaleY(1) scaleX(1)}to{transform:scaleY(.965) scaleX(1.02)}}
+.bunny.small{width:clamp(92px,12vmin,128px)}
+.bunny.idle .bfig{animation:bob 2.6s ease-in-out infinite}
+.bunny .wear{transition:opacity .15s}
+.bunny.posing .wear{opacity:0}
 .bunny.small{width:clamp(86px,11vmin,118px)}
-.bunny.idle svg{animation:bob 2.6s ease-in-out infinite}
 .bunny.talking .mouth{animation:talk .28s ease-in-out infinite alternate;transform-origin:100px 142px}
 @keyframes talk{from{transform:scaleY(.4)}to{transform:scaleY(1.5)}}
-.bunny.hop svg{animation:hop .5s ease-in-out 3}
+.bunny.hop .bfig{animation:hop .5s ease-in-out 3}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-34px)}}
 .bunny .wear{position:absolute;line-height:1;pointer-events:none}
-.bunny .w-head{left:50%;top:-6%;transform:translateX(-50%);font-size:3.4em}
-.bunny .w-ear{left:58%;top:4%;font-size:2.4em}
-.bunny .w-eyes{left:50%;top:40%;transform:translateX(-50%);font-size:2.6em}
-.bunny .w-neck{left:50%;top:63%;transform:translateX(-50%);font-size:2.8em}
-.bunny .w-hand{right:-12%;top:58%;font-size:2.8em}
+.bunny .w-head{left:44%;top:-14%;transform:translateX(-50%) rotate(-8deg);font-size:3.4em}
+.bunny .w-ear{left:66%;top:6%;font-size:2.4em}
+.bunny .w-eyes{left:39%;top:17%;transform:translateX(-50%) rotate(-6deg);font-size:3em}
+.bunny .w-neck{left:38%;top:33%;transform:translateX(-50%);font-size:2.6em}
+.bunny .w-hand{left:-14%;top:2%;font-size:2.8em}
+.bunny.b-cheering .w-head{left:54%;top:-6%;transform:translateX(-50%)}
+.bunny.b-cheering .w-ear{left:70%;top:14%}
+.bunny.b-cheering .w-eyes{left:53%;top:22%;transform:translateX(-50%)}
+.bunny.b-cheering .w-neck{left:54%;top:39%}
+.bunny.b-cheering .w-hand{left:auto;right:-10%;top:10%}
 .bunny{font-size:clamp(14px,2.2vmin,24px)}
 .bunny.small{font-size:clamp(10px,1.3vmin,14px)}
-.dance1 svg{animation:hop .45s ease-in-out infinite}
-.dance2 svg{animation:spin 1.2s linear infinite}
-.dance3 svg{animation:wiggle .4s ease-in-out infinite}
-.dance4 svg{animation:sidestep 1s ease-in-out infinite}
-.dance5 svg{animation:flip 1.4s ease-in-out infinite}
+.dance1 .bfig{animation:hop .45s ease-in-out infinite}
+.dance2 .bfig{animation:spin 1.2s linear infinite}
+.dance3 .bfig{animation:wiggle .4s ease-in-out infinite}
+.dance4 .bfig{animation:sidestep 1s ease-in-out infinite}
+.dance5 .bfig{animation:flip 1.4s ease-in-out infinite}
 @keyframes wiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
 @keyframes sidestep{0%,100%{transform:translateX(-40px)}50%{transform:translateX(40px) translateY(-20px)}}
 @keyframes flip{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-60px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
@@ -680,6 +695,14 @@ const SFX = {
   buzz(){ tone(330,.12,'sine',0,.04); },   // a soft boop, not a buzzer
   magic(){ [523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.2,'triangle',i*.07,.08)); },
 };
+/* The bunny reacts to the sounds the game already plays. Put this right after the "const SFX = { ... };" block. */
+{ const ok=SFX.ok, soft=SFX.soft, chime=SFX.chime, buzz=SFX.buzz;
+  SFX.ok    = function(){ ok.apply(this, arguments);    try{ bunnyPose('cheering', 1500); }catch(e){} };
+  SFX.chime = function(){ chime.apply(this, arguments); try{ bunnyPose('cheering', 1800); }catch(e){} };
+  SFX.soft  = function(){ soft.apply(this, arguments);  try{ bunnyPose('oops', 1700); }catch(e){} };
+  SFX.buzz  = function(){ buzz.apply(this, arguments);  try{ bunnyPose('oops', 1700); }catch(e){} };
+}
+
 /* simple looping music (Freeze Dance, Garden Party) */
 let musicTimer=null, musicGain=null;
 const TUNES = [
@@ -898,7 +921,37 @@ function wearHTML(){
   }
   return h;
 }
-function bunnyHTML(cls, mood){ return `<div class="bunny ${cls||''}">${bunnySVG(mood)}${mood&&mood!=='norm'&&mood!=='happy'?'':wearHTML()}</div>`; }
+/* PRIYA'S GARDEN: NEW BUNNY (JavaScript)
+   Put the 5 .webp files in a folder named "bunny" next to your index.html on GitHub.
+   In your game's <script>, replace the one line that starts with "function bunnyHTML(cls, mood)" with all of this.
+   Keep function bunnySVG as it is: the Feelings game still uses its drawn faces (sad, mad, scared...). */
+const BUNNY_IMG = { waving:'bunny/waving.webp', cheering:'bunny/cheering.webp', thinking:'bunny/thinking.webp', oops:'bunny/oops.webp', sleepy:'bunny/sleepy.webp' };
+Object.values(BUNNY_IMG).forEach(u=>{ const i=new Image(); i.src=u; });   // load all poses early so swaps are instant
+const POSE_OF = { norm:'waving', happy:'cheering', sleep:'sleepy' };
+function bunnyFig(mood){
+  const p = POSE_OF[mood||'norm'];
+  if(!p) return `<div class="bfig">${bunnySVG(mood)}</div>`;
+  return `<div class="bfig" data-base="${p}"><img class="bpic" src="${BUNNY_IMG[p]}" alt="" draggable="false"></div>`;
+}
+function bunnyHTML(cls, mood){
+  const p = POSE_OF[mood||'norm'];
+  return `<div class="bunny ${cls||''} ${p?'b-'+p:''}">${bunnyFig(mood)}${mood&&mood!=='norm'&&mood!=='happy'?'':wearHTML()}</div>`;
+}
+let poseTimer = null;
+function bunnyPose(pose, ms){
+  clearTimeout(poseTimer); poseTimer = null;
+  document.querySelectorAll('.bunny .bfig[data-base]').forEach(f=>{
+    const base = f.dataset.base;
+    if(base==='sleepy') return;
+    const want = pose || base, img = f.firstElementChild, b = f.parentElement;
+    if(img.dataset.pose !== want){
+      img.dataset.pose = want; img.src = BUNNY_IMG[want];
+      img.classList.remove('swap'); void img.offsetWidth; img.classList.add('swap');
+    }
+    b.classList.toggle('posing', want!==base);
+  });
+  if(pose && ms) poseTimer = setTimeout(()=>bunnyPose(null), ms);
+}
 
 /* ---------- screens ---------- */
 const APP = $('#app');
@@ -1031,7 +1084,7 @@ function choose(c, o){
       })();
       return;
     }
-    c.say(o.prompt).then(()=>{ if(!tapped && !busy) armIdle(); }).catch(()=>{});
+    c.say(o.prompt).then(()=>{ if(!tapped && !busy){ armIdle(); bunnyPose('thinking', 6000); } }).catch(()=>{});
   });
 }
 
@@ -1891,7 +1944,7 @@ function listenOnce(c, entry, ui){
       if(done) return; done=true;
       c.clear(hard); c.clear(stopT); clearInterval(loop); ui.onRepeat=null;
       try{ rec && rec.abort(); }catch(e){}
-      ui.mic.classList.remove('listen'); ui.mic.style.transform='';
+      ui.mic.classList.remove('listen'); ui.mic.style.transform=''; bunnyPose(null);
       if(IS_IOS && AC && AC.state==='running'){ AC.suspend().then(()=>AC.resume()).catch(()=>{}); }
       resolve({outcome, heard:heard.slice(0,5)});
     };
@@ -1940,7 +1993,7 @@ function listenOnce(c, entry, ui){
       rec.onend = ()=>{ if(!done) stopT = c.later(evaluate, det?250:0); };
       rec.start();
     }catch(e){ Coach.avail=false; finish('error'); return; }
-    ui.mic.classList.add('listen');
+    ui.mic.classList.add('listen'); bunnyPose('thinking');
     const t0 = performance.now(); let last = t0;
     loop = setInterval(()=>{
       const now = performance.now(), dt = now-last; last = now;
@@ -2048,9 +2101,9 @@ async function doMove(c, ui, e, move){
 /* offline / no-recognition: say the word, listen animation, cheer (not scored) */
 async function unscoredFallback(c, ui, e){
   await c.say([`This is ${/^[aeiou]/.test(e.w)?'an':'a'}`, {t:e.w, r:0.85}, '!', 'Your turn, Priya! Say:', {t:e.w, r:0.8}]);
-  ui.mic.classList.add('listen');
+  ui.mic.classList.add('listen'); bunnyPose('thinking');
   let t=0; const sw = setInterval(()=>{ t++; ui.mic.style.transform=`rotate(${Math.sin(t/3)*8}deg)`; }, 60);
-  try{ await c.wait(3000); } finally { clearInterval(sw); ui.mic.classList.remove('listen'); ui.mic.style.transform=''; }
+  try{ await c.wait(3000); } finally { clearInterval(sw); ui.mic.classList.remove('listen'); ui.mic.style.transform=''; bunnyPose(null); }
   ui.mic.classList.add('bloom','done'); ui.mic.textContent='🌸'; SFX.ok();
   await c.say([rnd(['Great talking, Priya!','I love your big voice!','Wonderful saying it, Priya!'])]);
 }

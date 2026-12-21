@@ -159,6 +159,13 @@ svg .fg.hl{fill:#FFD34D}
 .grow-row .ds{font-size:14px;color:#6B5545;margin-top:4px}
 #report{width:100%;height:240px;font-size:13px;font-family:Menlo,monospace;-webkit-user-select:text;user-select:text;border:1px solid #DCC9B3;border-radius:8px;padding:8px}
 #grown .close{position:fixed;right:18px;top:14px;z-index:5}
+/* NUMBER BAKERY: NEW BAKER BEAR (CSS). Paste at the very end of the <style> block, just above the closing style tag. */
+#bear.haspic{width:auto;height:24vmin;min-height:150px;min-width:0;aspect-ratio:395/512}
+#bear .bearpic{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 4px 3px rgba(90,50,20,.2));transform-origin:50% 100%}
+#bear.talk .bearpic{-webkit-animation:bob .5s ease-in-out infinite alternate;animation:bob .5s ease-in-out infinite alternate}
+#bear .bearpic.swap{-webkit-animation:bearPoseIn .35s ease-out;animation:bearPoseIn .35s ease-out}
+@-webkit-keyframes bearPoseIn{0%{-webkit-transform:scale(.9)}60%{-webkit-transform:scale(1.06)}100%{-webkit-transform:scale(1)}}
+@keyframes bearPoseIn{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -1863,6 +1870,44 @@ function firstTap(e){
 }
 document.addEventListener('touchend', firstTap, true);
 document.addEventListener('click', firstTap, true);
+/* NUMBER BAKERY: NEW BAKER BEAR (JavaScript)
+   Put the 4 .webp files in a folder named "bear" next to your index.html on GitHub.
+   Paste all of this right ABOVE the line  $('bear').innerHTML = BEAR_SVG;  (near the end of the script).
+   BEAR_SVG stays in the file; this just swaps what goes into the bear's spot. */
+var BEAR_IMG = { waving: 'bear/waving.webp', cheering: 'bear/cheering.webp', thinking: 'bear/thinking.webp', oops: 'bear/oops.webp' };
+Object.keys(BEAR_IMG).forEach(function(k){ var i = new Image(); i.src = BEAR_IMG[k]; });   // load all poses early so swaps are instant
+var bearBase = 'waving', bearTimer = null;
+BEAR_SVG = '<img class="bearpic" src="' + BEAR_IMG.waving + '" data-pose="waving" alt="" draggable="false">';
+$('bear').classList.add('haspic');
+function bearPose(pose, ms){
+ clearTimeout(bearTimer); bearTimer = null;
+ var want = pose || bearBase, img = document.querySelector('#bear .bearpic');
+ if (img && img.getAttribute('data-pose') !== want){ img.setAttribute('data-pose', want); img.src = BEAR_IMG[want]; img.classList.remove('swap'); void img.offsetWidth; img.classList.add('swap'); }
+ if (pose && ms) bearTimer = setTimeout(function(){ bearPose(null); }, ms);
+}
+function bearSetBase(p){ bearBase = p; if (!bearTimer) bearPose(null); }
+// The bear reacts to the sounds the game already plays.
+(function(){
+ var ding = SND.ding, soft = SND.soft, up = SND.up, fanfare = SND.fanfare;
+ SND.ding    = function(){ ding.apply(this, arguments);    try { bearPose('cheering', 1600); } catch (e) {} };
+ SND.up      = function(){ up.apply(this, arguments);      try { bearPose('cheering', 2200); } catch (e) {} };
+ SND.fanfare = function(){ fanfare.apply(this, arguments); try { bearPose('cheering', 2600); } catch (e) {} };
+ SND.soft    = function(){ soft.apply(this, arguments);    try { bearPose('oops', 1700); } catch (e) {} };
+})();
+// Waving while the bear talks, thinking while Priya picks, and the oops face when the bear says "Oops!" (Oops, Bear! game).
+(function(){
+ var _talk = talk, _sayOne = sayOne;
+ talk = function(){
+  bearSetBase('waving');
+  var p = _talk.apply(this, arguments), id = talkId;
+  Promise.resolve(p).then(function(){ if (id === talkId && cur.screen === 'game') bearSetBase('thinking'); });
+  return p;
+ };
+ sayOne = function(text){
+  if (typeof text === 'string' && /^\s*oops/i.test(text)) bearPose('oops', 2200);
+  return _sayOne.apply(this, arguments);
+ };
+})();
 $('bear').innerHTML = BEAR_SVG;
 /* Start page, like her other apps: one big Play button. The tap lets the iPad speak, and (if the mic is on in grown-ups)
    asks for mic permission once here, instead of in the middle of a game. Then Bear does a quick, gentle ears check:

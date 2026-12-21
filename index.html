@@ -367,6 +367,12 @@ main{max-width:1280px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-ri
   .car{width:96px}
   .brick{width:62px;height:62px;font-size:30px}
 }
+/* ROBOT WORKSHOP: NEW ROBOT GUIDE (CSS). Paste at the very end of the <style> block, just above the closing style tag. */
+.bot.haspic{font-size:0;width:clamp(88px,13vmin,128px);aspect-ratio:457/512;flex:none;transform-origin:50% 100%}
+.bot .botpic{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.18))}
+.bot .botpic.swap{animation:botPoseIn .35s ease-out}
+@keyframes botPoseIn{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.finish .finbot{margin:0 auto -4px;width:clamp(120px,22vmin,180px)}
 </style>
 </head>
 <body>
@@ -740,6 +746,44 @@ const SFX = {
   built(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.18,'triangle',i*.08,.13)); tone(1568,.4,'sine',.45,.08); },
   show(){ tone(587,.18,'sine',0,.1); tone(698,.25,'sine',.15,.1); }
 };
+/* ROBOT WORKSHOP: NEW ROBOT GUIDE (JavaScript)
+   Put the 4 .webp files in a folder named "robot" next to your index.html on GitHub.
+   Paste all of this right after the "const SFX = { ... };" block. Nothing else in the game needs to change. */
+const BOT_IMG = { waving:'robot/waving.webp', cheering:'robot/cheering.webp', thinking:'robot/thinking.webp', oops:'robot/oops.webp' };
+Object.values(BOT_IMG).forEach(u=>{ const i=new Image(); i.src=u; });   // load all poses early so swaps are instant
+let botBase='waving', botTimer=null;
+function botPic(p){ return `<img class="botpic" src="${BOT_IMG[p]}" data-pose="${p}" alt="" draggable="false">`; }
+function botPose(pose, ms){
+  clearTimeout(botTimer); botTimer=null;
+  const want = pose || botBase;
+  document.querySelectorAll('.bot .botpic').forEach(img=>{
+    if(img.dataset.pose!==want){ img.dataset.pose=want; img.src=BOT_IMG[want]; img.classList.remove('swap'); void img.offsetWidth; img.classList.add('swap'); }
+  });
+  if(pose && ms) botTimer=setTimeout(()=>botPose(null), ms);
+}
+function botSetBase(p){ botBase=p; if(!botTimer) botPose(null); }
+// The robot reacts to the sounds the game already plays.
+{ const ok=SFX.ok, tryAgain=SFX.try, built=SFX.built;
+  SFX.ok    = function(){ ok.apply(this, arguments);       try{ botPose('cheering', 1600); }catch(e){} };
+  SFX.built = function(){ built.apply(this, arguments);    try{ botPose('cheering', 2400); }catch(e){} };
+  SFX.try   = function(){ tryAgain.apply(this, arguments); try{ botPose('oops', 1800); }catch(e){} };
+}
+// Mission screens: swap the 🤖 emoji for the drawing. Waving while it talks, thinking while Ajay answers, cheering when a round is done.
+{ const _start=startMission, _next=nextRound, _done=roundDone, _finish=finish, _talk=talk;
+  startMission = function(){ botBase='waving'; const r=_start.apply(this, arguments);
+    document.querySelectorAll('.prompt .bot').forEach(b=>{ if(!b.classList.contains('haspic')){ b.classList.add('haspic'); b.innerHTML=botPic(botBase); } });
+    return r; };
+  nextRound = function(){ botSetBase('waving'); return _next.apply(this, arguments); };
+  roundDone = function(){ const r=_done.apply(this, arguments); try{ botSetBase(G && G.revealed ? 'waving' : 'cheering'); }catch(e){} return r; };
+  finish = function(){ const r=_finish.apply(this, arguments);
+    const f=document.querySelector('.finish');
+    if(f && !f.querySelector('.finbot')){ botBase='cheering'; const d=document.createElement('div'); d.className='bot haspic finbot'; d.innerHTML=botPic('cheering'); f.insertBefore(d, f.firstChild); }
+    return r; };
+  talk = function(){ botSetBase('waving'); const p=_talk.apply(this, arguments);
+    Promise.resolve(p).then(still=>{ try{ if(still && SCREEN==='play' && G && !G.locked) botSetBase('thinking'); }catch(e){} });
+    return p; };
+}
+
 // Noise sounds for the flight show: a rocket rumble and swooshes.
 function noise(dur,f0,f1,vol,type){ const a=ac(); if(!a||!S.sfx) return; try{
   const n=Math.floor(a.sampleRate*dur), buf=a.createBuffer(1,n,a.sampleRate), d=buf.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
