@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data:; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -374,7 +374,18 @@ function matchClip(text){
  }
  return null;
 }
-var lineAudio = null, lineAudioFin = null, lineAudioTimer = null;
+var lineAudio = null, lineAudioFin = null, lineAudioTimer = null, linePrimed = false;
+var SILENT_CLIP = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+function primeLineAudio(){
+ if (linePrimed || lineAudioFin) return;
+ try {
+  if (!lineAudio){ lineAudio = new Audio(); lineAudio.setAttribute('playsinline', ''); lineAudio.preload = 'auto'; }
+  lineAudio.src = SILENT_CLIP;
+  var pr = lineAudio.play();
+  if (pr && pr.then) pr.then(function(){ linePrimed = true; }).catch(function(){}); else linePrimed = true;
+ } catch (e) {}
+}
+['pointerup','touchend','click'].forEach(function(n){ document.addEventListener(n, primeLineAudio, { capture: true, passive: true }); });
 function stopLineAudio(canceled){
  if (lineAudioTimer){ clearTimeout(lineAudioTimer); lineAudioTimer = null; }
  if (lineAudio){ try { lineAudio.pause(); } catch (e) {} try { lineAudio.currentTime = 0; } catch (e) {} lineAudio.onended = lineAudio.onerror = null; }
@@ -472,9 +483,9 @@ function talk(list){
 }
 var audioUnlocked = false;
 function unlockAudio(){
+ primeLineAudio();
  if (audioUnlocked) return; audioUnlocked = true; pickVoices();
  actx();
- if (!lineAudio){ try { lineAudio = new Audio(); lineAudio.setAttribute('playsinline', ''); } catch (e) {} }
  if (synthOK && !window.__NB_MUTE){ try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
 }
 
@@ -2100,7 +2111,7 @@ async function earsCheck(){
 }
 showStart();
 window.REPORT_SYNC = { app: 'bakery', report: buildReport };
-window.APP_BUILD = { v: '2026-12-22h', idle: function(){ return cur.screen === 'start'; } };
+window.APP_BUILD = { v: '2026-12-22i', idle: function(){ return cur.screen === 'start'; } };
 window.__NB = { earsCheck: earsCheck, showStart: showStart, seedRand: seedRand, unseed: unseed, listenForVoice: listenForVoice, newCtx: newCtx, S: function(){ return S; }, setS: function(x){ S = x; save(); }, GAMES: GAMES, cur: cur, runRound: runRound, goHome: goHome, route: route, D: D, save: save, openGate: openGate, openGrown: openGrown, buildReport: buildReport, killCtx: killCtx, goStoryOffer: goStoryOffer, runStory: runStory };
 </script>
 <script src="../sync.js"></script>

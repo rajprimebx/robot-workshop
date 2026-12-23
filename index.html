@@ -864,7 +864,19 @@ function stripNormPrefix(raw, key){
   }
   return s.slice(i).replace(/^\s+/,'');
 }
-let lineAudio=null, lineAudioFin=null, lineAudioTimer=null;
+let lineAudio=null, lineAudioFin=null, lineAudioTimer=null, linePrimed=false;
+const SILENT_CLIP='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+// iPad Safari only lets a player start outside a tap after that same player has been started inside one.
+function primeLineAudio(){
+  if(linePrimed||lineAudioFin) return;
+  try{
+    if(!lineAudio){ lineAudio=new Audio(); lineAudio.setAttribute('playsinline',''); lineAudio.preload='auto'; }
+    lineAudio.src=SILENT_CLIP;
+    const pr=lineAudio.play();
+    if(pr&&pr.then) pr.then(()=>{ linePrimed=true; }).catch(()=>{}); else linePrimed=true;
+  }catch(e){}
+}
+['pointerup','touchend','click'].forEach(n=>document.addEventListener(n,primeLineAudio,{capture:true,passive:true}));   // Safari counts the end of a tap, not the start
 function stopLineAudio(canceled){
   if(lineAudioTimer){ clearTimeout(lineAudioTimer); lineAudioTimer=null; }
   if(lineAudio){ try{ lineAudio.pause(); }catch(e){} try{ lineAudio.currentTime=0; }catch(e){} lineAudio.onended=lineAudio.onerror=null; }
@@ -950,7 +962,7 @@ window.addEventListener('pageshow',e=>{ if(e.persisted) wake(); });
 setInterval(()=>{ if(!document.hidden && shownDay && shownDay!==dayKey()) wake(); },30e3);
 function hush(){ try{ stopEars(); }catch(e){} botTalk=0; talkId++; stopLineAudio(true); if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} } }
 let unlocked=false;
-document.addEventListener('pointerdown',()=>{ ac(); if(!lineAudio){ try{ lineAudio=new Audio(); lineAudio.setAttribute('playsinline',''); }catch(e){} } if(!unlocked&&synthOK){ unlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} } },{passive:true});
+document.addEventListener('pointerdown',()=>{ ac(); primeLineAudio(); if(!unlocked&&synthOK){ unlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} } },{passive:true});
 
 /* ================= ROBOT SVG ================= */
 function robotSVG(){
@@ -1146,7 +1158,7 @@ function flightShow(done){
   // countdown on the launch pad
   fl.classList.add('shake'); rumble();
   [['3','Three!'],['2','Two!'],['1','One!']].forEach(([n,w],i)=>later(()=>{ label(n); talk([w]); tone(440+i*110,.18,'square',0,.07); },i*800));
-  later(()=>{ label('BLAST OFF! 🚀'); talk(['Blast off!']); fl.classList.remove('shake'); fl.classList.add('on'); rumble(); start(); },2400);
+  later(()=>{ label('BLAST OFF! 🚀'); talk(['Blast off! Wheee!']); fl.classList.remove('shake'); fl.classList.add('on'); rumble(); start(); },2400);
   const lerp=(a,b,u)=>a+(b-a)*u, eio=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, eout=u=>1-Math.pow(1-u,3);
   const tri=v=>{ const f=v-Math.floor(v); return f<.25?f*4:f<.75?2-f*4:f*4-4; };
   function segs(){
@@ -1175,7 +1187,7 @@ function flightShow(done){
       const S2=segs(); let el=now-t0, i=0, acc=0;
       while(i<S2.length-1 && el>acc+S2[i].d){ acc+=S2[i].d; i++; }
       const sg=S2[i], u=Math.min(1,(el-acc)/sg.d);
-      if(i!==segI){ prevEnd=last?[last[0],last[1]]:null; segI=i; if(i===S2.length-1) P0=prevEnd; if(sg.say){ label(sg.say); if(i>0) whoosh(); if(sg.say==='Wheee!') talk(['Wheee!']); } }
+      if(i!==segI){ prevEnd=last?[last[0],last[1]]:null; segI=i; if(i===S2.length-1) P0=prevEnd; if(sg.say){ label(sg.say); if(i>0) whoosh(); } }
       let [x,y]=sg.f(u);
       if(prevEnd && u<0.3){ const k=eio(u/0.3); x=lerp(prevEnd[0],x,k); y=lerp(prevEnd[1],y,k); }
       const vx=last?x-last[0]:0, tilt=Math.max(-28,Math.min(28,vx*1.6));
@@ -2491,7 +2503,7 @@ load();
 openGame();
 /* Self-update: iPads keep an old copy of the page for up to 10 minutes. On opening (and waking), ask the site for the current version;
    if this copy is older, fetch the new one and reload, but never in the middle of play. Saved progress is not touched. */
-const BUILD='2026-12-22h';
+const BUILD='2026-12-22i';
 async function checkUpdate(){ try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
   if(!v||v.length>30||v===BUILD||sessionStorage.getItem('upd')===v) return;

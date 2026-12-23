@@ -817,13 +817,18 @@ function matchClip(text){
   }
   return null;
 }
-function parentClipId(text){
-  const n = normSpeech(text);
-  if(CLIPS[text]) return text;
-  for(const id of Object.keys(CLIPS)){ if(normSpeech(id)===n) return id; }
-  return null;
+let lineAudio=null, lineAudioFin=null, lineAudioTimer=null, linePrimed=false;
+const SILENT_CLIP='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+function primeLineAudio(){
+  if(linePrimed||lineAudioFin) return;
+  try{
+    if(!lineAudio){ lineAudio=new Audio(); lineAudio.setAttribute('playsinline',''); lineAudio.preload='auto'; }
+    lineAudio.src=SILENT_CLIP;
+    const pr=lineAudio.play();
+    if(pr&&pr.then) pr.then(()=>{ linePrimed=true; }).catch(()=>{}); else linePrimed=true;
+  }catch(e){}
 }
-let lineAudio=null, lineAudioFin=null, lineAudioTimer=null;
+['pointerup','touchend','click'].forEach(n=>document.addEventListener(n,primeLineAudio,{capture:true,passive:true}));
 function stopLineAudio(canceled){
   if(lineAudioTimer){ clearTimeout(lineAudioTimer); lineAudioTimer=null; }
   if(lineAudio){ try{ lineAudio.pause(); }catch(e){} try{ lineAudio.currentTime=0; }catch(e){} lineAudio.onended=lineAudio.onerror=null; }
@@ -875,8 +880,6 @@ function sayOne(text, opt){
     if(!/[A-Za-z0-9]/.test(text)){ res(); return; }   // a lone '!' or '?' would be read as "exclamation point"
     let done=false; const fin=()=>{ if(!done){ done=true; res(); } };
     const id = talkId;
-    const parentId = parentClipId(text);
-    if(parentId){ playClip(parentId).then(fin); return; }   // grown-up recording wins over character MP3s
     const hit = (!opt.es && !opt.onb) ? matchClip(text) : null;
     if(hit){
       playLineAudio(hit.src, hit.ms).then(st=>{
@@ -954,7 +957,7 @@ let audioUnlocked=false;
 function unlockAudio(){
   ac();
   if(!clipAudio){ try{ clipAudio = new Audio(); clipAudio.setAttribute('playsinline',''); }catch(e){} }
-  if(!lineAudio){ try{ lineAudio = new Audio(); lineAudio.setAttribute('playsinline',''); }catch(e){} }
+  primeLineAudio();
   if(!audioUnlocked && synthOK){ audioUnlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} pickVoices(); }
 }
 document.addEventListener('pointerdown', unlockAudio, {passive:true, capture:true});
@@ -3179,7 +3182,7 @@ function gardenReport(){
   return L.join('\n');
 }
 window.REPORT_SYNC={app:'garden',report:gardenReport};
-window.APP_BUILD={v:'2026-12-22h',idle:()=>SCREEN==='start'};
+window.APP_BUILD={v:'2026-12-22i',idle:()=>SCREEN==='start'};
 window.PG = { endRound, CLIPS, saveClip, sndState, newSoundDue, get S(){ return S; }, set S(v){ S=v; }, go, ACTS, ERRORS, Coach, judge, coachWord, newCtx, wordInfo, coachLogText, openGate, save, load, fresh, today, isLocked, goalMet, get SCREEN(){ return SCREEN; }, get CTX(){ return CTX; } };
 go('start');
 </script>
