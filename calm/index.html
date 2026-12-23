@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src https://script.google.com https://script.googleusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com">
 <title>Calm Corner</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -215,9 +215,9 @@ const BODY_SVG=`<svg viewBox="0 0 200 330" aria-hidden="true"><g fill="#eaf4f6" 
 const PACES={'3-0-5':{i:3,h:0,o:5,l:'3 in, 5 out'},'4-1-5':{i:4,h:1,o:5,l:'4 in, hold 1, 5 out'},'4-2-5':{i:4,h:2,o:5,l:'4 in, hold 2, 5 out'}};
 
 /* ================= state ================= */
-function fresh(){return {v:2,stars:0,log:[],name:'',brave:null,pickup:null,prac:{t:0,ok:0},set:{rate:.82,sayCheck:'mic',faith:true,pace:'3-0-5'},sayc:{h1:0,h2:0,tap:0,t:0}};}
+function fresh(){return {v:2,stars:0,log:[],name:'',brave:null,pickup:null,prac:{t:0,ok:0},set:{rate:.82,sayCheck:'mic',earCheck:true,faith:true,pace:'3-0-5'},sayc:{h1:0,h2:0,tap:0,t:0},ears:{ok:0,no:0,quiet:0,skip:0}};}
 let S=fresh();
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;S=Object.assign(fresh(),o);S.set=Object.assign(fresh().set,o.set||{});S.prac=Object.assign(fresh().prac,o.prac||{});S.sayc=Object.assign(fresh().sayc,o.sayc||{});if(!Array.isArray(S.log))S.log=[];}catch(e){S=fresh();}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;S=Object.assign(fresh(),o);S.set=Object.assign(fresh().set,o.set||{});S.prac=Object.assign(fresh().prac,o.prac||{});S.sayc=Object.assign(fresh().sayc,o.sayc||{});S.ears=Object.assign(fresh().ears,o.ears||{});if(!Array.isArray(S.log))S.log=[];}catch(e){S=fresh();}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){showErr('Could not save. The photo may be too big.');}}
 const NAME=()=>S.name?S.name.trim():'';
 let EV=null;
@@ -243,28 +243,59 @@ function sayP(t){return new Promise(r=>say(t,{onend:()=>r(true),oncancel:()=>r(f
 
 /* ================= say-it check: listens for his voice, never records ================= */
 let MICS=null,MICFAIL=false,SAYC=null;
-function stopMic(){if(MICS){try{MICS.src&&MICS.src.disconnect();}catch(e){}try{MICS.stream.getTracks().forEach(t=>t.stop());}catch(e){}clearInterval(MICS.iv);MICS=null;}try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}}
-async function openMic(){stopMic();try{if(navigator.audioSession)navigator.audioSession.type='play-and-record';}catch(e){}const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true}});const ctx=ac();if(!ctx){stream.getTracks().forEach(t=>t.stop());throw new Error('no audio');}if(ctx.state==='suspended'){try{await ctx.resume();}catch(e){}}const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);MICS={stream,src,iv:null};return an;}
+function stopMic(){if(MICS){clearInterval(MICS.iv);try{MICS.src&&MICS.src.disconnect();}catch(e){}MICS=null;}}
+/* One mic stream for the whole visit (same as Potion Lab), so the iPad asks once at the start and never in the middle of a feeling. Only loudness is measured; nothing is recorded. */
+let SHMIC=null,MICREQ=null,HEALED=false;
+function getMic(){if(SHMIC&&SHMIC.getAudioTracks().some(t=>t.readyState==='live'))return Promise.resolve(SHMIC);if(MICREQ)return MICREQ;
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){MICFAIL=true;return Promise.reject(new Error('no mic'));}
+ MICREQ=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(st=>{SHMIC=st;MICREQ=null;MICFAIL=false;return st;},e=>{MICREQ=null;MICFAIL=true;throw e;});return MICREQ;}
+function releaseMic(){if(SHMIC){try{SHMIC.getTracks().forEach(t=>t.stop());}catch(e){}SHMIC=null;}HEALED=false;}
+/* the noise floor drops fast in quiet and rises slowly, so talking right away can't raise the bar */
+function voiceGate(){let floor=null;return rms=>{if(floor===null)floor=Math.min(rms,0.015);if(rms<floor)floor=floor*0.6+rms*0.4;else floor+=(rms-floor)*0.006;return Math.max(0.007,floor*2.2+0.003);};}
+async function wireMic(){const stream=await getMic(),ctx=ac();if(!ctx)throw new Error('no audio');if(ctx.state!=='running'){try{await Promise.race([ctx.resume(),sleep(600)]);}catch(e){}}
+ const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);return{stream,ctx,src,an};}
+async function micAlive(r){const buf=new Float32Array(r.an.fftSize);for(let k=0;k<10;k++){r.an.getFloatTimeDomainData(buf);if(r.ctx.state==='running'&&buf.some(v=>v>1e-6||v<-1e-6)){r.stream._ok=true;return true;}await sleep(60);}return false;}
+async function openMic(){stopMic();let r=await wireMic();
+ if(!r.stream._ok&&!(await micAlive(r))){try{r.src.disconnect();}catch(e){}const old=AC;AC=null;try{old&&old.close();}catch(e){}if(!HEALED){HEALED=true;releaseMic();HEALED=true;}r=await wireMic();await micAlive(r);}
+ MICS={src:r.src,iv:null};return r.an;}
+/* ================= opening mic button ================= */
+let CKTRY=0;
+function earsCheck(){CKTRY=0;ov(`<div style="font-size:64px;line-height:1">👂🎤</div><h2>Turn on my ears</h2><button class="btn go big" id="ckgo" data-a="ckgo" style="line-height:1.25">🎤 Tap me, then say<br>"Hello Calm Corner!"</button><div class="smeter" style="width:100%"><i id="ckbar"></i></div><p id="ckmic">If a box pops up, tap <b style="background:#dff7dc;border:3px solid #3fae4a;border-radius:10px;padding:2px 12px">Allow</b></p><div class="row"><button class="btn small" style="background:linear-gradient(#ff8a65,#d84315);color:#fff" data-a="ckupset">😣 I'm upset now</button><button class="btn small" data-a="ckskip">Skip for now</button></div>`);
+ say('Tap the green button. If a box pops up, tap Allow.');}
+function earsOut(how,go){S.ears[how]++;save();stopMic();if(how==='skip'&&!SHMIC)MICFAIL=true;closeOv();(go||showHome)();}
+async function earsRun(){const b=$('#ckgo'),li=$('#ckmic');if(!b||b.disabled)return;b.disabled=true;hush();let an;
+ try{an=await openMic();}catch(e){if(!b.isConnected)return;S.ears.no++;CKTRY++;save();b.disabled=false;
+  if(CKTRY>=2){b.dataset.a='ckreload';b.innerHTML='🔄 Start over and ask again';li.innerHTML='👪 Grown-up: tap the green button, then choose <b>Allow</b>. If no box shows up: <b>Settings → Apps → Safari → Microphone → Allow</b>.';say('My ears are still off. Ask a grown-up to help.');}
+  else{b.innerHTML='🎤 Try again';li.innerHTML='My ears are off. Tap the green button, then tap <b style="background:#dff7dc;border:3px solid #3fae4a;border-radius:10px;padding:2px 12px">Allow</b>';say('My ears are off. Tap the green button. Then tap Allow.');}return;}
+ if(!b.isConnected){stopMic();return;}
+ b.innerHTML='👂 Listening…<br>Say "Hello Calm Corner!"';const buf=new Float32Array(an.fftSize),gate=voiceGate(),t0=performance.now();let voice=0,last=t0;
+ const ok=await new Promise(res=>{MICS.iv=setInterval(()=>{if(!b.isConnected){stopMic();res(null);return;}an.getFloatTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++)q+=buf[i]*buf[i];const rms=Math.sqrt(q/buf.length),now=performance.now(),dt=now-last;last=now;const th=gate(rms);
+  const bar=$('#ckbar');if(bar)bar.style.width=Math.min(100,rms/0.08*100)+'%';if(now-t0<150)return;if(rms>th)voice+=dt;if(voice>=350){stopMic();res(true);}else if(now-t0>7000){stopMic();res(false);}},50);});
+ if(ok===null)return;const bar=$('#ckbar');if(bar)bar.style.width='0%';b.disabled=false;
+ if(ok){b.classList.add('hidden');li.textContent='✅ I heard you!';SFX.chime();await sayP('I heard you! My ears are on.');if($('#ckgo')===b)earsOut('ok');}
+ else{S.ears.quiet++;save();b.innerHTML='🎤 Tap and say it louder';li.textContent='The mic is on, but I did not hear you.';say('I did not hear you. Tap and say it louder.');}}
 function sayCheck(host,text,sopt){sopt=sopt||{};const maxT=sopt.upset?1:3;const mode=S.set.sayCheck||'mic';if(mode==='off'||!host)return Promise.resolve('off');
  const sp=[...host.querySelectorAll('.sent .w')];const words=String(text).split(/\s+/).filter(Boolean);
- return new Promise(res=>{const box=document.createElement('div');box.className='saybox';box.innerHTML=`<div class="srow"><div class="sring">🎤</div><div style="flex:1"><div class="smsg">Your turn. Say it out loud.</div><div class="smeter"><i></i></div></div></div><div class="row"><button class="btn ghost small" style="color:#0f5560" data-a="sayagain" data-free="1">🔊 Hear it again</button><button class="btn go hidden" data-a="saytap" data-free="1">🗣️ I said it!</button></div>`;host.appendChild(box);
+ return new Promise(res=>{const box=document.createElement('div');box.className='saybox';box.innerHTML=`<div class="srow"><div class="sring">🎤</div><div style="flex:1"><div class="smsg">Your turn. Say it out loud.</div><div class="smeter"><i></i></div></div></div><div class="row"><button class="btn ghost small" style="color:#0f5560" data-a="sayagain" data-free="1">🔊 Hear it again</button><button class="btn small hidden" style="background:#0f6e7e;color:#fff" data-a="saymic" data-free="1">🎤 Turn on my ears</button><button class="btn go hidden" data-a="saytap" data-free="1">🗣️ I said it!</button></div>`;host.appendChild(box);
   try{box.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}sp.forEach(x=>x.classList.remove('on'));
   const C=SAYC={tries:0,done:false,text,box,host};const msg=t=>{const m=box.querySelector('.smsg');if(m)m.textContent=t;};
   const finish=k=>{if(C.done)return;C.done=true;stopMic();SAYC=null;sp.forEach(x=>x.classList.add('on'));S.sayc.t++;S.sayc[k]++;save();if(EV)EV.heard=k;
    if(k!=='tap'){SFX.chime();msg('🎉 I heard you!');const r=box.querySelector('.sring');if(r)r.textContent='✅';sayP(pick(['I heard you. Great job!','Yes! Great talking!'])).then(()=>res(k));}else res(k);};
   const tapMode=why=>{C.tapping=true;msg(why||'Say it out loud!');const b=box.querySelector('[data-a="saytap"]');b.disabled=true;b.classList.remove('hidden');setTimeout(()=>{b.disabled=false;},Math.max(1500,words.length*450));C.tap=()=>finish('tap');};
-  if(mode==='tap'||MICFAIL||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){tapMode();return;}
-  const need=Math.max(600,Math.min(2400,words.length*280));
-  const attempt=()=>{if(C.done)return;C.tries++;msg(C.tries===1?'Your turn. Say it out loud.':'Try again. Nice and loud.');sp.forEach(x=>x.classList.remove('on'));const t0=performance.now();let amb=0,n=0,voice=0,last=t0;
+  /* ears off: never pop the iPad's box up by itself in the middle of a feeling; he or a grown-up can tap the button */
+  const earsOff=()=>{tapMode();if(mode==='mic')box.querySelector('[data-a="saymic"]').classList.remove('hidden');};
+  C.retryMic=()=>{const m=box.querySelector('[data-a="saymic"]');hush();getMic().then(()=>{if(C.done)return;m.classList.add('hidden');box.querySelector('[data-a="saytap"]').classList.add('hidden');C.tapping=false;C.tries=0;C.attempt();},()=>msg('My ears are still off. You can say it, then tap the green button.'));};
+  const need=Math.max(400,Math.min(1200,words.length*130));
+  const attempt=()=>{if(C.done)return;C.tries++;msg(C.tries===1?'Your turn. Say it out loud.':'Try again. Nice and loud.');sp.forEach(x=>x.classList.remove('on'));const t0=performance.now();let voice=0,last=t0;const gate=voiceGate();
    openMic().then(an=>{if(C.done){stopMic();return;}const buf=new Float32Array(an.fftSize);
     MICS.iv=setInterval(()=>{if(C.done){stopMic();return;}an.getFloatTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++)q+=buf[i]*buf[i];const rms=Math.sqrt(q/buf.length),now=performance.now(),dt=now-last;last=now;
-     if(now-t0<400){amb+=rms;n++;return;}const th=Math.min(.05,Math.max(.015,(amb/Math.max(n,1))*2.5));const ring=box.querySelector('.sring');
+     const th=gate(rms);if(now-t0<150)return;const ring=box.querySelector('.sring');
      if(rms>th){voice+=dt;if(ring)ring.style.boxShadow=`0 0 0 ${Math.min(24,8+rms*240)}px rgba(126,224,129,.5)`;}else if(ring)ring.style.boxShadow='none';
      const f=Math.min(1,voice/need);const mt=box.querySelector('.smeter i');if(mt)mt.style.width=(f*100)+'%';const k=Math.round(f*sp.length);sp.forEach((x,j)=>x.classList.toggle('on',j<k));
      if(voice>=need)return finish(C.tries===1?'h1':'h2');
      if(now-t0>8000){stopMic();if(C.tries>=maxT)return tapMode("Say it out loud!");msg("Let's try again. Listen first.");readSent(C.host.querySelector('.sent'),text).then(ok=>{if(ok!==false)setTimeout(attempt,300);});}},60);
-   }).catch(()=>{MICFAIL=true;tapMode();});};
-  C.attempt=attempt;setTimeout(attempt,250);});}
+   }).catch(()=>{MICFAIL=true;if(!C.done)earsOff();});};
+  C.attempt=attempt;if(mode==='tap'){tapMode();return;}if(MICFAIL){earsOff();return;}setTimeout(attempt,250);});}
 function sentHTML(parts){let k=0;return parts.map(([t,slot])=>t.split(/\s+/).filter(Boolean).map(w=>`<span class="w${slot?' slotw':''}" data-wi="${k++}">${esc(w)}</span>`).join(' ')).join(' ');}
 function readSent(el,text){if(!el)return sayP(text);const sp=[...el.querySelectorAll('.w')];sp.forEach(x=>x.classList.remove('on'));let i=0;const iv=setInterval(()=>{if(i<sp.length)sp[i].classList.add('on');i++;if(i>sp.length)clearInterval(iv);},Math.max(260,Math.min(520,3200/Math.max(1,sp.length))));return sayP(text).then(r=>{clearInterval(iv);sp.forEach(x=>x.classList.add('on'));return r;});}
 
@@ -540,7 +571,7 @@ function weekly(){const L=[],wk=Date.now()-7*864e5,es=S.log.filter(e=>new Date(S
  return L.join('\n');}
 function report(){const L=[`${NAME()?NAME()+"'s ":''}Calm Corner: report (${today()})`,'','WEEKLY SUMMARY',weekly(),'','ALL ENTRIES (newest first)'];
  const rows=S.log.slice().reverse().slice(0,60).map(entryLine);L.push(...(rows.length?rows.map(r=>'- '+r):['- none yet']));
- L.push('',`Practice: ${S.prac.t} stories, ${S.prac.ok} with the calm choice and kind words first try.`,`Out loud overall: heard first time ${S.sayc.h1}, after a reminder ${S.sayc.h2}, tapped instead ${S.sayc.tap}. Check: ${S.set.sayCheck}${MICFAIL?' (mic blocked this session)':''}.`);
+ L.push('',`Practice: ${S.prac.t} stories, ${S.prac.ok} with the calm choice and kind words first try.`,`Out loud overall: heard first time ${S.sayc.h1}, after a reminder ${S.sayc.h2}, tapped instead ${S.sayc.tap}. Check: ${S.set.sayCheck}${MICFAIL?' (mic off this session)':''}.`,`Mic button at opening: worked ${S.ears.ok}, said no to the mic ${S.ears.no}, too quiet ${S.ears.quiet}, skipped ${S.ears.skip}.`);
  return L.join('\n');}
 const HELPS=["Show him the pickup time on a card. Don't just tell him.","Offer a quiet spot early when it's loud.","Use few words, one step at a time.","Offer drawing.","Name the feeling before problem-solving.","Give a concrete Plan B choice.","Praise brave tries."];
 function printHelps(){const n=NAME()||'this child';const p=pickupToday();$('#printarea').innerHTML=`<h1>What helps ${esc(n)}</h1><ol>${HELPS.map(h=>`<li>${esc(h)}</li>`).join('')}</ol><p style="font-size:16px">He understands more than he can say. Spoken information fades fast for him; pictures stay. When he is upset: quiet place first, then words.</p>${p?`<h2>Today's pickup</h2>${pickupCardHTML(p)}`:''}`;window.print();}
@@ -576,6 +607,7 @@ function showGU(msg){SCREEN='gu';hush();stopMic();const sel=c=>c?' sel':'';const
  <h3>"I'm upset" starts with</h3><div class="opt">${toolList().filter(t=>t.k!=='look').map(t=>`<button class="btn${sel((S.set.upsetTool||'breathe')===t.k)}" data-a="upsettool" data-v="${t.k}">${t.e} ${t.l}</button>`).join('')}</div><p>Pick what calms him fastest. When he taps "I'm upset", this starts right away with no choices to make. He can still tap "Different tool."</p>
  <h3>Breathing pace</h3><div class="opt">${Object.entries(PACES).map(([k,v])=>`<button class="btn${sel(S.set.pace===k)}" data-a="pace" data-v="${k}">${v.l}</button>`).join('')}</div><p>3 in, 5 out suits most 7-year-olds. A longer breath out is what calms the body.</p>
  <h3>Say it out loud check</h3><div class="opt"><button class="btn${sel(S.set.sayCheck==='mic')}" data-a="saycheck" data-v="mic">🎤 Listen for his voice</button><button class="btn${sel(S.set.sayCheck==='tap')}" data-a="saycheck" data-v="tap">Tap "I said it"</button><button class="btn${sel(S.set.sayCheck==='off')}" data-a="saycheck" data-v="off">Off</button></div>
+ <h3>🎤 Mic button when it opens</h3><div class="opt"><button class="btn${sel(S.set.earCheck!==false)}" data-a="earcheck" data-v="1">On</button><button class="btn${sel(S.set.earCheck===false)}" data-a="earcheck" data-v="0">Off</button><button class="btn" data-a="earsnow">🎤 Test the mic now</button></div>
  <h3>Faith line ("God is with me")</h3><div class="opt"><button class="btn${sel(S.set.faith)}" data-a="faith" data-v="1">Show</button><button class="btn${sel(!S.set.faith)}" data-a="faith" data-v="0">Hide</button></div>
  <h3>Voice speed</h3><div class="opt">${[[.7,'Slow'],[.82,'Normal'],[1,'Faster']].map(([r,n])=>`<button class="btn${sel(S.set.rate===r)}" data-a="rate" data-v="${r}">${n}</button>`).join('')}</div>
  <h3>How to use it at home</h3><p>Practice when he is calm: one story or one script a day, 3–5 minutes, with you next to him. If he is upset at home, sit with him and press "I'm upset": body first, words after. The app ends by sending him to you; it never replaces you. On non-routine days, show him the plan card in the morning. Every feeling is okay; only actions get coached. The report below is useful to share with his doctor or his school team.</p>
@@ -590,7 +622,8 @@ async function copyReport(){const t=report();let ok=false;try{if(navigator.clipb
 
 /* ================= actions ================= */
 const ACT={
- begin(){ac();say(' ',{sync:true});showHome();},
+ begin(){ac();say(' ',{sync:true});if((S.set.sayCheck||'mic')==='mic'&&S.set.earCheck!==false)return earsCheck();showHome();},
+ ckgo(){earsRun();},ckskip(){earsOut('skip');},ckupset(){earsOut('skip',()=>{showHome();ACT.upset();});},ckreload(){location.reload();},saymic(){if(SAYC&&SAYC.retryMic)SAYC.retryMic();},earcheck(v){S.set.earCheck=v==='1';save();showGU();},earsnow(){showStart();earsCheck();},
  home(){showHome();},
  upset(){startUpset();},
  checkin(){if(FLOW==='upset')startWords('upset');else startWords('checkin');},
@@ -663,10 +696,12 @@ document.addEventListener('touchend',e=>{if(!window.PointerEvent)holdEnd();if(!T
 document.addEventListener('touchcancel',()=>{TS=null;if(!window.PointerEvent)holdEnd();});
 ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 document.addEventListener('dblclick',e=>e.preventDefault());document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();stopMic();save();}});
+/* back after more than 10 minutes on the home page: start again, so the ears get checked */
+let AWAY=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){AWAY=Date.now();hush();stopMic();releaseMic();save();}else{const a=AWAY?Date.now()-AWAY:0;AWAY=0;if(SCREEN==='home'&&a>10*60e3&&!$('#ov'))showStart();}});
 load();showStart();
+window.APP_BUILD={v:'2026-12-23a',idle:()=>SCREEN==='start'&&!$('#ov')};
 window.REPORT_SYNC={app:'calm',report:()=>S.log.length?report():'Not used yet. The app was opened, but nothing has been recorded.'};
-window.__CC={get S(){return S;},get CK(){return CK;},get PR(){return PR;},get XS(){return XS;},get TL(){return TL;},get EV(){return EV;},get SCREEN(){return SCREEN;},ACT,STORIES,report,weekly};
+window.__CC={get S(){return S;},get CK(){return CK;},get PR(){return PR;},get XS(){return XS;},get TL(){return TL;},get EV(){return EV;},get SCREEN(){return SCREEN;},get mic(){return{MICFAIL,live:!!SHMIC};},ACT,STORIES,report,weekly};
 </script>
 <script src="../sync.js"></script>
 </body>
