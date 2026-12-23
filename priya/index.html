@@ -644,6 +644,13 @@ function load(){
     S.stats = st;
     ['items','days','owned','wearing','demoSeen','lastPlayed','rot','sight','canMarks'].forEach(k=>{ if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k])) S[k]={}; });
     ['friends','coachLog','unlocked'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; });
+    if(!S.fix22){ S.fix22=true;   // Dec 22 2026: take back words that were marked wrong while the iPad could not listen
+      const t=S.stats.tulips; S.coachLog.filter(x=>x&&x.act==='Talking Tulips'&&x.helped==='coach off').forEach(x=>{
+        if(t.items>t.first) t.items--; const it=S.items['say:'+x.word]; if(it&&it.miss>0){ it.miss--; it.seen--; if(!it.seen) delete S.items['say:'+x.word]; }
+        const h=t.hist.find(y=>y.d===x.d&&y.n>y.f); if(h) h.n--; });
+      t.hist=t.hist.filter(y=>y.n>0); S.rough.tulips=0;
+      const w=S.stats.slow; if(S.levels.slow===1 && w.rounds>=8 && w.items && w.first/w.items>=0.8){ S.levels.slow=2; S.strong.slow=0; }   // ready for "m... oon"
+    }
     if(!S.unlocked.length) S.unlocked = START_UNLOCKED.slice();
     ['letters','slow'].forEach(id=>{ if(!S.unlocked.includes(id)) S.unlocked.push(id); });
     if(!ACT_IDS.includes(S.nextAct)) S.nextAct='rhyme';
@@ -1122,7 +1129,8 @@ function coachEntry(w, e){ const base = WORDS.find(x=>x.w===w); return base ? ba
 const ACTS = {};
 function makeRound(id, n){
   const R = { id, n, results:[], stage:$('#stage'), demo:!S.demoSeen[id],
-    add(res, key){ R.results.push(res); if(key) itemStat(key, res.first); setDots(R.n, R.results.length); },
+    add(res, key){ R.results.push(res); if(key) itemStat(key, res.first); setDots(R.n, R.results.length+R.skipped); },
+    skipped:0, skip(){ R.skipped++; setDots(R.n, R.results.length+R.skipped); },   // the iPad could not listen, so it doesn't count for or against her
     setN(n){ R.n=n; setDots(n, R.results.length); } };
   setDots(n, 0);
   return R;
@@ -1187,14 +1195,16 @@ function drumItem(c, R, w, lvl, demo){
     const n = w.syl.length;
     R.stage.innerHTML = `<div class="row"><div class="card big">${w.e}</div></div><div class="beats" id="beats"></div><button class="drum" id="drum" aria-label="drum">🥁</button>`;
     const drum = $('#drum'), beats = $('#beats');
-    let count=0, misses=0, hand=false, revealed=false, busy=true, evalT=null, idle=[];
+    let count=0, misses=0, hand=false, revealed=false, busy=true, ready=false, evalT=null, idle=[];
+    const yourTurn=()=>{ ready=true; drum.style.opacity=''; };
     const flower = ()=>beats.insertAdjacentHTML('beforeend', `<span>${rnd(['🌼','🌸','🌷','🌻','🌺'])}</span>`);
     const model = async (withHand)=>{
       beats.innerHTML='';
       for(const s of w.syl){ if(withHand){ pointAt(drum); } SFX.drum(); flower(); drum.classList.add('pop'); await c.say([{t:s, r:0.8}]); drum.classList.remove('pop'); await c.wait(300); }
       hideHand();
     };
-    const prompt = lvl===1 ? [`Listen: ${w.w}.`, ...w.syl.map(s=>({t:s,r:0.75})), `Now you tap the drum for each part of ${w.w}!`]
+    const prompt = lvl===1 ? (n===1 ? [`Listen: ${w.w}.`, {t:w.w,r:0.75}, `${w.w}. Just one tap! Now you!`]
+                     : [`Listen: ${w.w}.`, ...w.syl.flatMap(s=>[{t:s,r:0.7},{pause:250}]), `Now you tap the drum for each part of ${w.w}!`])
                  : lvl===2 ? [`Tap the drum for each part of the word.`, {t:w.w, r:0.7}]
                  : [`How many parts? Tap the drum: ${w.w}.`];
     const clearIdle=()=>{ idle.forEach(id=>c.clear(id)); idle=[]; };
@@ -1223,10 +1233,11 @@ function drumItem(c, R, w, lvl, demo){
       }catch(e){}
     };
     drum.onclick = ()=>{
-      if(busy || !guard(180)) return;
+      if(busy || !guard(lvl===1?320:200)) return;
+      if(!ready){ SFX.drum(); drum.classList.remove('pop'); void drum.offsetWidth; drum.classList.add('pop'); return; }   // tapping along while Bunny talks is fine and doesn't count
       hush(); hideHand(); clearIdle(); c.clear(evalT);
       count++; SFX.drum(); flower(); drum.classList.remove('pop'); void drum.offsetWidth; drum.classList.add('pop');
-      evalT = c.later(evaluate, 1600);
+      evalT = c.later(evaluate, lvl===1?2200:1700);
     };
     c.repeat = ()=>{ hush(); talk(prompt); };
     (async()=>{
@@ -1236,8 +1247,8 @@ function drumItem(c, R, w, lvl, demo){
           await model(true); await c.say([`${n} ${n===1?'tap':'taps'}! Now it's your turn, Priya!`]);
           resolve({demo:true}); return;
         }
-        busy=false;
-        await c.say(prompt);
+        busy=false; drum.style.opacity='.6';
+        await c.say(prompt); yourTurn();
         if(count===0) armIdle();
       }catch(e){}
     })();
@@ -1764,6 +1775,7 @@ ACTS.freeze = { name:'Freeze Dance', e:'🛑', cat:'control',
       <div class="bigsign" id="sign">🎵</div><div class="row">${bunnyHTML('idle')}</div>`;
     const sign=$('#sign'), fl=$('#fl'), bun=$('.bunny');
     let phase='intro', stopTaps=0, saidShh=false;
+    const holdMax=[0,3500,4000,4500][lvl]; if(!S.fzHold) S.fzHold=1800;   // short freezes first; each good one makes the next a little longer
     $$('.dflower').forEach(f=>f.onclick=()=>{
       if(phase==='stop'){ stopTaps++; if(!saidShh){ saidShh=true; talk(['Shh! Freeze like a statue. Wait for green!']); } return; }
       if(phase==='go' && guard(150)){ f.classList.remove('spin'); void f.offsetWidth; f.classList.add('spin'); SFX.tap(); }
@@ -1784,12 +1796,15 @@ ACTS.freeze = { name:'Freeze Dance', e:'🛑', cat:'control',
       phase='go'; sign.textContent='🎵'; playMusic(null, lvl===3?0.2:0.26); fl.classList.add('dancing'); bun.className='bunny dance'+(1+Math.floor(Math.random()*4));
       await c.say([k===0?'Dance! Tap the flowers!':rnd(['Dance, dance!','Wiggle and tap!','Go go go!'])]);
       await c.wait((lvl===3?3000:5000) + Math.random()*(lvl===3?3000:4000));
-      stopMusic(); fl.classList.remove('dancing'); bun.className='bunny'; sign.textContent='🛑'; sign.classList.add('pop');
-      phase='stop'; stopTaps=0; saidShh=false;
+      if(lvl===1){ phase='grace'; talk(['Get ready to freeze!']); for(const t of ['3️⃣','2️⃣','1️⃣']){ sign.textContent=t; SFX.tap(); await c.wait(900); } }
+      stopMusic(); fl.classList.remove('dancing'); bun.className='bunny'; sign.textContent='🛑'; sign.classList.add('pop'); sign.style.transform='scale(1.5)';
+      phase='grace'; stopTaps=0; saidShh=false;
       talk(['Freeze!']);
-      await c.wait([0,3500,4000,4500][lvl]);
+      await c.wait([0,1000,700,500][lvl]); phase='stop';   // a tap already on its way down doesn't count
+      await c.wait(Math.min(S.fzHold,holdMax));
       phase='go'; sign.classList.remove('pop'); sign.textContent='🟢';
-      const held = stopTaps===0;
+      sign.style.transform='';
+      const held = stopTaps===0; S.fzHold=Math.max(1500,Math.min(4500,S.fzHold+(held?400:-400))); save();
       R.add({first:held, misses:held?0:1, hand:false, revealed:false}, 'freeze:hold');
       await c.say([held ? rnd(['Great freezing, Priya!','You were a perfect statue!','Wow, so still!']) : 'Green! Good waiting. Next time, freeze until green!']);
     }
@@ -1880,7 +1895,7 @@ ACTS.tulips = { name:'Talking Tulips', e:'🌷', cat:'speak',
       tu.classList.remove('bud'); tu.classList.add('open'); SFX.magic(); await c.wait(500);
       const r = await coachWord(c, w, 'Talking Tulips');
       tu.innerHTML = `🌷<span style="font-size:.5em">${w.e}</span>`;
-      R.add({first: r && r.helped==='first go', misses: r ? r.tries : 0, hand:false, revealed:false}, 'say:'+w.w);
+      if(!r || r.helped==='coach off') R.skip(); else R.add({first: r && r.helped==='first go', misses: r ? r.tries : 0, hand:false, revealed:false}, 'say:'+w.w);
       await c.wait(400);
     }
   }};
@@ -2472,11 +2487,12 @@ async function endRound(c, id, R){
   const firsts = res.filter(r=>r.first).length, hands = res.filter(r=>r.hand).length, acc = firsts/n;
   const st = S.stats[id];
   st.rounds++; st.items += res.length; st.first += firsts; st.hand += hands;
-  st.hist.push({d:today(), n:res.length, f:firsts, h:hands, l:R.lvl});
+  if(res.length) st.hist.push({d:today(), n:res.length, f:firsts, h:hands, l:R.lvl});
   if(st.hist.length>400) st.hist.splice(0, st.hist.length-400);
   // adaptive level: up after 3 strong rounds in a row, down after 2 rough rounds in a row
   let levelMsg = null;
-  if(acc>=0.8){ S.rough[id]=0; S.strong[id]++; if(S.strong[id]>=3 && S.levels[id]<3){ S.levels[id]++; S.strong[id]=0; levelMsg='up'; } }
+  if(!res.length){ /* nothing was scored */ }
+  else if(acc>=0.8){ S.rough[id]=0; S.strong[id]++; if(S.strong[id]>=3 && S.levels[id]<3 && (S.upDay||(S.upDay={}))[id]!==today()){ S.upDay[id]=today(); S.levels[id]++; S.strong[id]=0; levelMsg='up'; } }
   else if(acc<0.5){ S.strong[id]=0; S.rough[id]++; if(S.rough[id]>=2 && S.levels[id]>1){ S.levels[id]--; S.rough[id]=0; levelMsg='down'; } }
   else { S.strong[id]=0; S.rough[id]=0; }
   S.lastPlayed[id] = Date.now(); S.roundsTotal++; S.sinceBreath++;
@@ -3033,7 +3049,7 @@ function gardenReport(){
   const ds=[]; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const k=dayStr(d); ds.push(`${k.slice(5)}: ${Math.round((S.days[k]||0)/60)} min`); }
   L.push('Active play, last 7 days: '+ds.join(', '), `Streak: ${S.streak} days. Seeds: ${S.seeds}. Rounds in all: ${S.roundsTotal}.`,'','Activities (level, rounds, right on the first try, last 5 rounds):');
   ACT_IDS.forEach(id=>{ const s=S.stats[id], h=s.hist.slice(-5), n=h.reduce((t,x)=>t+x.n,0), f=h.reduce((t,x)=>t+x.f,0);
-    L.push(s.rounds?`- ${ACTS[id].name}: level ${S.levels[id]}, ${s.rounds} rounds, ${s.first} of ${s.items} (${pc(s.first,s.items)}), last 5 rounds ${pc(f,n)}, pointing hand on ${s.hand}`:`- ${ACTS[id].name}: not played yet`); });
+    L.push(id==='tulips'&&s.rounds&&!s.items?`- ${ACTS[id].name}: level ${S.levels[id]}, ${s.rounds} rounds, not scored (the iPad could not listen)`:s.rounds?`- ${ACTS[id].name}: level ${S.levels[id]}, ${s.rounds} rounds, ${s.first} of ${s.items} (${pc(s.first,s.items)}), last 5 rounds ${pc(f,n)}, pointing hand on ${s.hand}`:`- ${ACTS[id].name}: not played yet`); });
   const kn=[],lr=[]; LETTERS.forEach(x=>{ const u=S.items['letter:'+x.ch], l=S.items['letter:'+x.ch.toLowerCase()], k=y=>y&&y.first>=2&&y.first/y.seen>=0.75, m=y=>y&&y.first>=1; if(k(u)||k(l)) kn.push(x.ch); else if(m(u)||m(l)) lr.push(x.ch); });
   const sn=sndState().intro;
   L.push('',`Letters she knows: ${kn.join(', ')||'none yet'}. Getting there: ${lr.join(', ')||'none'}.`,
@@ -3045,6 +3061,7 @@ function gardenReport(){
   return L.join('\n');
 }
 window.REPORT_SYNC={app:'garden',report:gardenReport};
+window.APP_BUILD={v:'2026-12-22f',idle:()=>SCREEN==='start'};
 window.PG = { CLIPS, saveClip, sndState, newSoundDue, get S(){ return S; }, set S(v){ S=v; }, go, ACTS, ERRORS, Coach, judge, coachWord, newCtx, wordInfo, coachLogText, openGate, save, load, fresh, today, isLocked, goalMet, get SCREEN(){ return SCREEN; }, get CTX(){ return CTX; } };
 go('start');
 </script>

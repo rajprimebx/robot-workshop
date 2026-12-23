@@ -34,6 +34,14 @@ document.addEventListener('visibilitychange',function(){
 });
 function daily(){ if(clean(get(UK)) && st().day!==day()) send(true); }
 setTimeout(daily,4000);
+/* newer version on the site? refresh, but only on the start page (Ajay's two apps have their own copy of this) */
+async function fresh(){ var A=window.APP_BUILD; if(!A) return; try{
+  var v=(await (await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
+  if(!/^[0-9a-z-]{8,20}$/.test(v)||v===A.v||sessionStorage.getItem('upd')===v) return;
+  await (await fetch(location.href.split('#')[0],{cache:'reload'})).text();
+  if(A.idle()){ sessionStorage.setItem('upd',v); location.reload(); }
+}catch(e){} }
+fresh(); document.addEventListener('visibilitychange',function(){ if(!document.hidden) fresh(); });
 /* ---- grown-ups panel ---- */
 function draw(){
   var h=document.getElementById('rsync'); if(!h) return;

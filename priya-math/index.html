@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src https://script.google.com https://script.googleusercontent.com; media-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -262,6 +262,7 @@ function load(){
  if (!s || s.v !== 1) return f;
  for (var k in f){ if (s[k] == null) s[k] = f[k]; }
  GAME_ORDER.forEach(function(g){ if (!s.lv[g]) s.lv[g] = 1; if (s.demo[g] == null) s.demo[g] = 0; if (!s.st[g]) s.st[g] = f.st[g]; });
+ if (!s.fix22){ s.fix22 = true; if (s.rounds >= 10) ['countTrain', 'helpingHands'].forEach(function(g){ if (s.unlocked.indexOf(g) < 0) s.unlocked.push(g); }); } /* Dec 22 2026: she is ready for these */
  for (var k2 in f.set){ if (s.set[k2] == null) s.set[k2] = f.set[k2]; }
  return s;
 }
@@ -1519,9 +1520,10 @@ async function endRound(c, g, L, first, nq){
  nq = nq || 5;
  var st = S.st[g]; st.rounds++; S.rounds++; D().rounds++; S.last[g] = dayKey(); S.sinceUnlock++;
  var change = 0;
- /* up: all but one right on the first try. down: only after two low rounds in a row, so one tired day doesn't knock her back */
+ /* up: two strong rounds in a row (all but one right on the first try), or one perfect round on levels 1 and 2; at most one level a day in each game. down: only after two low rounds in a row, so one tired day doesn't knock her back */
  var low = first <= nq - 3;
- if (first >= nq - 1 && L < 5){ S.lv[g] = L + 1; change = 1; S.low[g] = 0; }
+ S.hi = S.hi || {}; S.upDay = S.upDay || {}; S.hi[g] = first >= nq - 1 ? (S.hi[g] || 0) + 1 : 0;
+ if (L < 5 && S.upDay[g] !== dayKey() && (S.hi[g] >= 2 || (L <= 2 && first >= nq))){ S.lv[g] = L + 1; change = 1; S.low[g] = 0; S.hi[g] = 0; S.upDay[g] = dayKey(); }
  else if (low){ S.low[g] = (S.low[g] || 0) + 1; if (S.low[g] >= 2 && L > 1){ S.lv[g] = L - 1; change = -1; S.low[g] = 0; } }
  else S.low[g] = 0;
  if (change){ S.log.push({ t: Date.now(), g: g, from: L, to: S.lv[g], why: first + ' of ' + nq + ' right on the first try' + (change < 0 ? ' (second low round in a row)' : '') }); if (S.log.length > 120) S.log.shift(); }
@@ -1562,7 +1564,7 @@ function suggestGame(){
 var picked = null, pickedAt = 0, greetedDay = null;
 /* Dec 21 2026: guided Play. One tap plays 3 short games in a row (2 while only 2 are open): the suggested game first,
    then the open games she has played least recently. Bear moves on by himself between games. */
-var GUIDE = null;
+var PLAYRUN = null;
 function planGuide(){
  var first = suggestGame().g, rest = S.unlocked.filter(function(g){ return g !== first && GAMES[g]; });
  rest.sort(function(a, b){ var la = S.last[a] || '', lb = S.last[b] || ''; if (la !== lb) return la < lb ? -1 : 1; return S.st[a].rounds - S.st[b].rounds; });
@@ -1570,12 +1572,12 @@ function planGuide(){
 }
 function startGuided(){
  if (timerFull() || (D().closed && !D().reopen)){ route(); return; }
- greetedDay = dayKey(); GUIDE = { list: planGuide(), i: 0 }; SND.pop(); runRound(GUIDE.list[0]);
+ greetedDay = dayKey(); PLAYRUN = { list: planGuide(), i: 0 }; SND.pop(); runRound(PLAYRUN.list[0]);
 }
 function renderSteps(){
  var box = $('steps'); if (!box) return; box.innerHTML = '';
- var list = GUIDE ? GUIDE.list : planGuide();
- list.forEach(function(g, i){ box.appendChild(el('span', 'emo' + (GUIDE && i < GUIDE.i ? ' done' : ''), GAMES[g].icon)); });
+ var list = PLAYRUN ? PLAYRUN.list : planGuide();
+ list.forEach(function(g, i){ box.appendChild(el('span', 'emo' + (PLAYRUN && i < PLAYRUN.i ? ' done' : ''), GAMES[g].icon)); });
 }
 function showAll(on){ var h = $('home'); h.classList.toggle('showall', !!on); if (on) fitTiles($('shop')); }
 /* 14 games + the display case must all fit on one screen (no scrolling for a 3-year-old): shrink tiles until they fit */
@@ -1587,10 +1589,10 @@ function fitTiles(shop){
 }
 window.addEventListener('resize', function(){ if (cur.screen === 'home') fitTiles($('shop')); });
 function goHome(afterRound){
- if (timerFull()){ GUIDE = null; if (!D().story) goStoryOffer(); else showClosed(); return; }
- if (D().closed && !D().reopen){ GUIDE = null; showClosed(); return; }
- if (afterRound && GUIDE && GUIDE.i < GUIDE.list.length - 1){ GUIDE.i++; runRound(GUIDE.list[GUIDE.i]); return; }
- var finished = afterRound && GUIDE ? GUIDE.list.length : 0; GUIDE = null;
+ if (timerFull()){ PLAYRUN = null; if (!D().story) goStoryOffer(); else showClosed(); return; }
+ if (D().closed && !D().reopen){ PLAYRUN = null; showClosed(); return; }
+ if (afterRound && PLAYRUN && PLAYRUN.i < PLAYRUN.list.length - 1){ PLAYRUN.i++; runRound(PLAYRUN.list[PLAYRUN.i]); return; }
+ var finished = afterRound && PLAYRUN ? PLAYRUN.list.length : 0; PLAYRUN = null;
  killCtx(); showScreen('home'); showAll(false); renderHome();
  var msg;
  if (greetedDay !== dayKey() && !afterRound){ greetedDay = dayKey(); msg = ['Hi Priya! Welcome to the bakery.', 'Tap the big Play button!']; }
@@ -1618,7 +1620,7 @@ function renderHome(){
 function tapTile(g, t, un){
  if (!un){ SND.soft(); talk(['Not yet! Keep playing to open it.']); return; }
  var now = Date.now();
- if (picked === g && now - pickedAt < 9000){ SND.pop(); GUIDE = null; runRound(g); return; }
+ if (picked === g && now - pickedAt < 9000){ SND.pop(); PLAYRUN = null; runRound(g); return; }
  picked = g; pickedAt = now;
  Array.prototype.forEach.call(document.querySelectorAll('.tile.picked'), function(x){ x.classList.remove('picked'); });
  t.classList.add('picked'); SND.pop();
@@ -1744,7 +1746,7 @@ var lastDay = dayKey();
 setInterval(function(){ if (dayKey() !== lastDay){ lastDay = dayKey(); if (cur.screen === 'closed' || cur.screen === 'storyOffer' || cur.screen === 'home') route(); } }, 60000);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && dayKey() !== lastDay){ lastDay = dayKey(); route(); } });
 
-onTap($('homeBtn'), function(){ SND.pop(); if (cur.screen === 'case' || cur.screen === 'game'){ GUIDE = null; goHome(false); } });
+onTap($('homeBtn'), function(){ SND.pop(); if (cur.screen === 'case' || cur.screen === 'game'){ PLAYRUN = null; goHome(false); } });
 onTap($('guideBtn'), function(){ unlockAudio(); startGuided(); });
 onTap($('allBtn'), function(){ SND.pop(); var on = !$('home').classList.contains('showall'); showAll(on); var m = on ? ['Pick a game!'] : ['Tap the big Play button!']; cur.prompt = m; talk(m); });
 onTap($('bear'), function(){ if (cur.prompt) talk(cur.prompt); else talk(['Hi Priya!']); });
@@ -1890,7 +1892,7 @@ function renderGrown(){
  cr.appendChild(cp);
  var rsy = el('div'); rsy.id = 'rsync'; body.appendChild(rsy);
  body.appendChild(el('h2', '', 'Built in from the research'));
- body.appendChild(el('p', '', 'Bear shows each new level first. A round is 5 questions; when one she missed is due, it comes back as one of the 5, on a growing gap (spaced review). She moves up a level after a strong round, and down only after two low rounds in a row. Praise is about effort and care, never "smart." The number path has her count on from her square. The day ends with a counting story she reads along with, then "go show Mom or Dad," then the bakery closes.'));
+ body.appendChild(el('p', '', 'Bear shows each new level first. A round is 5 questions; when one she missed is due, it comes back as one of the 5, on a growing gap (spaced review). She moves up a level after two strong rounds in a row (or one perfect round on levels 1 and 2), at most one level a day in each game, and down only after two low rounds in a row. Praise is about effort and care, never "smart." The number path has her count on from her square. The day ends with a counting story she reads along with, then "go show Mom or Dad," then the bakery closes.'));
  body.appendChild(el('h2', '', 'Math at home: a short guide'));
  var ul = el('ul'); body.appendChild(ul);
  GUIDE.forEach(function(x){ ul.appendChild(el('li', '', '<b>' + x[0] + '</b> ' + x[1])); });
@@ -1966,7 +1968,7 @@ onTap($('playBtn'), function(){
  if (wantMic) getMic().catch(function(){}); // the iPad asks for the mic now, from this tap, not in the middle of a game
  route(); starting = false;
  if (cur.screen !== 'home') return;
- if (check) earsCheck().then(function(){ if (cur.screen === 'home' && !cur.ctx && !GUIDE) startGuided(); });
+ if (check) earsCheck().then(function(){ if (cur.screen === 'home' && !cur.ctx && !PLAYRUN) startGuided(); });
  else startGuided();
 });
 async function earsCheck(){
@@ -1982,6 +1984,7 @@ async function earsCheck(){
 }
 showStart();
 window.REPORT_SYNC = { app: 'bakery', report: buildReport };
+window.APP_BUILD = { v: '2026-12-22f', idle: function(){ return cur.screen === 'start'; } };
 window.__NB = { earsCheck: earsCheck, showStart: showStart, seedRand: seedRand, unseed: unseed, listenForVoice: listenForVoice, newCtx: newCtx, S: function(){ return S; }, setS: function(x){ S = x; save(); }, GAMES: GAMES, cur: cur, runRound: runRound, goHome: goHome, route: route, D: D, save: save, openGate: openGate, openGrown: openGrown, buildReport: buildReport, killCtx: killCtx, goStoryOffer: goStoryOffer, runStory: runStory };
 </script>
 <script src="../sync.js"></script>
