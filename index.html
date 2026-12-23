@@ -1441,10 +1441,12 @@ function startMission(id){
   const m=MBYID[id]; const level=S.levels[id]||1;
   // A new level starts with two warm-up rounds from the level he already knows, until he finishes one mission there.
   // Also after 4+ days away from a mission, or when he has been on one level for 5 missions without moving.
-  const pc0=(S.pace||{})[id]||{}, away=pc0.t && Date.now()-pc0.t>=4*864e5, stuck=(pc0.n||0)>=5;
-  const easy=level>1 && id!=='books' && (!!(S.ramp||{})[id]||!!away||(stuck&&level<3)||(stuck&&pc0.r>0)); const low=easy?BUILDERS[id].deck(level-1).slice(0,2):[];
-  G={id,m,level,easy,lvls:[0,1,2,3,4,5].map(i=>easy&&i<2?level-1:level),round:0,firsts:0,earned:0,deck:BUILDERS[id].deck(level),prompt:null,ctx:{}};
-  if(easy) G.deck=low.concat(G.deck.slice(2));
+  const pc0=(S.pace||{})[id]||{}, away=pc0.t && Date.now()-pc0.t>=4*864e5, stuck=(pc0.n||0)>=5&&pc0.n%5===0;
+  const easy=level>1 && id!=='books' && (!!(S.ramp||{})[id]||!!away||(stuck&&level<3)||(stuck&&pc0.r>0));
+  // New level: mission 1 is 4 easier + 2 new, mission 2 is 2 easier + 4 new, then all new. Away or stuck: 2 easier.
+  const warm=!easy?[]:(S.ramp||{})[id]===2?[0,1,3,5]:[0,3]; const low=easy?BUILDERS[id].deck(level-1):[];
+  G={id,m,level,easy,fn:0,lvls:[0,1,2,3,4,5].map(i=>warm.includes(i)?level-1:level),round:0,firsts:0,earned:0,deck:BUILDERS[id].deck(level),prompt:null,ctx:{}};
+  warm.forEach((i,k)=>{ G.deck[i]=low[k]; });
   SCREEN='play';
   const app=$('#app');
   app.innerHTML=`<div class="bar"><button class="btn small" id="homeb" aria-label="Back to workshop">🏠</button><h2>${m.ic} ${m.name}</h2><span class="lvtag">Level ${level}</span><div class="dots" id="dots">${'<span class="dot"></span>'.repeat(6)}</div></div>
@@ -1486,7 +1488,7 @@ function nextRound(){
   const dots=document.querySelectorAll('#dots .dot');
   dots.forEach((d,i)=>{ d.className='dot'+(i<G.round-1?' on':'')+(i===G.round-1?' cur':''); });
   BUILDERS[G.id].round(G.deck[G.round-1], G.lvls[G.round-1], G.round);
-  if(G.round===1 && G.easy) toast('🌤️ Two easy ones first, to warm up!');
+  if(G.round===1 && G.easy) toast('🌤️ Some easy ones are mixed in to warm up!');
 }
 // A step was right.
 function stepGood(){ G.stepMiss=0; recFirst(); }
@@ -1508,7 +1510,7 @@ function roundDone(sayList, opts){
   G.locked=true;
   const gain = opts.gain!=null ? opts.gain : (G.revealed?0:(G.tries===0?2:1));
   const first = opts.first!=null ? opts.first : (!G.revealed && G.tries===0);
-  if(first) G.firsts++;
+  if(first){ G.firsts++; if(G.lvls[G.round-1]===G.level) G.fn=(G.fn||0)+1; }
   G.earned+=gain; S.gears+=gain;
   const st=S.stats[G.id]; st.rounds++; if(first) st.first++; if(G.revealed) st.shown++;
   if(G.rec&&!G.rec.done){ const r=G.rec; r.done=1; recFirst(); r.ms=Date.now()-r.t; r.tr=G.tries; r.r=G.revealed?'x':(first?'f':'s'); delete r.done; S.log.push(r); G.lastRec=r; if(S.log.length>4000) S.log.splice(0,S.log.length-4000); G.rec=null; }
@@ -1529,25 +1531,27 @@ function finish(){
   pendingStory=false;
   const id=G.id, f=G.firsts, lv=S.levels[id];
   let change='', say='';
-  // Pace (Dec 22 2026): up only after 2 strong missions in a row (5+ of 6), at most one level a day in each mission;
-  // down only after 2 hard ones in a row (3 or fewer). One lucky or tired round never moves him.
-  S.pace=S.pace||{}; const pc=S.pace[id]=S.pace[id]||{s:0,r:0,d:''};
-  pc.t=Date.now(); pc.n=(pc.n||0)+1;
-  const grace=!!(S.ramp||{})[id];   // the first mission at a new level never counts as a hard one
-  pc.s=f>=5?pc.s+1:0; pc.r=f<=3&&!grace?pc.r+1:0;
-  const weak=id==='match'?weakPos(lv):null;   // Sound Match: every sound place at this level has to be solid before moving up
-  const goUp=id==='books' ? f>=5 : pc.s>=2 && pc.d!==dayKey() && !weak, goDown=lv>1 && pc.r>=2;
+  // Pace (Dec 22 2026, after the Gemini and Grok reviews and a simulation). Only questions at his real level are scored; warm-ups are not.
+  // Up: 2 strong missions (5+ of 6) on 2 different days, with no hard one between. Down: 2 hard ones in a row (a third right or less), and quietly.
+  S.pace=S.pace||{}; const pc=S.pace[id]=S.pace[id]||{}; const qn=G.lvls.filter(x=>x===lv).length, qf=G.fn||0, scored=id==='books'||qn>=4;
+  pc.t=Date.now(); pc.n=(pc.n||0)+1; if(!Array.isArray(pc.sd)) pc.sd=[];
+  const strong=scored&&qf/qn>=0.8, hard=scored&&!G.easy&&qf/qn<=0.34;
+  if(strong){ pc.s=(pc.s||0)+1; if(!pc.sd.includes(dayKey())) pc.sd.push(dayKey()); }
+  if(hard){ pc.r=(pc.r||0)+1; pc.s=0; pc.sd=[]; } else if(scored) pc.r=0;
+  const weak=weakPart(id,lv);   // Sound Match and Code Reader: each kind of question has to be solid before moving up
+  const goUp=id==='books' ? f>=5 : pc.s>=2 && pc.sd.length>=2 && !weak, goDown=lv>1 && pc.r>=2;
+  if(goUp||goDown){ pc.s=0; pc.r=0; pc.sd=[]; }
   if((goUp&&lv<3)||goDown) pc.n=0;
   if(goUp && lv<3){ pc.d=dayKey(); } if(goUp||goDown){ pc.s=0; pc.r=0; }
   const unread = id==='books' ? BOOKS.filter(b=>b.lv===lv && !(S.books||{})[b.id]).length : 0;
   if(f>=5 && lv<3 && unread){ change=`Great reading! Read ${unread} more Level ${lv} book${unread>1?'s':''} to unlock Level ${lv+1}.`; say=`Great reading! Read the other level ${lv} books to unlock level ${lv+1}.`; }
-  else if(f>=5 && lv<3 && !goUp){ change=weak&&S.pace[id].s>=2?`Strong work! A little more practice with ${{first:'beginning',middle:'middle',last:'ending'}[weak]} sounds, then Level ${lv+1}.`:S.pace[id].s>=2?`Strong work! Level ${lv+1} is coming up on another day.`:`Great round! One more like that to reach Level ${lv+1}.`; say=S.pace[id].s>=2?'Strong work!':'Great round! One more like that to level up!'; }
-  else if(f>=5 && lv<3){ S.levels[id]=lv+1; change=`⬆️ Level up! Next time: Level ${lv+1}.`; say=`Level up! Next time you will play level ${lv+1}.`; }
-  else if(goDown){ S.levels[id]=lv-1; change=`Next time we'll warm up at Level ${lv-1}.`; say=`Next time we will warm up at level ${lv-1}.`; }
+  else if(strong && lv<3 && !goUp){ const d=pc.sd.length>=2&&weak; change=d?`Strong work! A little more practice with ${weak}, then Level ${lv+1}.`:`Strong work! One more strong mission on another day opens Level ${lv+1}.`; say=d?`Strong work! Let's keep practicing ${weak}.`:'Strong work! Do that again another day to level up!'; }
+  else if(goUp && lv<3){ S.levels[id]=lv+1; change=`⬆️ Level up! Next time: Level ${lv+1}.`; say=`Level up! Next time you will play level ${lv+1}.`; }
+  else if(goDown){ S.levels[id]=lv-1; change='Keep building those skills!'; say='Keep building!'; }   // no 'level down' message
   else if(f>=5){ change='You are a top-level builder!'; say='You are a top level builder!'; }
   else { change='Keep building those skills!'; say='Keep building!'; }
   if(S.levels[id]!==lv){ S.lvlog.push({t:Date.now(),m:id,a:lv,b:S.levels[id],f}); if(S.lvlog.length>300) S.lvlog.shift(); }
-  S.ramp=S.ramp||{}; if(S.levels[id]>lv) S.ramp[id]=1; else delete S.ramp[id];
+  S.ramp=S.ramp||{}; if(S.levels[id]>lv) S.ramp[id]=2; else if(S.ramp[id]>1) S.ramp[id]--; else delete S.ramp[id];
   S.stats[id].missions=(S.stats[id].missions||0)+1;
   let launchNow=false;
   if(id==='books' && launchNeeded()){ S.launched=true; launchNow=true; say+= (!S.timerMin||fuelFull()||storyNeeded())?' Your robot is ready for launch!':' Launch story done! Now fill the green fuel bar so your robot can fly!'; }
@@ -1650,6 +1654,14 @@ function makeMatch(pos,lv){
 const POSAT={1:['first'],2:['first','last'],3:['first','last','middle']};
 function posAcc(p){ const R=(S.log||[]).filter(r=>r.m==='match'&&r.x&&r.x.p===p).slice(-10); return {n:R.length,a:R.length?R.filter(r=>r.r==='f').length/R.length:null}; }
 function weakPos(lv){ return POSAT[lv].map(p=>({p,...posAcc(p)})).filter(o=>o.n<4||o.a<0.7).sort((a,b)=>(a.a||0)-(b.a||0)).map(o=>o.p)[0]||null; }
+const PARTNAME={first:'beginning sounds',middle:'middle sounds',last:'ending sounds',real:'real words',alien:'alien words'};
+function weakPart(id,lv){
+  if(id==='match'){ const p=weakPos(lv); return p?PARTNAME[p]:null; }
+  if(id!=='code') return null;
+  for(const [k,al] of [['alien',1],['real',0]]){ if(!CODE_OK[lv].some(it=>isAlienMark(it[0])===!!al)) continue;
+    const R=(S.log||[]).filter(r=>r.m==='code'&&r.x&&(r.x.al||0)===al&&r.lv>=lv).slice(-10); if(R.length<4||R.filter(r=>r.r==='f').length/R.length<0.7) return PARTNAME[k]; }
+  return null;
+}
 BUILDERS.match = {
   deck(lv){
     const seenLast=(S.log||[]).some(r=>r.m==='match'&&r.x&&r.x.p==='last');   // even back at Level 1, ending sounds stay in the mix
@@ -2323,7 +2335,7 @@ function grownups(){
    </div>
    <div class="panel"><h3>Levels</h3>
     ${MISSIONS.map(m=>`<div class="setting"><label>${m.ic} ${m.name}</label><div class="lvpick">${[1,2,3].map(l=>`<button class="btn small ${S.levels[m.id]===l?'on':''}" data-lv="${m.id}:${l}">${l}</button>`).join('')}</div></div>`).join('')}
-    <p class="hint">Levels change on their own. Up: 5 or 6 of 6 right on the first try, two missions in a row, at most one level a day. Down: 3 or fewer, two missions in a row. A new level starts with two easier rounds.</p>
+    <p class="hint">Levels change on their own. Up: 5 or 6 of 6 right on the first try, on 2 different days. Down (quietly): 2 or fewer, two missions in a row. A new level starts with easier questions mixed in, and those are not scored.</p>
    </div>
    <div class="panel"><h3>Progress</h3>
     <div class="scroll"><table><thead><tr><th>Mission</th><th class="n">Level</th><th class="n">Rounds</th><th class="n">First try</th><th class="n">Answer shown</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -2377,7 +2389,7 @@ load();
 openGame();
 /* Self-update: iPads keep an old copy of the page for up to 10 minutes. On opening (and waking), ask the site for the current version;
    if this copy is older, fetch the new one and reload, but never in the middle of play. Saved progress is not touched. */
-const BUILD='2026-12-22g';
+const BUILD='2026-12-22h';
 async function checkUpdate(){ try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
   if(!v||v.length>30||v===BUILD||sessionStorage.getItem('upd')===v) return;

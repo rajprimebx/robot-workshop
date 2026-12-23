@@ -688,7 +688,7 @@ function startRound(room,mix){const st=roomStat(room);RS={room,mix:!!mix,i:0,res
  const rooms=LR.filter(r=>S.rooms[r].rounds>0);
  const seen=new Set();
  /* one easier problem first: at a new level, after 4+ days away, or after 5 rounds without moving */
- const rm=mix?null:S.rooms[room],soft=!!rm&&rm.lvl>1&&(rm.ramp||(rm.lastT&&NOW()-rm.lastT>=4*864e5)||(rm.flat||0)>=5);
+ const rm=mix?null:S.rooms[room],soft=!!rm&&rm.lvl>1&&(rm.ramp||(rm.lastT&&NOW()-rm.lastT>=4*864e5)||((rm.flat||0)>=5&&rm.flat%5===0));RS.soft=soft;
  for(let k=0;k<4;k++){let p;for(let t=0;t<20;t++){if(mix){const r=pick(rooms),l=Math.max(1,S.rooms[r].lvl-1);p=gen(r,l);}else p=gen(room,S.rooms[room].lvl-(soft&&k===0?1:0));if(!seen.has(p.key))break;}seen.add(p.key);RS.probs.push(p);}
  /* spaced review: bring back a missed problem from an earlier day */
  const due=shuffle(dueRev(mix?null:room)).slice(0,mix?2:1);due.forEach((d,j)=>{const p=JSON.parse(JSON.stringify(d.p));p._rev=d.id;RS.probs[mix?1+j*2:2]=p;});
@@ -948,9 +948,16 @@ async function listen(end,isFin){try{const stream=await navigator.mediaDevices.g
 async function endRound(){const st=roomStat(RS.room),ft=RS.ftCount;
  busy=true;SCREEN='roundend';
  st.rounds++;let lvMsg='';
- if(!RS.mix){const r=S.rooms[RS.room];if(ft>=3){r.strong++;r.rough=0;}else{r.rough=r.ramp?0:r.rough+1;r.strong=0;}r.ramp=0;r.lastT=NOW();r.flat=(r.flat||0)+1;const was=r.lvl;
-  /* pace: 2 strong rounds up, at most one level a day in each room; 2 hard rounds (half or fewer) down */if(r.strong>=2&&r.lvl<5&&r.upDay!==today()){r.upDay=today();r.lvl++;r.strong=0;r.rough=0;lvMsg=`Level up! ${ROOMS[RS.room].n} is now level ${r.lvl}.`;if(RS.room==='drop'&&r.lvl>=3)S.rush.unlocked=true;}
-  else if(r.rough>=2&&r.lvl>1){r.lvl--;r.strong=0;r.rough=0;lvMsg=`Let's practice level ${r.lvl} for a while. It will make you even stronger.`;}if(r.lvl!==was)r.flat=0;if(r.lvl>was)r.ramp=1;}
+ if(!RS.mix){const r=S.rooms[RS.room],was=r.lvl;
+  /* pace (Dec 22 2026, after review and simulation). Strong = 3+ of 4, middle = 2, hard = 0-1.
+     Up: 2 strong rounds on 2 different days, 7+ of those 8 right, no hard round between. Down: 2 hard rounds in a row, quietly. First round at a new level never counts as hard. */
+  if(!Array.isArray(r.sd))r.sd=[];const soft=r.ramp;r.ramp=0;r.lastT=NOW();r.flat=(r.flat||0)+1;
+  if(ft>=3){if(!RS.soft)r.sd=r.sd.concat([[today(),ft]]).slice(-6);r.rough=0;}else if(ft<=1&&!soft){r.rough++;r.sd=[];}else r.rough=0;
+  const last=r.sd[r.sd.length-1],ok=ft>=3&&!RS.soft&&r.sd.some(x=>x[0]!==last[0]&&x[1]+last[1]>=7);r.strong=r.sd.length;
+  if(ok&&r.lvl<5){r.lvl++;r.sd=[];r.strong=0;r.rough=0;lvMsg=`Level up! ${ROOMS[RS.room].n} is now level ${r.lvl}.`;if(RS.room==='drop'&&r.lvl>=3)S.rush.unlocked=true;}
+  else if(ok){r.sd=[];}
+  else if(r.rough>=2&&r.lvl>1){r.lvl--;r.sd=[];r.strong=0;r.rough=0;}
+  if(r.lvl!==was)r.flat=0;if(r.lvl>was)r.ramp=1;}
  const coins=5+ft;let idx=POTIONS.findIndex((_,i)=>!S.book[i]);if(idx<0)idx=R(0,POTIONS.length-1);const [nm,c1,c2]=POTIONS[idx];S.book[idx]=(S.book[idx]||0)+1;S.brewed++;save();
  ov(`<h2>Brewing…</h2><div class="brewbox"><div class="swirl" style="background:conic-gradient(${c1},${c2},${c1})"></div><div style="position:absolute;left:0;right:0;bottom:0">${cauldronSVG(true,170)}</div></div><p id="bm">Stir, stir, bubble!</p>`);SFX.bubble();setTimeout(SFX.bubble,700);await sleep(1800);
  const o=document.querySelector('#ov .ovc');if(!o){busy=false;return;}
@@ -1110,7 +1117,7 @@ load();if(S.rooms.drop.lvl>=3)S.rush.unlocked=true;
 if(goalMet()&&grandToday())showClosed();else showStart();
 /* Self-update: iPads keep an old copy of the page for up to 10 minutes. On opening (and waking), ask the site for the current version;
    if this copy is older, fetch the new one and reload, but never in the middle of play. Saved progress is not touched. */
-const BUILD='2026-12-22g';
+const BUILD='2026-12-22h';
 async function checkUpdate(){ try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
   if(!v||v.length>30||v===BUILD||sessionStorage.getItem('upd')===v) return;
@@ -1119,7 +1126,7 @@ async function checkUpdate(){ try{
 }catch(e){} }
 checkUpdate(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpdate(); });
 window.REPORT_SYNC={app:'lab',report};
-window.__PL={BUILD,wake,openMic,showClosed,get S(){return S;},set S(v){S=v;},gen,GEN,LR,ROOMS,evalSide,report,get RS(){return RS;},get SCREEN(){return SCREEN;},setClock(ms){CLOCK_OFFSET=ms;},idle(ms){lastAct=NOW()-ms;},ACT,goalMet,dayNum,strip,showHome};
+window.__PL={BUILD,endRound,wake,openMic,showClosed,get S(){return S;},set S(v){S=v;},gen,GEN,LR,ROOMS,evalSide,report,get RS(){return RS;},get SCREEN(){return SCREEN;},setClock(ms){CLOCK_OFFSET=ms;},idle(ms){lastAct=NOW()-ms;},ACT,goalMet,dayNum,strip,showHome};
 
 </script>
 <script src="../sync.js"></script>

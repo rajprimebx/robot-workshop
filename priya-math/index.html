@@ -1474,6 +1474,7 @@ function recentPct(g){
  var ok = rec.filter(function(x){ return x.r; }).length; return { pct: Math.round(ok / rec.length * 100), n: rec.length };
 }
 var ROUND_PRAISE = ['You finished a round!', 'Round done! You kept going.', 'That was a whole round!', 'You worked hard on that round!'];
+function daysSince(k){ var a = String(k || '2000-01-01').split('-'), t = new Date(); return Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(+a[0], a[1] - 1, +a[2])) / 864e5); }
 async function runRound(g){
  killCtx();
  if (timerFull()){ goStoryOffer(); return; }
@@ -1494,7 +1495,7 @@ async function runRound(g){
   var first = 0;
   /* Spaced review (retrieval practice): up to 2 questions she missed before come back first, after 1, then 2, then 4 more rounds of this game. They don't count toward levels. */
   if (g === 'numberPath') GAMES.numberPath.state = null; /* fresh board after Bear's demo */
-  var due = g === 'numberPath' ? [] : (S.rev[g] || []).filter(function(x){ return x.due <= S.st[g].rounds && !(x.step > 0 && x.day === dayKey()); }).slice(0, 1); /* the first comeback can be the same day; later ones wait for another day */
+  var due = g === 'numberPath' ? [] : (S.rev[g] || []).filter(function(x){ return x.due <= S.st[g].rounds && !(x.step > 0 && daysSince(x.day) < (x.step === 1 ? 1 : 3)); }).slice(0, 1); /* the first comeback can be the same day; then at least 1 day later, then 3 days later */
   for (var v = 0; v < due.length; v++){
    var it = due[v], rv;
    await c.say(["Let's try one from before!"]);
@@ -1507,31 +1508,32 @@ async function runRound(g){
   }
   /* one easier question first: after 4+ days away, or after 5 rounds without moving */
   var ld = S.last[g] ? String(S.last[g]).split('-') : null, gap = ld ? (Date.now() - new Date(+ld[0], ld[1] - 1, +ld[2]).getTime()) / 864e5 : 0;
-  S.flat = S.flat || {}; var soft = L > 1 && g !== 'numberPath' && (gap >= 4 || (S.flat[g] || 0) >= 5);
+  S.flat = S.flat || {}; var soft = L > 1 && !due.length && g !== 'numberPath' && (gap >= 4 || ((S.flat[g] || 0) >= 5 && S.flat[g] % 5 === 0));
   var nq = 5 - due.length; /* a round is always 5 questions: 1 review + 4 new, or 5 new */
   for (var q = 0; q < nq; q++){
    var seed = Math.floor(_rand() * 4294967296), r;
    seedRand(seed); try { r = await G.play(c, soft && q === 0 ? L - 1 : L, false); } finally { unseed(); }
-   record(g, soft && q === 0 ? L - 1 : L, r); if (r) first++;
+   record(g, soft && q === 0 ? L - 1 : L, r); if (r && !(soft && q === 0)) first++; /* the easier one isn't scored */
    if (r === false && g !== 'numberPath'){ var list = S.rev[g] || (S.rev[g] = []); list.push({ seed: seed, L: soft && q === 0 ? L - 1 : L, due: S.st[g].rounds + 1, step: 0 }); if (list.length > 12) list.shift(); }
    renderDots(due.length + q + 1); save();
    await c.wait(700);
   }
-  await endRound(c, g, L, first, nq);
+  await endRound(c, g, L, first, soft ? nq - 1 : nq);
  } catch (e) { if (e !== ABORT) console.error(e); }
 }
 async function endRound(c, g, L, first, nq){
  nq = nq || 5;
  var st = S.st[g]; st.rounds++; S.rounds++; D().rounds++; S.last[g] = dayKey(); S.sinceUnlock++;
  var change = 0;
- /* up: two strong rounds in a row (all but one right on the first try), or one perfect round on levels 1 and 2; at most one level a day in each game. down: only after two low rounds in a row, so one tired day doesn't knock her back */
- var low = first <= nq - 3;
- S.hi = S.hi || {}; S.upDay = S.upDay || {}; S.hi[g] = first >= nq - 1 ? (S.hi[g] || 0) + 1 : 0;
- if (L < 5 && S.upDay[g] !== dayKey() && (S.hi[g] >= 2 || (L <= 2 && first >= nq))){ S.lv[g] = L + 1; change = 1; S.low[g] = 0; S.hi[g] = 0; S.upDay[g] = dayKey(); }
- else if (low){ S.low[g] = (S.low[g] || 0) + 1; if (S.low[g] >= 2 && L > 1){ S.lv[g] = L - 1; change = -1; S.low[g] = 0; } }
- else S.low[g] = 0;
+ /* up: 2 strong rounds (80%+) on 2 different days with no hard round between. down: 2 hard rounds in a row (a third right or less), quietly. Fewer than 4 scored questions: no change. */
+ S.sd = S.sd || {}; if (!S.sd[g]) S.sd[g] = [];
+ var strong = nq >= 4 && first >= nq - 1, low = nq >= 4 && first / nq <= 0.34;
+ if (strong && S.sd[g].indexOf(dayKey()) < 0) S.sd[g].push(dayKey());
+ if (low){ S.low[g] = (S.low[g] || 0) + 1; S.sd[g] = []; } else S.low[g] = 0;
+ if (strong && S.sd[g].length >= 2){ if (L < 5){ S.lv[g] = L + 1; change = 1; } S.sd[g] = []; }
+ else if (S.low[g] >= 2 && L > 1){ S.lv[g] = L - 1; change = -1; S.low[g] = 0; }
  S.flat = S.flat || {}; S.flat[g] = change ? 0 : (S.flat[g] || 0) + 1;
- if (change){ S.log.push({ t: Date.now(), g: g, from: L, to: S.lv[g], why: first + ' of ' + nq + ' right on the first try' + (change < 0 ? ' (second low round in a row)' : '') }); if (S.log.length > 120) S.log.shift(); }
+ if (change){ S.log.push({ t: Date.now(), g: g, from: L, to: S.lv[g], why: first + ' of ' + nq + ' right on the first try' + (change < 0 ? ' (second hard round in a row)' : ', strong on 2 different days') }); if (S.log.length > 120) S.log.shift(); }
  var unlockedNew = null;
  if (S.sinceUnlock >= 2){
   var nx = GAME_ORDER.filter(function(x){ return S.unlocked.indexOf(x) < 0; })[0];
@@ -1897,7 +1899,7 @@ function renderGrown(){
  cr.appendChild(cp);
  var rsy = el('div'); rsy.id = 'rsync'; body.appendChild(rsy);
  body.appendChild(el('h2', '', 'Built in from the research'));
- body.appendChild(el('p', '', 'Bear shows each new level first. A round is 5 questions; when one she missed is due, it comes back as one of the 5, on a growing gap (spaced review). She moves up a level after two strong rounds in a row (or one perfect round on levels 1 and 2), at most one level a day in each game, and down only after two low rounds in a row. Praise is about effort and care, never "smart." The number path has her count on from her square. The day ends with a counting story she reads along with, then "go show Mom or Dad," then the bakery closes.'));
+ body.appendChild(el('p', '', 'Bear shows each new level first. A round is 5 questions; when one she missed is due, it comes back as one of the 5, on a growing gap (spaced review). She moves up a level after strong rounds on two different days, and down only after two hard rounds in a row. Praise is about effort and care, never "smart." The number path has her count on from her square. The day ends with a counting story she reads along with, then "go show Mom or Dad," then the bakery closes.'));
  body.appendChild(el('h2', '', 'Math at home: a short guide'));
  var ul = el('ul'); body.appendChild(ul);
  GUIDE.forEach(function(x){ ul.appendChild(el('li', '', '<b>' + x[0] + '</b> ' + x[1])); });
@@ -1989,7 +1991,7 @@ async function earsCheck(){
 }
 showStart();
 window.REPORT_SYNC = { app: 'bakery', report: buildReport };
-window.APP_BUILD = { v: '2026-12-22g', idle: function(){ return cur.screen === 'start'; } };
+window.APP_BUILD = { v: '2026-12-22h', idle: function(){ return cur.screen === 'start'; } };
 window.__NB = { earsCheck: earsCheck, showStart: showStart, seedRand: seedRand, unseed: unseed, listenForVoice: listenForVoice, newCtx: newCtx, S: function(){ return S; }, setS: function(x){ S = x; save(); }, GAMES: GAMES, cur: cur, runRound: runRound, goHome: goHome, route: route, D: D, save: save, openGate: openGate, openGrown: openGrown, buildReport: buildReport, killCtx: killCtx, goStoryOffer: goStoryOffer, runStory: runStory };
 </script>
 <script src="../sync.js"></script>

@@ -2494,9 +2494,15 @@ async function endRound(c, id, R){
   // adaptive level: up after 3 strong rounds in a row, down after 2 rough rounds in a row
   let levelMsg = null;
   if(!res.length || R.lvl!==S.levels[id]){ /* nothing was scored, or a welcome-back round */ }
-  else if(acc>=0.8){ S.rough[id]=0; S.strong[id]++; if(S.strong[id]>=3 && S.levels[id]<3 && (S.upDay||(S.upDay={}))[id]!==today()){ S.upDay[id]=today(); S.levels[id]++; S.strong[id]=0; levelMsg='up'; } }
-  else if(acc<0.5){ S.strong[id]=0; S.rough[id]++; if(S.rough[id]>=2 && S.levels[id]>1){ S.levels[id]--; S.rough[id]=0; levelMsg='down'; } }
-  else { S.strong[id]=0; S.rough[id]=0; }
+  else {
+    // Pace (Dec 22 2026): rounds here are short (3-5 items), so look at the last 10+ items at this level instead of each round.
+    // Up: 80% right across at least 2 rounds on 2 different days. Down: two hard rounds in a row (a third right or less), quietly.
+    S.since=S.since||{}; const lv=S.levels[id]; S.since[id]=(S.since[id]==null?st.hist.filter(h=>h.l===lv).length-1:S.since[id])+1;
+    const w=[]; let items=0; for(const h of st.hist.filter(h=>h.l===lv).slice(-S.since[id]).reverse()){ w.push(h); items+=h.n; if(items>=10&&new Set(w.map(x=>x.d)).size>=2) break; }
+    const right=w.reduce((t,h)=>t+h.f,0); S.rough[id]=acc<=0.34?S.rough[id]+1:0;
+    if(acc>=0.6 && items>=10 && right/items>=0.8 && new Set(w.map(h=>h.d)).size>=2 && lv<3){ S.levels[id]++; S.since[id]=0; S.rough[id]=0; levelMsg='up'; }
+    else if(S.rough[id]>=2 && lv>1){ S.levels[id]--; S.since[id]=0; S.rough[id]=0; levelMsg='down'; }
+  }
   S.lastPlayed[id] = Date.now(); S.roundsTotal++; S.sinceBreath++;
   let earned = 2, streakBonus = 0;
   if(S.streak>=2 && !S._streakPaid){ streakBonus = Math.min(3, S.streak-1); S._streakPaid = true; }
@@ -2951,7 +2957,7 @@ function openAdult(back){
         <div class="setrow"><span>Matching</span>${seg('match',[['easy','Easy'],['normal','Normal']],S.set.match)}<span class="muted">Easy also accepts toddler versions (like “wabbit”) and close sound-alikes.</span></div>
         <div class="setrow"><span>Microphone test</span><button class="btn" id="mtest">🎤 Say “rabbit”</button><span id="mres" class="muted"></span></div>
         <div class="setrow"><span>Status</span><span class="muted">${SR?'Speech recognition is available.':'This browser has no speech recognition, so Word Coach runs without scoring.'} ${Coach.avail===false?'It stopped working this session (offline or not allowed), so words are not scored right now.':''}</span></div>
-        <h2>Levels</h2><p class="muted">Levels change on their own (up after 3 strong rounds, down after 2 hard ones). You can set them here.</p>
+        <h2>Levels</h2><p class="muted">Levels change on their own (up at 80% right over her last 10 or more tries on 2 different days, down after 2 hard rounds). You can set them here.</p>
         ${ACT_IDS.map(id=>`<div class="setrow"><span>${ACTS[id].e} ${esc(ACTS[id].name)}${S.unlocked.includes(id)?'':' <span class="muted">(opens soon)</span>'}</span>${seg('lvl:'+id,[[1,'Level 1'],[2,'Level 2'],[3,'Level 3']],S.levels[id])}</div>`).join('')}
         <div class="setrow"><span>Open all garden places now</span><button class="btn" id="openall">Open all</button></div>
         ${storageOK?'':'<p class="note">This browser is not saving progress (private browsing or storage is blocked). Progress will reset when the page closes.</p>'}`;
@@ -3020,7 +3026,7 @@ function openAdult(back){
     // wire
     $$('.seg',B).forEach(sg=>$$('button',sg).forEach(btn=>btn.onclick=()=>{
       const k=sg.dataset.s, raw=btn.dataset.v; const v = raw==='true'?true:raw==='false'?false:isNaN(+raw)?raw:+raw;
-      if(k.startsWith('lvl:')){ const id=k.slice(4); S.levels[id]=v; S.strong[id]=0; S.rough[id]=0; }
+      if(k.startsWith('lvl:')){ const id=k.slice(4); S.levels[id]=v; S.strong[id]=0; S.rough[id]=0; (S.since||(S.since={}))[id]=0; }
       else { S.set[k]=v; if(k==='goal' && v===0){ S.lockDay=null; } }
       save(); render();
     }));
@@ -3063,8 +3069,8 @@ function gardenReport(){
   return L.join('\n');
 }
 window.REPORT_SYNC={app:'garden',report:gardenReport};
-window.APP_BUILD={v:'2026-12-22g',idle:()=>SCREEN==='start'};
-window.PG = { CLIPS, saveClip, sndState, newSoundDue, get S(){ return S; }, set S(v){ S=v; }, go, ACTS, ERRORS, Coach, judge, coachWord, newCtx, wordInfo, coachLogText, openGate, save, load, fresh, today, isLocked, goalMet, get SCREEN(){ return SCREEN; }, get CTX(){ return CTX; } };
+window.APP_BUILD={v:'2026-12-22h',idle:()=>SCREEN==='start'};
+window.PG = { endRound, CLIPS, saveClip, sndState, newSoundDue, get S(){ return S; }, set S(v){ S=v; }, go, ACTS, ERRORS, Coach, judge, coachWord, newCtx, wordInfo, coachLogText, openGate, save, load, fresh, today, isLocked, goalMet, get SCREEN(){ return SCREEN; }, get CTX(){ return CTX; } };
 go('start');
 </script>
 <script src="../sync.js"></script>
