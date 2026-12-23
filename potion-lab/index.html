@@ -275,10 +275,10 @@ function freshRoom(){return {lvl:1,strong:0,rough:0,att:0,first:0,hints:0,worked
 function fresh(){const rooms={};LR.forEach(r=>rooms[r]=freshRoom());
  return {v:1,familiar:null,coins:0,hat:null,hats:[],color:'green',colors:['green'],book:{},brewed:0,rooms,
   mix:{att:0,first:0,rounds:0},pre:{qT:0,qOk:0,nT:0,nOk:0},hints:0,worked:0,explains:0,draws:0,sty:{t:0,ok:0},daily:{},missed:[],review:[],
-  rush:{best:0,scores:[]},set:{goal:20,rate:0.85,mic:true,rush:false,sayCheck:'mic',sens:'normal',earCheck:false},d21:true,unlockDay:null};}
+  rush:{best:0,scores:[]},set:{goal:20,rate:0.85,mic:true,rush:true,sayCheck:'mic',sens:'normal',earCheck:true},d22:true,unlockDay:null};}
 let S=fresh();
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return;const o=JSON.parse(raw);const f=fresh();
-  S=Object.assign(f,o);S.set=Object.assign(fresh().set,o.set||{});if(S.set.goal===15&&!S.d20)S.set.goal=20;S.d20=true;if(!o.d21){S.set.rush=false;S.set.earCheck=false;S.d21=true;}/* Dec 21 2026: Brew Rush and the ears check start off; a grown-up can turn them on */S.pre=Object.assign(fresh().pre,o.pre||{});S.mix=Object.assign(fresh().mix,o.mix||{});S.rush=Object.assign(fresh().rush,o.rush||{});
+  S=Object.assign(f,o);S.set=Object.assign(fresh().set,o.set||{});if(S.set.goal===15&&!S.d20)S.set.goal=20;S.d20=true;if(!o.d22){S.set.rush=true;S.set.earCheck=true;S.d22=true;}/* Dec 22 2026: Ajay missed Brew Rush, and Raj wants the opening mic button. Both are back on; a grown-up can still turn them off */S.pre=Object.assign(fresh().pre,o.pre||{});S.mix=Object.assign(fresh().mix,o.mix||{});S.rush=Object.assign(fresh().rush,o.rush||{});
   LR.forEach(r=>{S.rooms[r]=Object.assign(freshRoom(),(o.rooms||{})[r]||{});});
   ['daily','book'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={};});
   ['missed','review','hats','colors'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=k==='colors'?['green']:[];});
@@ -287,7 +287,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
 /* ================= audio ================= */
 let AC=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}if(AC&&AC.state==='suspended'){try{AC.resume();}catch(e){}}return AC;}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}if(AC&&(AC.state==='suspended'||AC.state==='interrupted')){try{AC.resume();}catch(e){}}return AC;}
 function tone(f,dur,type='sine',vol=.12,when=0,slide=0){const a=ac();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);}
 function noise(dur,freq,vol=.2,when=0){const a=ac();if(!a)return;const t=a.currentTime+when,len=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=.8;const g=a.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);}
 const SFX={bubble(){for(let i=0;i<6;i++)tone(260+Math.random()*420,.13,'sine',.1,i*.12,280);},
@@ -855,9 +855,14 @@ function releaseMic(){if(SHMIC){try{SHMIC.getTracks().forEach(t=>t.stop());}catc
 /* Voice gate (same as the Robot Workshop): the noise floor drops fast in quiet and rises slowly, so talking right away can't raise the bar. */
 const SENS={low:{mul:3,min:0.014},normal:{mul:2.2,min:0.007},high:{mul:1.7,min:0.004}};
 function voiceGate(){let floor=null;return rms=>{if(floor===null)floor=Math.min(rms,0.015);if(rms<floor)floor=floor*0.6+rms*0.4;else floor+=(rms-floor)*0.006;const k=SENS[S.set.sens]||SENS.normal;return Math.max(k.min,floor*k.mul+0.003);};}
-async function openMic(){stopMic();const stream=await getMic();
- const ctx=ac();if(!ctx)throw new Error('no audio');if(ctx.state==='suspended'){try{await ctx.resume();}catch(e){}}
- const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);MICS={stream,src,iv:null};return an;}
+async function openMic(){stopMic();let r=await wireMic();
+ /* The iPad can show the mic as ON while the lab gets no sound (its audio engine is asleep). If a new mic gives nothing at all, start both again, once. */
+ if(!r.stream._ok&&!(await micAlive(r))){try{r.src.disconnect();}catch(e){}const old=AC;AC=null;try{old&&old.close();}catch(e){}if(!HEALED){HEALED=true;releaseMic();}r=await wireMic();await micAlive(r);}
+ MICS={stream:r.stream,src:r.src,iv:null};return r.an;}
+let HEALED=false;
+async function wireMic(){const stream=await getMic(),ctx=ac();if(!ctx)throw new Error('no audio');if(ctx.state!=='running'){try{await Promise.race([ctx.resume(),sleep(600)]);}catch(e){}}
+ const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);return{stream,ctx,src,an};}
+async function micAlive(r){const buf=new Float32Array(r.an.fftSize);for(let k=0;k<10;k++){r.an.getFloatTimeDomainData(buf);if(r.ctx.state==='running'&&buf.some(v=>v>1e-6||v<-1e-6)){r.stream._ok=true;return true;}await sleep(60);}return false;}
 function bridge(p){const vis=document.getElementById('vis');if(!vis||!p.sol)return Promise.resolve();const txt=strip(p.sol.text);if(!txt||txt.length>70)return Promise.resolve();
  if(vis.querySelector('[data-a="drawit"]')||!vis.innerHTML.trim())vis.innerHTML=V(p.postVis)||V(p.vis)||V(p.sol.vis)||'';vis.style.display='';
  const d=document.createElement('div');d.className='bridge';d.innerHTML=txt.split(' ').map(w=>`<span>${esc(w)}</span>`).join(' ');vis.appendChild(d);
@@ -1009,8 +1014,8 @@ function showGU(msg){SCREEN='gu';hush();const s=S.set;const sel=(c)=>c?' sel':''
  <h3>Say it out loud (after right answers and explanations)</h3><div class="opt"><button class="btn small${sel((s.sayCheck||'mic')==='mic')}" data-a="saycheck" data-v="mic">🎤 Listen for his voice</button><button class="btn small${sel(s.sayCheck==='tap')}" data-a="saycheck" data-v="tap">Tap "I said it"</button><button class="btn small${sel(s.sayCheck==='off')}" data-a="saycheck" data-v="off">Off</button></div>
  <p style="font-size:16px">With 🎤 on, "I said it" stays greyed out until the lab has listened 3 times, so he can't skip. After 3 tries it turns on, so a mic that misses him can't trap him. The report shows how often that happens; if it's often, set Mic sensitivity to High.</p>
  <h3>Mic sensitivity</h3><div class="opt">${['low','normal','high'].map(k=>`<button class="btn small${sel((s.sens||'normal')===k)}" data-a="sens" data-v="${k}">${{low:'Low',normal:'Normal',high:'High'}[k]}</button>`).join('')}</div><p style="font-size:16px">If it misses him when he talks, choose High. If it moves on by itself in a noisy room, choose Low.</p>
- <h3>Ears check when the lab opens (off unless you turn it on)</h3><div class="opt"><button class="btn small${sel(s.earCheck!==false)}" data-a="earcheck" data-v="1">On</button><button class="btn small${sel(s.earCheck===false)}" data-a="earcheck" data-v="0">Off</button></div>
- <h3>Brew Rush (60-second timed drill, off unless you turn it on)</h3><div class="opt"><button class="btn small${sel(s.rush)}" data-a="rushset" data-v="1">On</button><button class="btn small${sel(!s.rush)}" data-a="rushset" data-v="0">Off</button></div>
+ <h3>Ears check when the lab opens</h3><div class="opt"><button class="btn small${sel(s.earCheck!==false)}" data-a="earcheck" data-v="1">On</button><button class="btn small${sel(s.earCheck===false)}" data-a="earcheck" data-v="0">Off</button></div>
+ <h3>Brew Rush (60-second speed game)</h3><div class="opt"><button class="btn small${sel(s.rush)}" data-a="rushset" data-v="1">On</button><button class="btn small${sel(!s.rush)}" data-a="rushset" data-v="0">Off</button></div>
  <h3>Levels</h3>${LR.map(r=>`<div class="lvrow"><span class="nm">${ROOMS[r].i} ${ROOMS[r].n}</span><button class="btn small" data-a="lv" data-v="${r}|-1">−</button><span class="v">${S.rooms[r].lvl}</span><button class="btn small" data-a="lv" data-v="${r}|1">+</button></div>`).join('')}<div class="lvrow"><span class="nm">💬 How-I-solved-it step</span><button class="btn small" data-a="lv" data-v="explain|-1">−</button><span class="v">${S.explainLv||2}</span><button class="btn small" data-a="lv" data-v="explain|1">+</button></div>
  <h3>Progress report</h3><button class="btn gold" data-a="copy">📋 Copy report</button> <span id="cpm" style="font-weight:800"></span><pre id="rep">${esc(report())}</pre>
  <h3>Reset</h3><button class="btn" style="background:#ffcdd2" data-a="reset">Reset all progress…</button></div>`;}
@@ -1091,12 +1096,17 @@ document.addEventListener('touchend',e=>{if(e.touches&&e.touches.length>1)e.prev
 setInterval(()=>{const active=['room','mix','rush'].includes(SCREEN);if(!active||document.hidden||paused)return;
  const idle=NOW()-lastAct;if(idle>60000){if(idle<180000||SCREEN==='rush'||document.getElementById('ov'))return;paused=true;hush();ov(`<div style="font-size:80px">⏸️</div><h2>Paused</h2><p>The cauldron is waiting for you.</p><button class="btn go test" data-a="resume" data-free="1">Keep brewing</button>`);save();return;}
  const d=today();S.daily[d]=(S.daily[d]||0)+1;{const w=magicPct()+'%',a=document.getElementById('mmi'),b=document.getElementById('mbig');if(a)a.style.width=w;if(b)b.style.width=w;}if(++saveTick%10===0){const keys=Object.keys(S.daily).sort();while(keys.length>40)delete S.daily[keys.shift()];save();}},1000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();stopMic();releaseMic();save();}});
+/* An iPad Home Screen app can stay open for days without reloading, so waking up checks for a new day itself. */
+let AWAY=0;
+function wake(){const away=AWAY?NOW()-AWAY:0;AWAY=0;if(document.getElementById('ov'))return;
+ if(SCREEN==='closed'){if(!goalMet())showStart();}else if(SCREEN==='home'&&away>10*60e3)showStart();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){AWAY=NOW();hush();stopMic();releaseMic();HEALED=false;save();}else wake();});
+setInterval(()=>{if(!document.hidden&&SCREEN==='closed')wake();},30000);
 
 /* ---------- boot & test hook ---------- */
 load();if(S.rooms.drop.lvl>=3)S.rush.unlocked=true;
 if(goalMet()&&grandToday())showClosed();else showStart();
-window.__PL={get S(){return S;},set S(v){S=v;},gen,GEN,LR,ROOMS,evalSide,report,get RS(){return RS;},get SCREEN(){return SCREEN;},setClock(ms){CLOCK_OFFSET=ms;},idle(ms){lastAct=NOW()-ms;},ACT,goalMet,dayNum,strip,showHome};
+window.__PL={wake,openMic,showClosed,get S(){return S;},set S(v){S=v;},gen,GEN,LR,ROOMS,evalSide,report,get RS(){return RS;},get SCREEN(){return SCREEN;},setClock(ms){CLOCK_OFFSET=ms;},idle(ms){lastAct=NOW()-ms;},ACT,goalMet,dayNum,strip,showHome};
 
 </script>
 </body>
