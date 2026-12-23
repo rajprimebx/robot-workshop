@@ -1494,22 +1494,26 @@ async function runRound(g){
   var first = 0;
   /* Spaced review (retrieval practice): up to 2 questions she missed before come back first, after 1, then 2, then 4 more rounds of this game. They don't count toward levels. */
   if (g === 'numberPath') GAMES.numberPath.state = null; /* fresh board after Bear's demo */
-  var due = g === 'numberPath' ? [] : (S.rev[g] || []).filter(function(x){ return x.due <= S.st[g].rounds; }).slice(0, 1);
+  var due = g === 'numberPath' ? [] : (S.rev[g] || []).filter(function(x){ return x.due <= S.st[g].rounds && !(x.step > 0 && x.day === dayKey()); }).slice(0, 1); /* the first comeback can be the same day; later ones wait for another day */
   for (var v = 0; v < due.length; v++){
    var it = due[v], rv;
    await c.say(["Let's try one from before!"]);
    seedRand(it.seed); try { rv = await G.play(c, it.L, false); } finally { unseed(); }
+   it.day = dayKey();
    if (rv){ it.step++; if (it.step >= 3) S.rev[g] = S.rev[g].filter(function(x){ return x !== it; }); else it.due = S.st[g].rounds + [1, 2, 4][it.step]; }
    else { it.step = 0; it.due = S.st[g].rounds + 1; }
    S.revDone = (S.revDone || 0) + 1; renderDots(v + 1); save();
    await c.wait(600);
   }
+  /* one easier question first: after 4+ days away, or after 5 rounds without moving */
+  var ld = S.last[g] ? String(S.last[g]).split('-') : null, gap = ld ? (Date.now() - new Date(+ld[0], ld[1] - 1, +ld[2]).getTime()) / 864e5 : 0;
+  S.flat = S.flat || {}; var soft = L > 1 && g !== 'numberPath' && (gap >= 4 || (S.flat[g] || 0) >= 5);
   var nq = 5 - due.length; /* a round is always 5 questions: 1 review + 4 new, or 5 new */
   for (var q = 0; q < nq; q++){
    var seed = Math.floor(_rand() * 4294967296), r;
-   seedRand(seed); try { r = await G.play(c, L, false); } finally { unseed(); }
-   record(g, L, r); if (r) first++;
-   if (r === false && g !== 'numberPath'){ var list = S.rev[g] || (S.rev[g] = []); list.push({ seed: seed, L: L, due: S.st[g].rounds + 1, step: 0 }); if (list.length > 12) list.shift(); }
+   seedRand(seed); try { r = await G.play(c, soft && q === 0 ? L - 1 : L, false); } finally { unseed(); }
+   record(g, soft && q === 0 ? L - 1 : L, r); if (r) first++;
+   if (r === false && g !== 'numberPath'){ var list = S.rev[g] || (S.rev[g] = []); list.push({ seed: seed, L: soft && q === 0 ? L - 1 : L, due: S.st[g].rounds + 1, step: 0 }); if (list.length > 12) list.shift(); }
    renderDots(due.length + q + 1); save();
    await c.wait(700);
   }
@@ -1526,6 +1530,7 @@ async function endRound(c, g, L, first, nq){
  if (L < 5 && S.upDay[g] !== dayKey() && (S.hi[g] >= 2 || (L <= 2 && first >= nq))){ S.lv[g] = L + 1; change = 1; S.low[g] = 0; S.hi[g] = 0; S.upDay[g] = dayKey(); }
  else if (low){ S.low[g] = (S.low[g] || 0) + 1; if (S.low[g] >= 2 && L > 1){ S.lv[g] = L - 1; change = -1; S.low[g] = 0; } }
  else S.low[g] = 0;
+ S.flat = S.flat || {}; S.flat[g] = change ? 0 : (S.flat[g] || 0) + 1;
  if (change){ S.log.push({ t: Date.now(), g: g, from: L, to: S.lv[g], why: first + ' of ' + nq + ' right on the first try' + (change < 0 ? ' (second low round in a row)' : '') }); if (S.log.length > 120) S.log.shift(); }
  var unlockedNew = null;
  if (S.sinceUnlock >= 2){
@@ -1984,7 +1989,7 @@ async function earsCheck(){
 }
 showStart();
 window.REPORT_SYNC = { app: 'bakery', report: buildReport };
-window.APP_BUILD = { v: '2026-12-22f', idle: function(){ return cur.screen === 'start'; } };
+window.APP_BUILD = { v: '2026-12-22g', idle: function(){ return cur.screen === 'start'; } };
 window.__NB = { earsCheck: earsCheck, showStart: showStart, seedRand: seedRand, unseed: unseed, listenForVoice: listenForVoice, newCtx: newCtx, S: function(){ return S; }, setS: function(x){ S = x; save(); }, GAMES: GAMES, cur: cur, runRound: runRound, goHome: goHome, route: route, D: D, save: save, openGate: openGate, openGrown: openGrown, buildReport: buildReport, killCtx: killCtx, goStoryOffer: goStoryOffer, runStory: runStory };
 </script>
 <script src="../sync.js"></script>

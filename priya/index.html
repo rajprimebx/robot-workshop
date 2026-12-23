@@ -2471,7 +2471,9 @@ async function runActivity(c, id){
   const root = show('act', topbar({seeds:false}) + `<div class="stage" id="stage"></div>`);
   root.dataset.act = id; wireTopbar(root);
   dayStart(); markActive();
-  const lvl = S.levels[id];
+  // after 4+ days away from a game, one easier round first (it doesn't change her level)
+  const away = S.lastPlayed[id] && Date.now()-S.lastPlayed[id] >= 4*864e5;
+  const lvl = Math.max(1, S.levels[id]-(away?1:0));
   const stage = $('#stage');
   stage.innerHTML = `<div class="row">${bunnyHTML('idle')}<div class="card big">${A.e}</div></div>`;
   c.repeat = ()=>{ hush(); talk([introOf(id)]); };
@@ -2491,7 +2493,7 @@ async function endRound(c, id, R){
   if(st.hist.length>400) st.hist.splice(0, st.hist.length-400);
   // adaptive level: up after 3 strong rounds in a row, down after 2 rough rounds in a row
   let levelMsg = null;
-  if(!res.length){ /* nothing was scored */ }
+  if(!res.length || R.lvl!==S.levels[id]){ /* nothing was scored, or a welcome-back round */ }
   else if(acc>=0.8){ S.rough[id]=0; S.strong[id]++; if(S.strong[id]>=3 && S.levels[id]<3 && (S.upDay||(S.upDay={}))[id]!==today()){ S.upDay[id]=today(); S.levels[id]++; S.strong[id]=0; levelMsg='up'; } }
   else if(acc<0.5){ S.strong[id]=0; S.rough[id]++; if(S.rough[id]>=2 && S.levels[id]>1){ S.levels[id]--; S.rough[id]=0; levelMsg='down'; } }
   else { S.strong[id]=0; S.rough[id]=0; }
@@ -3061,7 +3063,7 @@ function gardenReport(){
   return L.join('\n');
 }
 window.REPORT_SYNC={app:'garden',report:gardenReport};
-window.APP_BUILD={v:'2026-12-22f',idle:()=>SCREEN==='start'};
+window.APP_BUILD={v:'2026-12-22g',idle:()=>SCREEN==='start'};
 window.PG = { CLIPS, saveClip, sndState, newSoundDue, get S(){ return S; }, set S(v){ S=v; }, go, ACTS, ERRORS, Coach, judge, coachWord, newCtx, wordInfo, coachLogText, openGate, save, load, fresh, today, isLocked, goalMet, get SCREEN(){ return SCREEN; }, get CTX(){ return CTX; } };
 go('start');
 </script>

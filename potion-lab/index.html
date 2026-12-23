@@ -687,7 +687,9 @@ function showClosed(){hush();SCREEN='closed';RS=null;const g=(S.grand||[]).slice
 function startRound(room,mix){const st=roomStat(room);RS={room,mix:!!mix,i:0,res:[],probs:[],explained:false,ftCount:0};
  const rooms=LR.filter(r=>S.rooms[r].rounds>0);
  const seen=new Set();
- for(let k=0;k<4;k++){let p;for(let t=0;t<20;t++){if(mix){const r=pick(rooms),l=Math.max(1,S.rooms[r].lvl-1);p=gen(r,l);}else p=gen(room,S.rooms[room].lvl);if(!seen.has(p.key))break;}seen.add(p.key);RS.probs.push(p);}
+ /* one easier problem first: at a new level, after 4+ days away, or after 5 rounds without moving */
+ const rm=mix?null:S.rooms[room],soft=!!rm&&rm.lvl>1&&(rm.ramp||(rm.lastT&&NOW()-rm.lastT>=4*864e5)||(rm.flat||0)>=5);
+ for(let k=0;k<4;k++){let p;for(let t=0;t<20;t++){if(mix){const r=pick(rooms),l=Math.max(1,S.rooms[r].lvl-1);p=gen(r,l);}else p=gen(room,S.rooms[room].lvl-(soft&&k===0?1:0));if(!seen.has(p.key))break;}seen.add(p.key);RS.probs.push(p);}
  /* spaced review: bring back a missed problem from an earlier day */
  const due=shuffle(dueRev(mix?null:room)).slice(0,mix?2:1);due.forEach((d,j)=>{const p=JSON.parse(JSON.stringify(d.p));p._rev=d.id;RS.probs[mix?1+j*2:2]=p;});
  SCREEN=mix?'mix':'room';
@@ -946,9 +948,9 @@ async function listen(end,isFin){try{const stream=await navigator.mediaDevices.g
 async function endRound(){const st=roomStat(RS.room),ft=RS.ftCount;
  busy=true;SCREEN='roundend';
  st.rounds++;let lvMsg='';
- if(!RS.mix){const r=S.rooms[RS.room];if(ft>=3){r.strong++;r.rough=0;}else{r.rough++;r.strong=0;}
+ if(!RS.mix){const r=S.rooms[RS.room];if(ft>=3){r.strong++;r.rough=0;}else{r.rough=r.ramp?0:r.rough+1;r.strong=0;}r.ramp=0;r.lastT=NOW();r.flat=(r.flat||0)+1;const was=r.lvl;
   /* pace: 2 strong rounds up, at most one level a day in each room; 2 hard rounds (half or fewer) down */if(r.strong>=2&&r.lvl<5&&r.upDay!==today()){r.upDay=today();r.lvl++;r.strong=0;r.rough=0;lvMsg=`Level up! ${ROOMS[RS.room].n} is now level ${r.lvl}.`;if(RS.room==='drop'&&r.lvl>=3)S.rush.unlocked=true;}
-  else if(r.rough>=2&&r.lvl>1){r.lvl--;r.strong=0;r.rough=0;lvMsg=`Let's practice level ${r.lvl} for a while. It will make you even stronger.`;}}
+  else if(r.rough>=2&&r.lvl>1){r.lvl--;r.strong=0;r.rough=0;lvMsg=`Let's practice level ${r.lvl} for a while. It will make you even stronger.`;}if(r.lvl!==was)r.flat=0;if(r.lvl>was)r.ramp=1;}
  const coins=5+ft;let idx=POTIONS.findIndex((_,i)=>!S.book[i]);if(idx<0)idx=R(0,POTIONS.length-1);const [nm,c1,c2]=POTIONS[idx];S.book[idx]=(S.book[idx]||0)+1;S.brewed++;save();
  ov(`<h2>Brewing…</h2><div class="brewbox"><div class="swirl" style="background:conic-gradient(${c1},${c2},${c1})"></div><div style="position:absolute;left:0;right:0;bottom:0">${cauldronSVG(true,170)}</div></div><p id="bm">Stir, stir, bubble!</p>`);SFX.bubble();setTimeout(SFX.bubble,700);await sleep(1800);
  const o=document.querySelector('#ov .ovc');if(!o){busy=false;return;}
@@ -996,7 +998,7 @@ function buy(kind,id){const list=kind==='hat'?HATS:CCOL,own=kind==='hat'?S.hats:
 /* ---------- grown-ups ---------- */
 let GATE=null;
 function gate(){hush();const a=R(12,99),b=R(3,9),G={a:a*b};ov(`<h2>Grown-ups only</h2><p>What is ${a} × ${b}?</p><div class="disp empty" id="disp" style="width:240px">?</div><div class="pad" style="width:300px">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="btn" data-a="key" data-v="${n}">${n}</button>`).join('')}<button class="btn" data-a="key" data-v="back">⌫</button><button class="btn" data-a="key" data-v="0">0</button><button class="btn" data-a="key" data-v="clr">✖</button></div><div class="row"><button class="btn go" data-a="gateok">Enter</button><button class="btn" data-a="gateno">Cancel</button></div>`);GATE=G;ENTRY='';}
-function report(){const L=[];const d=new Date(NOW());L.push(`Ajay's Potion Lab: progress report (${today()})`,'');L.push('Rooms (level, first-try accuracy):');
+function report(){const L=[];const d=new Date(NOW());L.push(`Ajay's Potion Lab: progress report (${today()})`,'');{const f=LR.filter(r=>(S.rooms[r].flat||0)>=5&&S.rooms[r].lvl<5);L.push('Same level for 5 or more rounds: '+(f.map(r=>`${ROOMS[r].n} (${S.rooms[r].flat})`).join(', ')||'none')+'.','');}L.push('Rooms (level, first-try accuracy):');
  const pc=(a,b)=>b?Math.round(a/b*100)+'%':'n/a';
  LR.forEach(r=>{const x=S.rooms[r];L.push(`- ${ROOMS[r].n}: level ${x.lvl}, ${pc(x.first,x.att)} first try (${x.first}/${x.att} problems, ${x.rounds} ${plural(x.rounds,'round')}), hints ${x.hints||0}, worked solutions ${x.worked||0}`);const lvs=Object.keys(x.lv).sort();if(lvs.length)L.push('    by level: '+lvs.map(l=>`L${l} ${pc(x.lv[l].f,x.lv[l].a)} of ${x.lv[l].a}`).join('; '));});
  L.push(`- Mixed Cauldron: ${pc(S.mix.first,S.mix.att)} first try (${S.mix.first}/${S.mix.att})`);
@@ -1108,7 +1110,7 @@ load();if(S.rooms.drop.lvl>=3)S.rush.unlocked=true;
 if(goalMet()&&grandToday())showClosed();else showStart();
 /* Self-update: iPads keep an old copy of the page for up to 10 minutes. On opening (and waking), ask the site for the current version;
    if this copy is older, fetch the new one and reload, but never in the middle of play. Saved progress is not touched. */
-const BUILD='2026-12-22f';
+const BUILD='2026-12-22g';
 async function checkUpdate(){ try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
   if(!v||v.length>30||v===BUILD||sessionStorage.getItem('upd')===v) return;

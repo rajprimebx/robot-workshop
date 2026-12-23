@@ -1440,7 +1440,9 @@ function startMission(id){
   ac(); if(micWanted()) getMic().catch(()=>{});
   const m=MBYID[id]; const level=S.levels[id]||1;
   // A new level starts with two warm-up rounds from the level he already knows, until he finishes one mission there.
-  const easy=level>1 && id!=='books' && !!(S.ramp||{})[id]; const low=easy?BUILDERS[id].deck(level-1).slice(0,2):[];
+  // Also after 4+ days away from a mission, or when he has been on one level for 5 missions without moving.
+  const pc0=(S.pace||{})[id]||{}, away=pc0.t && Date.now()-pc0.t>=4*864e5, stuck=(pc0.n||0)>=5;
+  const easy=level>1 && id!=='books' && (!!(S.ramp||{})[id]||!!away||(stuck&&level<3)||(stuck&&pc0.r>0)); const low=easy?BUILDERS[id].deck(level-1).slice(0,2):[];
   G={id,m,level,easy,lvls:[0,1,2,3,4,5].map(i=>easy&&i<2?level-1:level),round:0,firsts:0,earned:0,deck:BUILDERS[id].deck(level),prompt:null,ctx:{}};
   if(easy) G.deck=low.concat(G.deck.slice(2));
   SCREEN='play';
@@ -1530,12 +1532,16 @@ function finish(){
   // Pace (Dec 22 2026): up only after 2 strong missions in a row (5+ of 6), at most one level a day in each mission;
   // down only after 2 hard ones in a row (3 or fewer). One lucky or tired round never moves him.
   S.pace=S.pace||{}; const pc=S.pace[id]=S.pace[id]||{s:0,r:0,d:''};
-  pc.s=f>=5?pc.s+1:0; pc.r=f<=3?pc.r+1:0;
-  const goUp=id==='books' ? f>=5 : pc.s>=2 && pc.d!==dayKey(), goDown=lv>1 && pc.r>=2;
+  pc.t=Date.now(); pc.n=(pc.n||0)+1;
+  const grace=!!(S.ramp||{})[id];   // the first mission at a new level never counts as a hard one
+  pc.s=f>=5?pc.s+1:0; pc.r=f<=3&&!grace?pc.r+1:0;
+  const weak=id==='match'?weakPos(lv):null;   // Sound Match: every sound place at this level has to be solid before moving up
+  const goUp=id==='books' ? f>=5 : pc.s>=2 && pc.d!==dayKey() && !weak, goDown=lv>1 && pc.r>=2;
+  if((goUp&&lv<3)||goDown) pc.n=0;
   if(goUp && lv<3){ pc.d=dayKey(); } if(goUp||goDown){ pc.s=0; pc.r=0; }
   const unread = id==='books' ? BOOKS.filter(b=>b.lv===lv && !(S.books||{})[b.id]).length : 0;
   if(f>=5 && lv<3 && unread){ change=`Great reading! Read ${unread} more Level ${lv} book${unread>1?'s':''} to unlock Level ${lv+1}.`; say=`Great reading! Read the other level ${lv} books to unlock level ${lv+1}.`; }
-  else if(f>=5 && lv<3 && !goUp){ change=S.pace[id].s>=2?`Strong work! Level ${lv+1} is coming up on another day.`:`Great round! One more like that to reach Level ${lv+1}.`; say=S.pace[id].s>=2?'Strong work!':'Great round! One more like that to level up!'; }
+  else if(f>=5 && lv<3 && !goUp){ change=weak&&S.pace[id].s>=2?`Strong work! A little more practice with ${{first:'beginning',middle:'middle',last:'ending'}[weak]} sounds, then Level ${lv+1}.`:S.pace[id].s>=2?`Strong work! Level ${lv+1} is coming up on another day.`:`Great round! One more like that to reach Level ${lv+1}.`; say=S.pace[id].s>=2?'Strong work!':'Great round! One more like that to level up!'; }
   else if(f>=5 && lv<3){ S.levels[id]=lv+1; change=`⬆️ Level up! Next time: Level ${lv+1}.`; say=`Level up! Next time you will play level ${lv+1}.`; }
   else if(goDown){ S.levels[id]=lv-1; change=`Next time we'll warm up at Level ${lv-1}.`; say=`Next time we will warm up at level ${lv-1}.`; }
   else if(f>=5){ change='You are a top-level builder!'; say='You are a top level builder!'; }
@@ -1640,9 +1646,14 @@ function makeMatch(pos,lv){
   }
   return null;
 }
+// Each sound place (beginning, middle, end) is tracked on its own, from his last 10 tries at it.
+const POSAT={1:['first'],2:['first','last'],3:['first','last','middle']};
+function posAcc(p){ const R=(S.log||[]).filter(r=>r.m==='match'&&r.x&&r.x.p===p).slice(-10); return {n:R.length,a:R.length?R.filter(r=>r.r==='f').length/R.length:null}; }
+function weakPos(lv){ return POSAT[lv].map(p=>({p,...posAcc(p)})).filter(o=>o.n<4||o.a<0.7).sort((a,b)=>(a.a||0)-(b.a||0)).map(o=>o.p)[0]||null; }
 BUILDERS.match = {
   deck(lv){
-    const order = lv===1?['first']:lv===2?['first','last']:['first','last','middle'];
+    const seenLast=(S.log||[]).some(r=>r.m==='match'&&r.x&&r.x.p==='last');   // even back at Level 1, ending sounds stay in the mix
+    const order = lv===1?(seenLast?['first','last','first']:['first']):lv===2?['first','last']:['first','last','middle'];
     const out=[]; for(let i=0;i<6;i++){ const q=makeMatch(order[i%order.length],lv); out.push(q||makeMatch('first',lv)); }
     return out;
   },
@@ -1658,7 +1669,8 @@ BUILDERS.match = {
     $('#tgt').onclick=()=>talk([[q.t.w,0.8]]);
     const showWords=()=>st.querySelectorAll('.lb.hide').forEach(l=>l.classList.remove('hide'));
     recSet(q.t.w,{p:q.pos,ok:q.ok.w});
-    const speak=()=>talk([`Which one ${phr} ${q.t.w}?`, `${names[0]}, ${names[1]}, or ${names[2]}?`, `Say ${q.t.w}.`]);
+    const pa=posAcc(q.pos), help=q.pos!=='first'&&pa.n>=4&&pa.a<0.7;   // a weak place gets the word said slowly, up front
+    const speak=()=>talk([`Which one ${phr} ${q.t.w}?`, ...(help?[`Listen to the ${q.pos==='last'?'end':'middle'}.`,[q.t.w,slow]]:[]), `${names[0]}, ${names[1]}, or ${names[2]}?`, `Say ${q.t.w}.`]);
     G.prompt=speak;
     extraBtn('turtle','🐢 Slow',()=>talk([[q.t.w,slow]]));
     const btns=[...st.querySelectorAll('.choice')];
@@ -2150,6 +2162,7 @@ function buildReport(days){
   const Q=(S.quits||[]).filter(q=>q.t>=from);
   if(Q.length){ P(''); P('MISSIONS LEFT EARLY (home button before finishing)');
     Q.slice(-10).forEach(q=>P(`- ${fmtD(q.t)} ${fmtT(q.t)}: ${MBYID[q.m].name} L${q.lv}, during round ${q.r} of 6`)); }
+  { const st=MISSIONS.filter(m=>((S.pace||{})[m.id]||{}).n>=5).map(m=>`${m.name} (${S.pace[m.id].n} missions at Level ${S.levels[m.id]})`); P(''); P('Same level for 5 or more missions: '+(st.join(', ')||'none')+'.'); }
   P(''); P('MISSION SUMMARY');
   MISSIONS.forEach(m=>{
     const R=L.filter(r=>r.m===m.id);
@@ -2364,7 +2377,7 @@ load();
 openGame();
 /* Self-update: iPads keep an old copy of the page for up to 10 minutes. On opening (and waking), ask the site for the current version;
    if this copy is older, fetch the new one and reload, but never in the middle of play. Saved progress is not touched. */
-const BUILD='2026-12-22f';
+const BUILD='2026-12-22g';
 async function checkUpdate(){ try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
   if(!v||v.length>30||v===BUILD||sessionStorage.getItem('upd')===v) return;
