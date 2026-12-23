@@ -2280,7 +2280,7 @@ function grownups(){
    </div>
    <div class="panel"><h3>Erase progress</h3>
     <p>This removes all gears, robot parts, paints, levels, progress and the report history on this device. Copy the report first if you want to keep it.</p>
-    <button class="btn" id="erase">🗑️ Erase all progress</button>
+    <button class="btn" id="erase">🗑️ Erase all progress</button><p class="hint">Game version: ${BUILD}</p>
    </div></div>`;
   $('#homeb').onclick=home;
   let rdays=7; const showRep=()=>{ $('#rep').value=buildReport(rdays); app.querySelectorAll('.rng').forEach(b=>b.classList.toggle('on',+b.dataset.days===rdays)); };
@@ -2316,7 +2316,17 @@ function grownups(){
 /* ================= START ================= */
 load();
 openGame();
-window.__RW = {wake,openGame,freshEars,readAlongTest:(h,s)=>readAlong(h,s,{}), newRobot, robotDone, canFly, MODELS, setParts, flightShow, storyNeeded, BOOKS, HEART, earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
+/* Self-update: iPads keep an old copy of the page for up to 10 minutes. On opening (and waking), ask the site for the current version;
+   if this copy is older, fetch the new one and reload, but never in the middle of play. Saved progress is not touched. */
+const BUILD='2026-12-22c';
+async function checkUpdate(){ try{
+  const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
+  if(!v||v.length>30||v===BUILD||sessionStorage.getItem('upd')===v) return;
+  await fetch(location.href.split('#')[0],{cache:'reload'}).then(x=>x.text());
+  if(!((SCREEN==='home'||SCREEN==='closed') && !document.querySelector('.sky') && !(document.getElementById('ckgo')||{}).disabled)) return; sessionStorage.setItem('upd',v); location.reload();
+}catch(e){} }
+checkUpdate(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpdate(); });
+window.__RW = {BUILD,wake,openGame,freshEars,readAlongTest:(h,s)=>readAlong(h,s,{}), newRobot, robotDone, canFly, MODELS, setParts, flightShow, storyNeeded, BOOKS, HEART, earsCheck, wordsOn, earsOn, listenFor, PL, updBatt, awardFull, showCharged, setPending:v=>{pendingFull=v}, touch:()=>{lastTouch=Date.now()}, buildReport, S:()=>S, G:()=>G, home, startMission, grownups, WORDS, CODE_OK, SENTENCES, PAIRS, SOCIAL, DESCRIBE, makeMatch, trainDirection, save, load, build};
 }
 </script>
 

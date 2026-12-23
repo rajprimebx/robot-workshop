@@ -1018,7 +1018,7 @@ function showGU(msg){SCREEN='gu';hush();const s=S.set;const sel=(c)=>c?' sel':''
  <h3>Brew Rush (60-second speed game)</h3><div class="opt"><button class="btn small${sel(s.rush)}" data-a="rushset" data-v="1">On</button><button class="btn small${sel(!s.rush)}" data-a="rushset" data-v="0">Off</button></div>
  <h3>Levels</h3>${LR.map(r=>`<div class="lvrow"><span class="nm">${ROOMS[r].i} ${ROOMS[r].n}</span><button class="btn small" data-a="lv" data-v="${r}|-1">−</button><span class="v">${S.rooms[r].lvl}</span><button class="btn small" data-a="lv" data-v="${r}|1">+</button></div>`).join('')}<div class="lvrow"><span class="nm">💬 How-I-solved-it step</span><button class="btn small" data-a="lv" data-v="explain|-1">−</button><span class="v">${S.explainLv||2}</span><button class="btn small" data-a="lv" data-v="explain|1">+</button></div>
  <h3>Progress report</h3><button class="btn gold" data-a="copy">📋 Copy report</button> <span id="cpm" style="font-weight:800"></span><pre id="rep">${esc(report())}</pre>
- <h3>Reset</h3><button class="btn" style="background:#ffcdd2" data-a="reset">Reset all progress…</button></div>`;}
+ <h3>Reset</h3><button class="btn" style="background:#ffcdd2" data-a="reset">Reset all progress…</button><p style="font-size:14px">Lab version: ${BUILD}</p></div>`;}
 async function copyReport(){const t=report();let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);ok=true;}}catch(e){}
  if(!ok){try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;user-select:text;-webkit-user-select:text';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand('copy');ta.remove();}catch(e){}}
  const m=document.getElementById('cpm');if(m)m.textContent=ok?'Copied!':'Could not copy. Press and hold the report text to select it.';}
@@ -1106,7 +1106,17 @@ setInterval(()=>{if(!document.hidden&&SCREEN==='closed')wake();},30000);
 /* ---------- boot & test hook ---------- */
 load();if(S.rooms.drop.lvl>=3)S.rush.unlocked=true;
 if(goalMet()&&grandToday())showClosed();else showStart();
-window.__PL={wake,openMic,showClosed,get S(){return S;},set S(v){S=v;},gen,GEN,LR,ROOMS,evalSide,report,get RS(){return RS;},get SCREEN(){return SCREEN;},setClock(ms){CLOCK_OFFSET=ms;},idle(ms){lastAct=NOW()-ms;},ACT,goalMet,dayNum,strip,showHome};
+/* Self-update: iPads keep an old copy of the page for up to 10 minutes. On opening (and waking), ask the site for the current version;
+   if this copy is older, fetch the new one and reload, but never in the middle of play. Saved progress is not touched. */
+const BUILD='2026-12-22c';
+async function checkUpdate(){ try{
+  const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
+  if(!v||v.length>30||v===BUILD||sessionStorage.getItem('upd')===v) return;
+  await fetch(location.href.split('#')[0],{cache:'reload'}).then(x=>x.text());
+  if(!(SCREEN==='start'||SCREEN==='closed')) return; sessionStorage.setItem('upd',v); location.reload();
+}catch(e){} }
+checkUpdate(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpdate(); });
+window.__PL={BUILD,wake,openMic,showClosed,get S(){return S;},set S(v){S=v;},gen,GEN,LR,ROOMS,evalSide,report,get RS(){return RS;},get SCREEN(){return SCREEN;},setClock(ms){CLOCK_OFFSET=ms;},idle(ms){lastAct=NOW()-ms;},ACT,goalMet,dayNum,strip,showHome};
 
 </script>
 </body>
