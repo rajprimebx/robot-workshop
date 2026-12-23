@@ -630,7 +630,7 @@ function showGU(msg){SCREEN='gu';hush();const t=getTonight(),sel=c=>c?' sel':'';
  ${KID==='ajay'?`<h3>Answer cards</h3><div class="opt"><button class="btn${sel(S.set.choices===2)}" data-a="choices" data-v="2">2 cards (easier)</button><button class="btn${sel(S.set.choices===3)}" data-a="choices" data-v="3">3 cards</button></div>`:''}
  ${KID==='ajay'?`<h3>Questions</h3><div class="opt"><button class="btn${sel(!S.set.selfRead)}" data-a="selfread" data-v="0">Read them to him</button><button class="btn${sel(S.set.selfRead)}" data-a="selfread" data-v="1">He reads first (🔊 for help)</button></div>`:''}
  <h3>Voice speed</h3><div class="opt">${[[.7,'Slow'],[KID==='ajay'?.85:.8,'Normal'],[1,'Faster']].map(([r,n])=>`<button class="btn${sel(S.set.rate===r)}" data-a="rate" data-v="${r}">${n}</button>`).join('')}<button class="btn" data-a="testvoice">🔊 Test</button></div>
- <h3>Progress report</h3><button class="btn gold" data-a="copy">📋 Copy report</button> <span id="cpm" style="font-weight:700"></span><pre>${esc(report())}</pre>
+ <h3>Progress report</h3><button class="btn gold" data-a="copy">📋 Copy report</button> <span id="cpm" style="font-weight:700"></span><pre>${esc(report())}</pre><div id="rsync"></div>
  <h3>Reset</h3><button class="btn" style="background:#ffcdd2" data-a="reset">Reset all progress…</button>
  <p style="font-size:15px;opacity:.8;margin-top:24px">Questions are written from the Bible stories in Superbook Season 1. This app is not made by or connected to CBN or Superbook. The \"In our family\" parts are our family's own teaching. Verses: World English Bible (public domain).</p></div>`;}
 async function copyReport(){const t=report();let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);ok=true;}}catch(e){}
@@ -678,7 +678,9 @@ document.addEventListener('touchcancel',()=>{TS=null;if(!window.PointerEvent)hol
 document.addEventListener('dblclick',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();save();}});
 load();showStart();
+window.REPORT_SYNC={app:'quest',report};
 window.__BQ={get FS(){return FS;},get S(){return S;},get SES(){return SES;},get XS(){return XS;},get OS(){return OS;},get VS(){return VS;},get PS(){return PS;},EPISODES,ACT,report,startEp,setTonight,getTonight};
 </script>
+<script src="../sync.js"></script>
 </body>
 </html>

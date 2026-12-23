@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'none'; media-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src https://script.google.com https://script.googleusercontent.com; media-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1888,6 +1888,7 @@ function renderGrown(){
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(ok, fallback); else fallback();
  });
  cr.appendChild(cp);
+ var rsy = el('div'); rsy.id = 'rsync'; body.appendChild(rsy);
  body.appendChild(el('h2', '', 'Built in from the research'));
  body.appendChild(el('p', '', 'Bear shows each new level first. A round is 5 questions; when one she missed is due, it comes back as one of the 5, on a growing gap (spaced review). She moves up a level after a strong round, and down only after two low rounds in a row. Praise is about effort and care, never "smart." The number path has her count on from her square. The day ends with a counting story she reads along with, then "go show Mom or Dad," then the bakery closes.'));
  body.appendChild(el('h2', '', 'Math at home: a short guide'));
@@ -1980,7 +1981,9 @@ async function earsCheck(){
  if (cur.ctx === c) cur.ctx = null;
 }
 showStart();
+window.REPORT_SYNC = { app: 'bakery', report: buildReport };
 window.__NB = { earsCheck: earsCheck, showStart: showStart, seedRand: seedRand, unseed: unseed, listenForVoice: listenForVoice, newCtx: newCtx, S: function(){ return S; }, setS: function(x){ S = x; save(); }, GAMES: GAMES, cur: cur, runRound: runRound, goHome: goHome, route: route, D: D, save: save, openGate: openGate, openGrown: openGrown, buildReport: buildReport, killCtx: killCtx, goStoryOffer: goStoryOffer, runStory: runStory };
 </script>
+<script src="../sync.js"></script>
 </body>
 </html>

@@ -2941,7 +2941,7 @@ function openAdult(back){
     else if(tab==='progress'){
       const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(dayStr(d)); }
       const mx = Math.max(S.set.goal||1, ...days.map(d=>Math.round((S.days[d]||0)/60)), 1);
-      h += `<h2>Minutes of active play (last 14 days)</h2><div class="bars">${days.map(d=>{ const m=Math.round((S.days[d]||0)/60); return `<div style="height:${Math.round(100*m/mx)}%"><b>${m||''}</b><span>${d.slice(5)}</span></div>`; }).join('')}</div>
+      h += `<div id="rsync"></div><h2>Minutes of active play (last 14 days)</h2><div class="bars">${days.map(d=>{ const m=Math.round((S.days[d]||0)/60); return `<div style="height:${Math.round(100*m/mx)}%"><b>${m||''}</b><span>${d.slice(5)}</span></div>`; }).join('')}</div>
         <p class="muted" style="margin-top:30px">Streak: ${S.streak} day${S.streak===1?'':'s'} · Seeds: ${S.seeds} · Friends: ${S.friends.length}/${FRIENDS.length}</p>
         <h2>Activities</h2><table><tr><th>Activity</th><th>Level</th><th>Rounds</th><th>First-try</th><th>Trend (last 5 rounds vs before)</th><th>Pointing hand</th></tr>
         ${ACT_IDS.map(id=>{ const s=S.stats[id], hs=s.hist; const last=hs.slice(-5), prev=hs.slice(-10,-5);
@@ -3028,8 +3028,26 @@ load();
 window.addEventListener('error', e=>{ ERRORS.push(String(e.message||e)); });
 window.addEventListener('unhandledrejection', e=>{ const r=e.reason; if(r===ABORT || (r&&r.abort)) { e.preventDefault(); return; } ERRORS.push(String(r&&r.stack||r)); });
 loadClips();
+function gardenReport(){
+  const L=[`Priya's Garden: progress report (${today()})`,''], pc=(f,n)=>n?Math.round(100*f/n)+'%':'n/a';
+  const ds=[]; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const k=dayStr(d); ds.push(`${k.slice(5)}: ${Math.round((S.days[k]||0)/60)} min`); }
+  L.push('Active play, last 7 days: '+ds.join(', '), `Streak: ${S.streak} days. Seeds: ${S.seeds}. Rounds in all: ${S.roundsTotal}.`,'','Activities (level, rounds, right on the first try, last 5 rounds):');
+  ACT_IDS.forEach(id=>{ const s=S.stats[id], h=s.hist.slice(-5), n=h.reduce((t,x)=>t+x.n,0), f=h.reduce((t,x)=>t+x.f,0);
+    L.push(s.rounds?`- ${ACTS[id].name}: level ${S.levels[id]}, ${s.rounds} rounds, ${s.first} of ${s.items} (${pc(s.first,s.items)}), last 5 rounds ${pc(f,n)}, pointing hand on ${s.hand}`:`- ${ACTS[id].name}: not played yet`); });
+  const kn=[],lr=[]; LETTERS.forEach(x=>{ const u=S.items['letter:'+x.ch], l=S.items['letter:'+x.ch.toLowerCase()], k=y=>y&&y.first>=2&&y.first/y.seen>=0.75, m=y=>y&&y.first>=1; if(k(u)||k(l)) kn.push(x.ch); else if(m(u)||m(l)) lr.push(x.ch); });
+  const sn=sndState().intro;
+  L.push('',`Letters she knows: ${kn.join(', ')||'none yet'}. Getting there: ${lr.join(', ')||'none'}.`,
+    `Letter sounds mastered: ${sn.filter(sndMastered).join(', ')||'none yet'}. Learning: ${sn.filter(x=>!sndMastered(x)).join(', ')||'none'}.`,
+    `Words she can read: ${Object.entries(S.sight).map(([w,x])=>`${w} ${x.first}/${x.seen}`).join(', ')||'none yet'}.`,
+    `Rhymes mastered: ${mastered('rhyme:').join(', ')||'none yet'}. First sounds mastered: ${mastered('sound:').join(', ')||'none yet'}.`,
+    `Still tricky: ${struggles().join(', ')||'nothing stands out yet'}.`,'',
+    coachLogText().split('\n').slice(0,57).join('\n'));
+  return L.join('\n');
+}
+window.REPORT_SYNC={app:'garden',report:gardenReport};
 window.PG = { CLIPS, saveClip, sndState, newSoundDue, get S(){ return S; }, set S(v){ S=v; }, go, ACTS, ERRORS, Coach, judge, coachWord, newCtx, wordInfo, coachLogText, openGate, save, load, fresh, today, isLocked, goalMet, get SCREEN(){ return SCREEN; }, get CTX(){ return CTX; } };
 go('start');
 </script>
+<script src="../sync.js"></script>
 </body>
 </html>
