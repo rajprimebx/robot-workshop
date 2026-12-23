@@ -9,12 +9,15 @@ function get(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; 
 function put(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function st(){ try{ return JSON.parse(get(SK))||{}; }catch(e){ return {}; } }
 function day(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+/* Google's script garbles picture characters, so send ingredient names instead of emoji. */
+var EM={'🌰':'chestnut','🍓':'strawberry','💎':'gem','🍄':'mushroom','🐚':'shell','⭐':'star'};
+function plain(t){ return String(t||'').replace(/[\u{1F000}-\u{1FAFF}\u2B50]\uFE0F?/gu,function(x){ x=x.replace('\uFE0F',''); return EM[x]||''; }); }
 function clean(u){ var m=String(u||'').match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec/); return m?m[0]:''; }
 async function send(quiet){
   var url=clean(get(UK)); if(!url||busy) return false; busy=true; if(!quiet){ msg='Sending…'; draw(); }
   var ok=false;
   try{
-    var text=String(C.report()||'').slice(0,60000);
+    var text=plain(C.report()).slice(0,60000);
     var o={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({v:1,app:C.app,day:day(),report:text})};
     var t=new Promise(function(_,no){ setTimeout(function(){ no(new Error('slow')); },30000); });
     var r=await Promise.race([fetch(url,o),t]); var j=JSON.parse(await r.text()); ok=!!j.ok;
@@ -27,7 +30,7 @@ async function send(quiet){
 document.addEventListener('visibilitychange',function(){
   if(!document.hidden){ opened=Date.now(); daily(); return; }
   var url=clean(get(UK)); if(!url||Date.now()-opened<120000) return;
-  try{ var b=JSON.stringify({v:1,app:C.app,day:day(),report:String(C.report()||'').slice(0,18000)}); fetch(url,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:b}).catch(function(){}); }catch(e){}
+  try{ var b=JSON.stringify({v:1,app:C.app,day:day(),report:plain(C.report()).slice(0,18000)}); fetch(url,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:b}).catch(function(){}); }catch(e){}
 });
 function daily(){ if(clean(get(UK)) && st().day!==day()) send(true); }
 setTimeout(daily,4000);
@@ -59,5 +62,5 @@ function act(k){
     ['touchstart','touchend','touchmove','pointerdown','pointerup','click','dblclick','contextmenu','selectstart','keydown'].forEach(function(m){ h.addEventListener(m,function(x){ x.stopPropagation(); }); }); },true);
 });
 new MutationObserver(function(){ var h=document.getElementById('rsync'); if(h&&!h.dataset.on){ msg=''; draw(); } }).observe(document.documentElement,{childList:true,subtree:true});
-window.__RSYNC={send:send,connect:connect,clean:clean};
+window.__RSYNC={plain:plain,send:send,connect:connect,clean:clean};
 })();

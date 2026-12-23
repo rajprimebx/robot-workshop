@@ -605,7 +605,7 @@ function showClosed(speak){
     <p>${S.newBotNext?'Your robot flew! 🚀 Tomorrow a new blueprint is waiting, with an empty fuel tank to fill.':'Great building today! Tomorrow, fill the green fuel bar again and keep building.'}</p>
     <p class="hint">Come back tomorrow, builder!</p>
     <div class="toprow" style="margin-top:22px;justify-content:center"><button class="btn small" id="gu">👪 For grown-ups</button></div></div>`;
-  $('#gu').onclick=grownups;
+  $('#gu').onclick=grownGate;
   if(speak) talk([S.newBotNext?'Amazing work today! Your robot flew! The workshop is closed for the night. Tomorrow you get a new robot to build. See you tomorrow!':'Great building today! The workshop is closed for the night. See you tomorrow!']);
   window.scrollTo(0,0);
 }
@@ -917,7 +917,7 @@ function home(){
   updBatt();
   app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>build(b.dataset.part));
   app.querySelectorAll('[data-paint]').forEach(b=>b.onclick=()=>paint(b.dataset.paint));
-  $('#gu').onclick=grownups;
+  $('#gu').onclick=grownGate;
   { const fh=$('#flyhome'); if(fh) fh.onclick=()=>flightShow(()=>{ if(canFly()&&!S.flew){ S.flew=true; S.flewDay=dayKey(); save(); } if(fuelFull()) closeDay(); else if(SCREEN==='home') home(); }); }
   { const cd=$('#closeday'); if(cd) cd.onclick=closeDay; }
   const nb=$('#newbot'); if(nb) nb.onclick=newRobot;
@@ -2224,6 +2224,20 @@ function buildReport(days){
 }
 
 /* ================= GROWN-UPS ================= */
+// Grown-ups only: a times question first, like the Potion Lab.
+function grownGate(){
+  if(document.getElementById('ggate')) return; hush();
+  const a=12+Math.floor(Math.random()*88), b=3+Math.floor(Math.random()*7); let n='';
+  const ov=document.createElement('div'); ov.className='overlay'; ov.id='ggate';
+  ov.innerHTML=`<div class="charged" role="dialog" aria-label="Grown-ups only" style="max-width:380px"><h2>👪 Grown-ups only</h2><p style="font-size:24px;margin:6px 0">What is ${a} × ${b}?</p>
+    <div id="ggn" style="background:#fff;color:#14213d;border-radius:14px;font-size:32px;font-weight:700;padding:6px;margin:8px auto;width:200px;min-height:54px">?</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:0 auto">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✖'].map(k=>`<button class="btn" data-k="${k}" style="min-height:52px;font-size:24px;justify-content:center">${k}</button>`).join('')}</div>
+    <div class="row" style="margin-top:12px;justify-content:center"><button class="btn" id="ggx">Back</button><button class="btn go" id="ggo">OK</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{ const k=x.dataset.k; if(k==='⌫') n=n.slice(0,-1); else if(k==='✖') n=''; else if(n.length<4) n+=k; ov.querySelector('#ggn').textContent=n||'?'; });
+  ov.querySelector('#ggx').onclick=()=>ov.remove();
+  ov.querySelector('#ggo').onclick=()=>{ const ok=Number(n)===a*b&&n!==''; ov.remove(); if(ok) grownups(); };
+}
 function grownups(){
   hush(); SCREEN='gu';
   const rows = MISSIONS.map(m=>{ const s=S.stats[m.id]||{rounds:0,first:0,shown:0};
@@ -2318,7 +2332,7 @@ load();
 openGame();
 /* Self-update: iPads keep an old copy of the page for up to 10 minutes. On opening (and waking), ask the site for the current version;
    if this copy is older, fetch the new one and reload, but never in the middle of play. Saved progress is not touched. */
-const BUILD='2026-12-22d';
+const BUILD='2026-12-22e';
 async function checkUpdate(){ try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
   if(!v||v.length>30||v===BUILD||sessionStorage.getItem('upd')===v) return;

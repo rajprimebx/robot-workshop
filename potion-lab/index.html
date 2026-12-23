@@ -814,7 +814,7 @@ async function earsRun(){const b=document.getElementById('ckgo'),li=document.get
 
 /* ---------- Say-it check: listens for his voice before moving on ---------- */
 let MICFAIL=false;
-function sayStat(k){S.sayc=S.sayc||{h1:0,h2:0,tap:0,t:0};S.sayc.t++;S.sayc[k]++;save();}
+function sayStat(k){const w=S.say22=S.say22||{h1:0,h2:0,tap:0,t:0};if(k in w){w.t++;w[k]++;}S.sayc=S.sayc||{h1:0,h2:0,tap:0,t:0};S.sayc.t++;S.sayc[k]++;save();}
 function sayBox(host,words){const d=document.createElement('div');d.className='saybox';d.innerHTML=`<div class="srow"><div class="sring" id="sring">🎤</div><div style="flex:1"><div id="smsg" class="smsg">Your turn! Say it out loud.</div><div class="smeter"><i id="smeter"></i></div></div></div>${words?`<div class="bridge" id="swords">${words.map(w=>`<span>${esc(w)}</span>`).join(' ')}</div>`:''}<div class="row"><button class="btn ghost small" style="color:#555" data-a="sayagain" data-free="1">🔊 Hear it again</button><button class="btn go small hidden" id="smic" data-a="micon" data-free="1">🎤 Turn on the mic</button><button class="btn go hidden" id="stap" data-a="saytap" data-free="1">🗣️ I said it!</button></div>`;host.appendChild(d);return d;}
 let SAYC=null;
 function sayCheck(host,text,sayText){const mode=S.set.sayCheck||'mic';if(mode==='off'||!host)return Promise.resolve('off');
@@ -833,7 +833,7 @@ function sayCheck(host,text,sayText){const mode=S.set.sayCheck||'mic';if(mode===
   if(mode==='tap'){tapMode();return;}
   /* "I said it" shows greyed out from the start. It turns on only after 3 listening tries, so he can't skip, but a mic that misses him can't trap him either. */
   {const b=box.querySelector('#stap');if(b){b.classList.remove('hidden');b.disabled=true;b.style.filter='grayscale(1)';b.style.opacity='.45';b.innerHTML='🗣️ I said it! <span style="font-size:15px">(after 3 tries)</span>';}C.tap=()=>finish('tap');}
-  const need=Math.max(500,Math.min(1400,words.length*170));
+  const need=Math.max(400,Math.min(900,words.length*110));
   const attempt=()=>{if(C.done)return;C.tries++;msg(C.tries===1?'Your turn! Say it out loud.':'Your turn again. Say it nice and loud!');sp.forEach(x=>x.classList.remove('on'));
    const t0=performance.now();let voice=0,last=t0;const gate=voiceGate();
    openMic().then(an=>{if(C.done){stopMic();return;}const buf=new Float32Array(an.fftSize);
@@ -1001,7 +1001,7 @@ function report(){const L=[];const d=new Date(NOW());L.push(`Ajay's Potion Lab: 
  LR.forEach(r=>{const x=S.rooms[r];L.push(`- ${ROOMS[r].n}: level ${x.lvl}, ${pc(x.first,x.att)} first try (${x.first}/${x.att} problems, ${x.rounds} ${plural(x.rounds,'round')}), hints ${x.hints||0}, worked solutions ${x.worked||0}`);const lvs=Object.keys(x.lv).sort();if(lvs.length)L.push('    by level: '+lvs.map(l=>`L${l} ${pc(x.lv[l].f,x.lv[l].a)} of ${x.lv[l].a}`).join('; '));});
  L.push(`- Mixed Cauldron: ${pc(S.mix.first,S.mix.att)} first try (${S.mix.first}/${S.mix.att})`);
  L.push('',`Recipe Reader before-solving steps:`,`- Finding the question sentence: ${S.pre.qOk}/${S.pre.qT} first try (${pc(S.pre.qOk,S.pre.qT)})`,`- Picking only the needed numbers: ${S.pre.nOk}/${S.pre.nT} first try (${pc(S.pre.nOk,S.pre.nT)})`);
- {const c=S.sayc||{h1:0,h2:0,tap:0,t:0};L.push('',`Saying it out loud: ${c.t} times. Heard the first time: ${c.h1}. Heard after a reminder: ${c.h2}. Not heard after 3 tries, so he tapped "I said it": ${c.tap}. Grown-up confirmed (hold): ${c.gu||0}. Check is set to: ${S.set.sayCheck||'mic'}${MICFAIL?' (microphone was blocked this session)':''}.`);const ck=(S.checks||[]).slice(-10);L.push(`Ears checks when the lab opened (last ${ck.length}): working ${ck.filter(x=>x.how==='ok').length}, skipped ${ck.filter(x=>x.how==='skip').length}.`);}
+ {const c=S.sayc||{h1:0,h2:0,tap:0,t:0};L.push('',`Saying it out loud: ${c.t} times. Heard the first time: ${c.h1}. Heard after a reminder: ${c.h2}. Not heard after 3 tries, so he tapped "I said it": ${c.tap}. Grown-up confirmed (hold): ${c.gu||0}. Check is set to: ${S.set.sayCheck||'mic'}${MICFAIL?' (microphone was blocked this session)':''}.`);const ck=(S.checks||[]).slice(-10);if(S.say22)L.push(`Since the Dec 22 mic fix: ${S.say22.t} times. Heard ${S.say22.h1+S.say22.h2}, not heard ${S.say22.tap}.`);L.push(`Ears checks when the lab opened (last ${ck.length}): working ${ck.filter(x=>x.how==='ok').length}, skipped ${ck.filter(x=>x.how==='skip').length}.`);}
  L.push('',`Hints used: ${S.hints}`,`Worked solutions shown: ${S.worked}`,`How-I-solved-it: ladder step ${S.explainLv||2} of 3 (1 hear it, 2 pick from 2, 3 pick from 3); picked right first try ${S.explains} of ${S.explainT||0}; hear-it rounds ${S.explainHear||0}`,`Wrong explanation picks he chooses most: ${Object.entries(S.xWrong||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,n])=>t+' ('+n+')').join(', ')||'none yet'}`,`"Draw it for me" used: ${S.draws||0}`,`Story type picked right first try (before solving word problems): ${(S.sty||{}).ok||0} of ${(S.sty||{}).t||0}`);
  L.push('','Minutes per day (last 7 days):');for(let k=6;k>=0;k--){const day=dayOf(NOW()-k*864e5);L.push(`- ${day}: ${Math.round((S.daily[day]||0)/60)} min`);}
  L.push('',`Brew Rush: best ${S.rush.best}; last scores: ${S.rush.scores.slice(-10).join(', ')||'none yet'}`);
@@ -1108,7 +1108,7 @@ load();if(S.rooms.drop.lvl>=3)S.rush.unlocked=true;
 if(goalMet()&&grandToday())showClosed();else showStart();
 /* Self-update: iPads keep an old copy of the page for up to 10 minutes. On opening (and waking), ask the site for the current version;
    if this copy is older, fetch the new one and reload, but never in the middle of play. Saved progress is not touched. */
-const BUILD='2026-12-22d';
+const BUILD='2026-12-22e';
 async function checkUpdate(){ try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
   if(!v||v.length>30||v===BUILD||sessionStorage.getItem('upd')===v) return;
