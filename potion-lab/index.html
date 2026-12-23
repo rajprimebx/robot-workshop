@@ -348,10 +348,59 @@ let VOICE=null,speechOK='speechSynthesis' in window,speakTimer=null,endTimer=nul
 function pickVoice(){if(!speechOK)return;const vs=speechSynthesis.getVoices()||[];const en=vs.filter(v=>/^en[-_]US/i.test(v.lang));
  VOICE=en.find(v=>/Samantha/.test(v.name))||en.find(v=>/Ava|Allison|Susan|Karen|Nicky/.test(v.name))||en.find(v=>v.localService)||en[0]||vs.find(v=>/^en/i.test(v.lang))||null;}
 if(speechOK){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}}
-function hush(){speechGen++;clearTimeout(speakTimer);clearTimeout(endTimer);curUtt=null;if(speechOK){try{speechSynthesis.cancel();}catch(e){}}}
-function say(text,opt={}){
- hush();const myGen=speechGen;let u=null;
- const done=(canceled)=>{if(opt._d)return;opt._d=1;clearTimeout(endTimer);if(curUtt===u)curUtt=null;if(!canceled)opt.onend&&opt.onend();else opt.oncancel&&opt.oncancel();};
+const LINE_CLIPS={
+ 'which potion shall we brew, ajay?':'../audio/potion/01-which-potion.mp3',
+ 'ready to brew? pick a room!':'../audio/potion/02-ready-to-brew.mp3',
+ 'watch me brew one first!':'../audio/potion/03-watch-me-brew.mp3',
+ 'now you try one!':'../audio/potion/04-now-you-try.mp3',
+ 'you checked carefully. great brewing!':'../audio/potion/05-checked-carefully.mp3',
+ 'nice careful work!':'../audio/potion/06-nice-careful-work.mp3',
+ 'you took your time, and it worked!':'../audio/potion/07-took-your-time.mp3',
+ 'that potion is perfect. good thinking!':'../audio/potion/08-potion-perfect.mp3',
+ 'you kept trying, and you got it!':'../audio/potion/09-kept-trying.mp3',
+ 'mistakes help us learn. you did it!':'../audio/potion/10-mistakes-help.mp3',
+ 'ah... choo! that potion fizzled.':'../audio/potion/11-achoo-fizzled.mp3',
+ "achoo! let's look at it together.":'../audio/potion/12-look-together.mp3'
+};
+const LINE_CLIP_MS={
+ '../audio/potion/01-which-potion.mp3':2508,'../audio/potion/02-ready-to-brew.mp3':2429,'../audio/potion/03-watch-me-brew.mp3':2116,
+ '../audio/potion/04-now-you-try.mp3':1724,'../audio/potion/05-checked-carefully.mp3':3318,'../audio/potion/06-nice-careful-work.mp3':2038,
+ '../audio/potion/07-took-your-time.mp3':3004,'../audio/potion/08-potion-perfect.mp3':3553,'../audio/potion/09-kept-trying.mp3':3004,
+ '../audio/potion/10-mistakes-help.mp3':3318,'../audio/potion/11-achoo-fizzled.mp3':3866,'../audio/potion/12-look-together.mp3':3318
+};
+function dragonVoiceOn(){return !S.familiar||S.familiar==='dragon';}
+function normSpeech(s){return String(s||'').replace(/[\u2018\u2019\u201A\u201B]/g,"'").replace(/[\u201C\u201D\u201E\u201F]/g,'"').replace(/\s+/g,' ').trim().toLowerCase();}
+function clipKeysLongest(){return Object.keys(LINE_CLIPS).sort((a,b)=>b.length-a.length);}
+function stripNormPrefix(raw,key){const s=String(raw||'');let i=0,ni=0;while(i<s.length&&/\s/.test(s[i]))i++;
+ while(i<s.length&&ni<key.length){let ch=s[i];if(/[\u2018\u2019\u201A\u201B]/.test(ch))ch="'";else if(/[\u201C\u201D\u201E\u201F]/.test(ch))ch='"';
+  if(/\s/.test(ch)){if(key[ni]===' '){ni++;i++;while(i<s.length&&/\s/.test(s[i]))i++;}else i++;continue;}
+  if(ch.toLowerCase()===key[ni]){ni++;i++;continue;}break;}
+ return s.slice(i).replace(/^\s+/,'');}
+function matchClip(text){if(!dragonVoiceOn())return null;const raw=String(text||''),n=normSpeech(raw);if(!n)return null;
+ if(LINE_CLIPS[n])return {src:LINE_CLIPS[n],rest:'',ms:LINE_CLIP_MS[LINE_CLIPS[n]]||2000};
+ for(const k of clipKeysLongest()){if(n.startsWith(k)&&n.length>k.length&&/[^a-z0-9']/i.test(n.charAt(k.length))){const rest=stripNormPrefix(raw,k);if(rest)return {src:LINE_CLIPS[k],rest,ms:LINE_CLIP_MS[LINE_CLIPS[k]]||2000};}}
+ return null;}
+let lineAudio=null,lineAudioFin=null,lineAudioTimer=null,linePrimed=false;
+const SILENT_CLIP='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+function primeLineAudio(){if(linePrimed||lineAudioFin)return;try{if(!lineAudio){lineAudio=new Audio();lineAudio.setAttribute('playsinline','');lineAudio.preload='auto';}
+ lineAudio.src=SILENT_CLIP;const pr=lineAudio.play();if(pr&&pr.then)pr.then(()=>{linePrimed=true;}).catch(()=>{});else linePrimed=true;}catch(e){}}
+['pointerup','touchend','click'].forEach(n=>document.addEventListener(n,primeLineAudio,{capture:true,passive:true}));
+function stopLineAudio(canceled){if(lineAudioTimer){clearTimeout(lineAudioTimer);lineAudioTimer=null;}
+ if(lineAudio){try{lineAudio.pause();}catch(e){}try{lineAudio.currentTime=0;}catch(e){}lineAudio.onended=lineAudio.onerror=null;}
+ if(lineAudioFin){const f=lineAudioFin;lineAudioFin=null;f(canceled?'cancel':'stop');}}
+function playLineAudio(src,ms){return new Promise(res=>{stopLineAudio(true);let done=false;
+ const fin=st=>{if(done)return;done=true;if(lineAudioTimer){clearTimeout(lineAudioTimer);lineAudioTimer=null;}if(lineAudioFin===fin)lineAudioFin=null;res(st);};
+ lineAudioFin=fin;
+ try{if(!lineAudio){lineAudio=new Audio();lineAudio.setAttribute('playsinline','');lineAudio.preload='auto';}
+  lineAudio.onended=()=>fin('ok');lineAudio.onerror=()=>fin('error');
+  if(lineAudio.src&&lineAudio.src.indexOf(src)!==-1){try{lineAudio.currentTime=0;}catch(e){}}
+  else{lineAudio.src=src;try{lineAudio.load();}catch(e){}}
+  const pr=lineAudio.play();if(pr&&pr.catch)pr.catch(()=>fin('error'));
+ }catch(e){fin('error');}
+ lineAudioTimer=setTimeout(()=>{const started=lineAudio&&lineAudio.currentTime>0.05;try{if(lineAudio){lineAudio.pause();lineAudio.currentTime=0;}}catch(e){}fin(started?'ok':'error');},Math.max(2500,(ms||2000)+1800));});}
+function hush(){speechGen++;clearTimeout(speakTimer);clearTimeout(endTimer);curUtt=null;stopLineAudio(true);if(speechOK){try{speechSynthesis.cancel();}catch(e){}}}
+function sayTTS(text,opt,myGen,done){
+ let u=null;
  if(!speechOK||!text){setTimeout(()=>done(false),10);return;}
  u=new SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}☀-➿️‍]/gu,'').replace(/\bpotions\b/gi,'poe-shuns').replace(/\bpotion\b/gi,'poe-shun').replace(/×/g,' times ').replace(/−/g,' minus ').replace(/÷/g,' divided by '));
  u.rate=S.set.rate||.85;u.pitch=1.05;u.lang='en-US';if(VOICE)u.voice=VOICE;
@@ -363,6 +412,25 @@ function say(text,opt={}){
  if(opt.sync)go();else speakTimer=setTimeout(go,40);
  if(opt.onend)endTimer=setTimeout(()=>done(myGen!==speechGen),est+2500);
  return u;}
+function say(text,opt={}){
+ hush();const myGen=speechGen;
+ const done=(canceled)=>{if(opt._d)return;opt._d=1;clearTimeout(endTimer);curUtt=null;if(!canceled)opt.onend&&opt.onend();else opt.oncancel&&opt.oncancel();};
+ if(!text){setTimeout(()=>done(false),10);return;}
+ const hit=opt.onboundary?null:matchClip(text);
+ if(hit){
+  playLineAudio(hit.src,hit.ms).then(st=>{
+   if(myGen!==speechGen){done(true);return;}
+   if(st==='ok'){
+    if(hit.rest){
+     const nested={onend:()=>done(false),oncancel:()=>done(true),onboundary:opt.onboundary};
+     sayTTS(hit.rest,nested,myGen, (c)=>c?done(true):done(false));
+    }else done(false);
+   }else if(st==='cancel'||st==='stop') done(true);
+   else sayTTS(text,opt,myGen,done);
+  });
+  return;}
+ if(!speechOK){setTimeout(()=>done(false),10);return;}
+ return sayTTS(text,opt,myGen,done);}
 function sayP(text){return new Promise(r=>say(text,{onend:()=>r(true),oncancel:()=>r(false)}));}
 
 /* ================= fractions ================= */
@@ -742,7 +810,7 @@ async function doTest(){if(busy)return;const p=RS.p,val=given(),ok=p.kind==='cho
  else if(p.kind==='choice'){const el=APP.querySelector(`.choice[data-v="${RS.sel}"]`);if(el)el.style.boxShadow='0 0 0 6px #ffe07a,0 0 28px #ffe07a';await sleep(1100);}
  else{const n=Number(val)||0,steps=Math.min(n,14);const cnt=document.createElement('div');cnt.className='cnt';caul.appendChild(cnt);for(let k=1;k<=steps;k++){const v=Math.round(n*k/steps);cnt.textContent=v;const f=document.createElement('div');f.className='fall';f.textContent='💧';caul.appendChild(f);setTimeout(()=>f.remove(),520);SFX.drip();await sleep(Math.max(70,1300/Math.max(steps,1)));}if(!steps){cnt.textContent='0';await sleep(500);}await sleep(350);}
  busy=false;if(ok)onRight();else onWrong();}
-function praise(){return RS.first?pick(['You checked carefully. Great brewing!','You used the picture. Smart thinking!','Nice careful work!','You took your time, and it worked!','That potion is perfect. Good thinking!']):pick(['You kept trying, and you got it!','You fixed it. That is how real scientists work!','Mistakes help us learn. You did it!']);}
+function praise(){return RS.first?pick(['You checked carefully. Great brewing!','You used the picture. Nice careful work!','Nice careful work!','You took your time, and it worked!','That potion is perfect. Good thinking!']):pick(['You kept trying, and you got it!','You fixed it. That is how real scientists work!','Mistakes help us learn. You did it!']);}
 function recStat(kind){const st=roomStat(RS.room),p=RS.p;if(kind==='att'){st.att++;const lv=S.rooms[p.room]&&!RS.mix?(st.lv[p.lvl]=st.lv[p.lvl]||{a:0,f:0}):null;if(lv)lv.a++;}
  if(kind==='first'){st.first++;if(!RS.mix){const lv=st.lv[p.lvl];if(lv)lv.f++;}}if(kind==='hint'){st.hints=(st.hints||0)+1;S.hints++;}if(kind==='worked'){st.worked=(st.worked||0)+1;S.worked++;}}
 function spark(){const c=document.getElementById('caul');if(!c)return;const s=document.createElement('div');s.className='spark';s.textContent='✨';c.appendChild(s);}
@@ -1089,7 +1157,7 @@ let HT=null;
 function holdStart(e){const el=e.target.closest('[data-hold]');if(!el)return;e.preventDefault();const ms=Number(el.dataset.ms)||2000,bar=el.querySelector('.fillbar');if(bar){bar.style.transition='none';bar.style.width='0';requestAnimationFrame(()=>{bar.style.transition=`width ${ms}ms linear`;bar.style.width='100%';});}
  clearTimeout(HT);HT=setTimeout(()=>{HT=null;if(bar){bar.style.transition='none';bar.style.width='0';}const f=HOLD[el.dataset.hold];if(f)f();},ms);el._hold=1;}
 function holdEnd(e){if(HT){clearTimeout(HT);HT=null;}document.querySelectorAll('[data-hold] .fillbar').forEach(b=>{b.style.transition='width .2s';b.style.width='0';});}
-document.addEventListener('pointerdown',e=>{lastAct=NOW();holdStart(e);});
+document.addEventListener('pointerdown',e=>{lastAct=NOW();holdStart(e);primeLineAudio();});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,e=>{if(n==='pointerleave'&&e.target!==document)return;holdEnd(e);}));
 document.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('[data-hold]')&&!e.target.closest('[data-hold]').contains(e.relatedTarget))holdEnd(e);});
 let TS=null;
@@ -1117,7 +1185,7 @@ load();if(S.rooms.drop.lvl>=3)S.rush.unlocked=true;
 if(goalMet()&&grandToday())showClosed();else showStart();
 /* Self-update: iPads keep an old copy of the page for up to 10 minutes. On opening (and waking), ask the site for the current version;
    if this copy is older, fetch the new one and reload, but never in the middle of play. Saved progress is not touched. */
-const BUILD='2026-12-22h';
+const BUILD='2026-12-22i';
 async function checkUpdate(){ try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
   if(!v||v.length>30||v===BUILD||sessionStorage.getItem('upd')===v) return;

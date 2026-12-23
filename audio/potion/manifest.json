@@ -1,0 +1,126 @@
+{
+  "app": "Potion Lab \u2014 Dragon",
+  "voice_id": "eM1rtOCGALwDJQanVgGi",
+  "clips": [
+    {
+      "filename": "01-which-potion.mp3",
+      "text": "Which potion shall we brew, Ajay?",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 57711,
+      "duration_secs": 2.508,
+      "md5": "91de5c6125cd6a62505fcbfa17ae2c30"
+    },
+    {
+      "filename": "02-ready-to-brew.mp3",
+      "text": "Ready to brew? Pick a room!",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 56457,
+      "duration_secs": 2.429,
+      "md5": "3c5e237279f07b9e9266313ff224691e"
+    },
+    {
+      "filename": "03-watch-me-brew.mp3",
+      "text": "Watch me brew one first!",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 51441,
+      "duration_secs": 2.116,
+      "md5": "6c0fe4e2c10671100a94114b0c31a1c8"
+    },
+    {
+      "filename": "04-now-you-try.mp3",
+      "text": "Now you try one!",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 45172,
+      "duration_secs": 1.724,
+      "md5": "0f15c7a0ee51832722c80336ab483253"
+    },
+    {
+      "filename": "05-checked-carefully.mp3",
+      "text": "You checked carefully. Great brewing!",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 70667,
+      "duration_secs": 3.318,
+      "md5": "99c7b6efa9e1a3c4dae318d23f80c355"
+    },
+    {
+      "filename": "06-nice-careful-work.mp3",
+      "text": "Nice careful work!",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 50187,
+      "duration_secs": 2.038,
+      "md5": "3f1e55a7e870005cc93ecfba8c8600fd"
+    },
+    {
+      "filename": "07-took-your-time.mp3",
+      "text": "You took your time, and it worked!",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 65652,
+      "duration_secs": 3.004,
+      "md5": "20a4542c169834bc73aff83360a2f51f"
+    },
+    {
+      "filename": "08-potion-perfect.mp3",
+      "text": "That potion is perfect. Good thinking!",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 74429,
+      "duration_secs": 3.553,
+      "md5": "0d4786c5583fdb0825320ed9278103c9"
+    },
+    {
+      "filename": "09-kept-trying.mp3",
+      "text": "You kept trying, and you got it!",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 65652,
+      "duration_secs": 3.004,
+      "md5": "61dda2a7acecd0dad1274582b0bb63c1"
+    },
+    {
+      "filename": "10-mistakes-help.mp3",
+      "text": "Mistakes help us learn. You did it!",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 70667,
+      "duration_secs": 3.318,
+      "md5": "3c34b960b40491de5f14e14e0bf56333"
+    },
+    {
+      "filename": "11-achoo-fizzled.mp3",
+      "text": "Ah... CHOO! That potion fizzled.",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 79444,
+      "duration_secs": 3.866,
+      "md5": "fb3a1c0a9ccdffb56383d87a01eaffeb"
+    },
+    {
+      "filename": "12-look-together.mp3",
+      "text": "Achoo! Let's look at it together.",
+      "voice_id": "eM1rtOCGALwDJQanVgGi",
+      "voice_name": "Dragon",
+      "model_id": "eleven_v4",
+      "size_bytes": 70667,
+      "duration_secs": 3.318,
+      "md5": "ee350dc264c55f4a112ff82c0cac752d"
+    }
+  ]
+}
