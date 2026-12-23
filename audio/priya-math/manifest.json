@@ -1,0 +1,126 @@
+{
+  "app": "Priya's Number Bakery \u2014 Baker Bear",
+  "voice_id": "V5nZy42716tRLawcWFZH",
+  "clips": [
+    {
+      "filename": "01-looked-carefully.mp3",
+      "text": "You looked carefully!",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 50187,
+      "duration_secs": 2.038,
+      "md5": "78ace86315af27e2042394b31138b0ba"
+    },
+    {
+      "filename": "02-counted-each-one.mp3",
+      "text": "You counted each one!",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 51441,
+      "duration_secs": 2.116,
+      "md5": "d67b57e9fd1ab39e4f5147eee7e85aed"
+    },
+    {
+      "filename": "03-good-thinking.mp3",
+      "text": "Good thinking!",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 41410,
+      "duration_secs": 1.489,
+      "md5": "2db37b3bc43acbbba195017074d1bd37"
+    },
+    {
+      "filename": "04-you-found-it.mp3",
+      "text": "You found it!",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 40156,
+      "duration_secs": 1.411,
+      "md5": "7228d0d3cc62217ba1aa4db1f3cdcdcc"
+    },
+    {
+      "filename": "05-nice-careful-work.mp3",
+      "text": "Nice careful work!",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 50187,
+      "duration_secs": 2.038,
+      "md5": "bdcd2456fb55de22169f5c88a9895807"
+    },
+    {
+      "filename": "06-you-checked-it.mp3",
+      "text": "You checked it!",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 41410,
+      "duration_secs": 1.489,
+      "md5": "518f2bf0adaf1d8f98d28a351700c982"
+    },
+    {
+      "filename": "07-watch-me.mp3",
+      "text": "Watch me.",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 34723,
+      "duration_secs": 1.071,
+      "md5": "7938fcd9e6cc5465a2eb6c7de4d065b0"
+    },
+    {
+      "filename": "08-look-together.mp3",
+      "text": "Let's look together.",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 43918,
+      "duration_secs": 1.646,
+      "md5": "5b7c58c85c31097d2e7a0419044e7589"
+    },
+    {
+      "filename": "09-slow-fingers.mp3",
+      "text": "Slow fingers. One tap at a time.",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 78191,
+      "duration_secs": 3.788,
+      "md5": "e1a2a4505be33bffa09936294f592b19"
+    },
+    {
+      "filename": "10-i-heard-you.mp3",
+      "text": "I heard you!",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 42664,
+      "duration_secs": 1.567,
+      "md5": "af78d8ab659092ed3ef9e29f74b3c125"
+    },
+    {
+      "filename": "11-quick-peek.mp3",
+      "text": "Quick peek!",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 37231,
+      "duration_secs": 1.228,
+      "md5": "04c51d0901f94225fac304e30da21385"
+    },
+    {
+      "filename": "12-ring-the-bell.mp3",
+      "text": "Ring the bell!",
+      "voice_id": "V5nZy42716tRLawcWFZH",
+      "voice_name": "Baker bear",
+      "model_id": "eleven_v4",
+      "size_bytes": 40156,
+      "duration_secs": 1.411,
+      "md5": "58838fc60846fafed43627738f8935b3"
+    }
+  ]
+}

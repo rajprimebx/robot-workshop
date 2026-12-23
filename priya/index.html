@@ -762,31 +762,140 @@ function pickVoices(){
   ES_VOICE = vs.find(v=>/es[-_]US/i.test(v.lang)) || vs.find(v=>/es[-_]MX/i.test(v.lang)) || null;
 }
 if(synthOK){ pickVoices(); try{ speechSynthesis.addEventListener('voiceschanged',pickVoices); }catch(e){ try{ speechSynthesis.onvoiceschanged=pickVoices; }catch(_){} } }
+const LINE_CLIPS = {
+  'you did it, priya!':'../audio/priya/01-you-did-it.mp3',
+  'great listening, priya!':'../audio/priya/02-great-listening.mp3',
+  "yay, priya! that's it!":'../audio/priya/03-yay-thats-it.mp3',
+  'you looked so carefully, priya!':'../audio/priya/04-looked-carefully.mp3',
+  'high five, priya!':'../audio/priya/05-high-five.mp3',
+  'nice thinking, priya!':'../audio/priya/06-nice-thinking.mp3',
+  'you listened for the sound, priya!':'../audio/priya/07-listened-for-sound.mp3',
+  'you kept trying, priya!':'../audio/priya/08-kept-trying.mp3',
+  "you didn't give up! yay!":'../audio/priya/09-didnt-give-up.mp3',
+  'good trying, priya! you got it!':'../audio/priya/10-good-trying.mp3',
+  "that's it! trying again helps us learn!":'../audio/priya/11-trying-helps-learn.mp3',
+  'you worked so hard on that one!':'../audio/priya/12-worked-so-hard.mp3'
+};
+const LINE_CLIP_MS = {
+  '../audio/priya/01-you-did-it.mp3':1881,'../audio/priya/02-great-listening.mp3':2194,'../audio/priya/03-yay-thats-it.mp3':2691,
+  '../audio/priya/04-looked-carefully.mp3':3004,'../audio/priya/05-high-five.mp3':1881,'../audio/priya/06-nice-thinking.mp3':2038,
+  '../audio/priya/07-listened-for-sound.mp3':2691,'../audio/priya/08-kept-trying.mp3':2429,'../audio/priya/09-didnt-give-up.mp3':2926,
+  '../audio/priya/10-good-trying.mp3':3318,'../audio/priya/11-trying-helps-learn.mp3':3709,'../audio/priya/12-worked-so-hard.mp3':3004
+};
+function normSpeech(s){
+  return String(s||'').replace(/[\u2018\u2019\u201A\u201B]/g,"'").replace(/[\u201C\u201D\u201E\u201F]/g,'"').replace(/\s+/g,' ').trim().toLowerCase();
+}
+function clipKeysLongest(){ return Object.keys(LINE_CLIPS).sort((a,b)=>b.length-a.length); }
+function stripNormPrefix(raw, key){
+  const s = String(raw||'');
+  let i=0, ni=0;
+  while(i<s.length && /\s/.test(s[i])) i++;
+  while(i<s.length && ni<key.length){
+    let ch=s[i];
+    if(/[\u2018\u2019\u201A\u201B]/.test(ch)) ch="'";
+    else if(/[\u201C\u201D\u201E\u201F]/.test(ch)) ch='"';
+    if(/\s/.test(ch)){
+      if(key[ni]===' '){ ni++; i++; while(i<s.length && /\s/.test(s[i])) i++; }
+      else i++;
+      continue;
+    }
+    if(ch.toLowerCase()===key[ni]){ ni++; i++; continue; }
+    break;
+  }
+  return s.slice(i).replace(/^\s+/,'');
+}
+function matchClip(text){
+  const raw = String(text||'');
+  const n = normSpeech(raw);
+  if(!n) return null;
+  if(LINE_CLIPS[n]) return {src:LINE_CLIPS[n], rest:'', ms:LINE_CLIP_MS[LINE_CLIPS[n]]||2000};
+  for(const k of clipKeysLongest()){
+    if(n.startsWith(k) && n.length>k.length && /[^a-z0-9']/i.test(n.charAt(k.length))){
+      const rest = stripNormPrefix(raw, k);
+      if(rest) return {src:LINE_CLIPS[k], rest, ms:LINE_CLIP_MS[LINE_CLIPS[k]]||2000};
+    }
+  }
+  return null;
+}
+function parentClipId(text){
+  const n = normSpeech(text);
+  if(CLIPS[text]) return text;
+  for(const id of Object.keys(CLIPS)){ if(normSpeech(id)===n) return id; }
+  return null;
+}
+let lineAudio=null, lineAudioFin=null, lineAudioTimer=null;
+function stopLineAudio(canceled){
+  if(lineAudioTimer){ clearTimeout(lineAudioTimer); lineAudioTimer=null; }
+  if(lineAudio){ try{ lineAudio.pause(); }catch(e){} try{ lineAudio.currentTime=0; }catch(e){} lineAudio.onended=lineAudio.onerror=null; }
+  if(lineAudioFin){ const f=lineAudioFin; lineAudioFin=null; f(canceled?'cancel':'stop'); }
+}
+function playLineAudio(src, ms){
+  return new Promise(res=>{
+    stopLineAudio(true);
+    let done=false;
+    const fin=st=>{ if(done) return; done=true; if(lineAudioTimer){ clearTimeout(lineAudioTimer); lineAudioTimer=null; } if(lineAudioFin===fin) lineAudioFin=null; res(st); };
+    lineAudioFin=fin;
+    try{
+      if(clipAudio){ try{ clipAudio.pause(); }catch(e){} try{ clipAudio.currentTime=0; }catch(e){} }
+      if(!lineAudio){ lineAudio=new Audio(); lineAudio.setAttribute('playsinline',''); lineAudio.preload='auto'; }
+      lineAudio.onended=()=>fin('ok');
+      lineAudio.onerror=()=>fin('error');
+      if(lineAudio.src && lineAudio.src.indexOf(src)!==-1){ try{ lineAudio.currentTime=0; }catch(e){} }
+      else { lineAudio.src=src; try{ lineAudio.load(); }catch(e){} }
+      const pr=lineAudio.play();
+      if(pr && pr.catch) pr.catch(()=>fin('error'));
+    }catch(e){ fin('error'); }
+    lineAudioTimer=setTimeout(()=>{
+      const started = lineAudio && lineAudio.currentTime>0.05;
+      try{ if(lineAudio){ lineAudio.pause(); lineAudio.currentTime=0; } }catch(e){}
+      fin(started?'ok':'error');
+    }, Math.max(2500, (ms||2000)+1800));
+  });
+}
+function sayOneTTS(text, opt, fin){
+  const rate = Math.max(0.3, Math.min(1.2, (opt.r||1) * S.set.rate));
+  if(!synthOK){ setTimeout(fin, T(400 + text.length*70/rate)); return; }
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    if(opt.es){ if(!ES_VOICE){ fin(); return; } u.voice=ES_VOICE; u.lang=ES_VOICE.lang; }
+    else { if(VOICE) u.voice=VOICE; u.lang='en-US'; }
+    u.rate = rate; u.pitch = opt.p || 1.12; u.volume = 1;
+    u.onend=fin; u.onerror=fin;
+    if(opt.onb) u.onboundary = opt.onb;
+    try{ if(speechSynthesis.paused) speechSynthesis.resume(); }catch(_){}
+    speechSynthesis.speak(u);
+    if(opt.onstart) opt.onstart();
+  }catch(e){ fin(); }
+  setTimeout(fin, T(2500) + text.length*110/rate);      // safety net if Safari never fires onend
+}
 function sayOne(text, opt){
   opt = opt||{};
   return new Promise(res=>{
     text = String(text||'').replace(/^[\s.,!?;:]+/, '');
     if(!/[A-Za-z0-9]/.test(text)){ res(); return; }   // a lone '!' or '?' would be read as "exclamation point"
     let done=false; const fin=()=>{ if(!done){ done=true; res(); } };
-    const rate = Math.max(0.3, Math.min(1.2, (opt.r||1) * S.set.rate));
-    if(!synthOK){ setTimeout(fin, T(400 + text.length*70/rate)); return; }
-    try{
-      const u = new SpeechSynthesisUtterance(text);
-      if(opt.es){ if(!ES_VOICE){ fin(); return; } u.voice=ES_VOICE; u.lang=ES_VOICE.lang; }
-      else { if(VOICE) u.voice=VOICE; u.lang='en-US'; }
-      u.rate = rate; u.pitch = opt.p || 1.12; u.volume = 1;
-      u.onend=fin; u.onerror=fin;
-      if(opt.onb) u.onboundary = opt.onb;
-      try{ if(speechSynthesis.paused) speechSynthesis.resume(); }catch(_){}
-      speechSynthesis.speak(u);
-      if(opt.onstart) opt.onstart();
-    }catch(e){ fin(); }
-    setTimeout(fin, T(2500) + text.length*110/rate);      // safety net if Safari never fires onend
+    const id = talkId;
+    const parentId = parentClipId(text);
+    if(parentId){ playClip(parentId).then(fin); return; }   // grown-up recording wins over character MP3s
+    const hit = (!opt.es && !opt.onb) ? matchClip(text) : null;
+    if(hit){
+      playLineAudio(hit.src, hit.ms).then(st=>{
+        if(id!==talkId){ fin(); return; }
+        if(st==='ok'){
+          if(hit.rest) sayOne(hit.rest, opt).then(fin);
+          else fin();
+        }else if(st==='cancel'||st==='stop') fin();
+        else sayOneTTS(text, opt, fin);
+      });
+      return;
+    }
+    sayOneTTS(text, opt, fin);
   });
 }
 /* talk(list): items are 'text' or {t, r(rate), es, pause, hl(element)}. A new talk() stops the old one. */
 function talk(list){
   const id = ++talkId;
+  stopLineAudio(true);
   if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} }
   const items = (Array.isArray(list)?list:[list]).filter(x=>x!==null&&x!==undefined&&x!=='');
   setTalking(true);
@@ -839,12 +948,13 @@ function playClip(id){
     setTimeout(fin, T(3500));
   });
 }
-function hush(){ try{ if(clipAudio) clipAudio.pause(); }catch(e){} talkId++; if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} } setTalking(false); $$('.card.lit').forEach(x=>x.classList.remove('lit')); }
+function hush(){ try{ if(clipAudio){ clipAudio.pause(); clipAudio.currentTime=0; } }catch(e){} stopLineAudio(true); talkId++; if(synthOK){ try{ speechSynthesis.cancel(); }catch(e){} } setTalking(false); $$('.card.lit').forEach(x=>x.classList.remove('lit')); }
 function setTalking(on){ speaking=on; $$('.bunny').forEach(b=>b.classList.toggle('talking',on)); }
 let audioUnlocked=false;
 function unlockAudio(){
   ac();
   if(!clipAudio){ try{ clipAudio = new Audio(); clipAudio.setAttribute('playsinline',''); }catch(e){} }
+  if(!lineAudio){ try{ lineAudio = new Audio(); lineAudio.setAttribute('playsinline',''); }catch(e){} }
   if(!audioUnlocked && synthOK){ audioUnlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} pickVoices(); }
 }
 document.addEventListener('pointerdown', unlockAudio, {passive:true, capture:true});

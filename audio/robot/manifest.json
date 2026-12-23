@@ -1,0 +1,126 @@
+{
+  "app": "Ajay's Robot Workshop",
+  "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+  "clips": [
+    {
+      "filename": "01-super-builder.mp3",
+      "text": "Super builder!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 45172,
+      "duration_secs": 1.724,
+      "md5": "676f7fa54f6d56dbd4518975538a234f"
+    },
+    {
+      "filename": "02-gear-tastic.mp3",
+      "text": "Gear-tastic!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 45172,
+      "duration_secs": 1.724,
+      "md5": "8c1ebbba086b3b369fe6debf64d39961"
+    },
+    {
+      "filename": "03-bolts-and-bricks.mp3",
+      "text": "Bolts and bricks, yes!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 56457,
+      "duration_secs": 2.429,
+      "md5": "477bb348d4a6bd8e5ef8b51c05996be2"
+    },
+    {
+      "filename": "04-robot-approved.mp3",
+      "text": "Robot approved!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 47680,
+      "duration_secs": 1.881,
+      "md5": "3ea65217691dca4b0e800b4e4e51a9b6"
+    },
+    {
+      "filename": "05-boom-nailed-it.mp3",
+      "text": "Boom! Nailed it!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 48933,
+      "duration_secs": 1.959,
+      "md5": "b2314959b717ec893d1da1ea84feaa2b"
+    },
+    {
+      "filename": "06-high-five-builder.mp3",
+      "text": "High five, builder!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 48933,
+      "duration_secs": 1.959,
+      "md5": "ec5c1c2a3cc54828fed8623c3d3426d6"
+    },
+    {
+      "filename": "07-kept-trying.mp3",
+      "text": "You kept trying, and you got it!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 60636,
+      "duration_secs": 2.691,
+      "md5": "33749c64abdc68ba7255ab68b8c8255e"
+    },
+    {
+      "filename": "08-great-second-try.mp3",
+      "text": "Great second try!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 45172,
+      "duration_secs": 1.724,
+      "md5": "16453addcd17cae6b4b2508eaa8bf0b3"
+    },
+    {
+      "filename": "09-how-builders-do-it.mp3",
+      "text": "That is how builders do it!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 55203,
+      "duration_secs": 2.351,
+      "md5": "6ffa88e278503495c8748f1ef58a49e6"
+    },
+    {
+      "filename": "10-try-again.mp3",
+      "text": "Try again!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 38484,
+      "duration_secs": 1.306,
+      "md5": "d1c7172d5458b24104478477ca4a34ef"
+    },
+    {
+      "filename": "11-blast-off.mp3",
+      "text": "Blast off! Wheee!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 61890,
+      "duration_secs": 2.769,
+      "md5": "133000c7286dda98e01263e0b3a5b35a"
+    },
+    {
+      "filename": "12-robot-complete.mp3",
+      "text": "Wow! Your robot is complete!",
+      "voice_id": "fEwPSVyOa2Q0yIeIxvwO",
+      "voice_name": "Robot",
+      "model_id": "eleven_v4",
+      "size_bytes": 65652,
+      "duration_secs": 3.004,
+      "md5": "fcfbdd7a65e2db92140e3daa6612ed61"
+    }
+  ]
+}

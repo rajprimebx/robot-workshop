@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -317,38 +317,146 @@ if (synthOK){ pickVoices(); try { speechSynthesis.onvoiceschanged = pickVoices; 
 function rateNow(){ return S && S.set.rate === 'slow' ? 0.78 : (S && S.set.rate === 'fast' ? 1.0 : 0.9); }
 var talkId = 0, speaking = false, lastCancel = 0;
 function bearTalk(on){ var b = $('bear'); if (b) b.classList[on ? 'add' : 'remove']('talk'); }
+var LINE_CLIPS = {
+ 'you looked carefully!': '../audio/priya-math/01-looked-carefully.mp3',
+ 'you counted each one!': '../audio/priya-math/02-counted-each-one.mp3',
+ 'good thinking!': '../audio/priya-math/03-good-thinking.mp3',
+ 'you found it!': '../audio/priya-math/04-you-found-it.mp3',
+ 'nice careful work!': '../audio/priya-math/05-nice-careful-work.mp3',
+ 'you checked it!': '../audio/priya-math/06-you-checked-it.mp3',
+ 'watch me.': '../audio/priya-math/07-watch-me.mp3',
+ "let's look together.": '../audio/priya-math/08-look-together.mp3',
+ 'slow fingers. one tap at a time.': '../audio/priya-math/09-slow-fingers.mp3',
+ 'i heard you!': '../audio/priya-math/10-i-heard-you.mp3',
+ 'quick peek!': '../audio/priya-math/11-quick-peek.mp3',
+ 'ring the bell!': '../audio/priya-math/12-ring-the-bell.mp3'
+};
+var LINE_CLIP_MS = {
+ '../audio/priya-math/01-looked-carefully.mp3': 2038, '../audio/priya-math/02-counted-each-one.mp3': 2116,
+ '../audio/priya-math/03-good-thinking.mp3': 1489, '../audio/priya-math/04-you-found-it.mp3': 1411,
+ '../audio/priya-math/05-nice-careful-work.mp3': 2038, '../audio/priya-math/06-you-checked-it.mp3': 1489,
+ '../audio/priya-math/07-watch-me.mp3': 1071, '../audio/priya-math/08-look-together.mp3': 1646,
+ '../audio/priya-math/09-slow-fingers.mp3': 3788, '../audio/priya-math/10-i-heard-you.mp3': 1567,
+ '../audio/priya-math/11-quick-peek.mp3': 1228, '../audio/priya-math/12-ring-the-bell.mp3': 1411
+};
+function normSpeech(s){
+ return String(s || '').replace(/[\u2018\u2019\u201A\u201B]/g, "'").replace(/[\u201C\u201D\u201E\u201F]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function clipKeysLongest(){ return Object.keys(LINE_CLIPS).sort(function(a, b){ return b.length - a.length; }); }
+function stripNormPrefix(raw, key){
+ var s = String(raw || ''), i = 0, ni = 0;
+ while (i < s.length && /\s/.test(s[i])) i++;
+ while (i < s.length && ni < key.length){
+  var ch = s[i];
+  if (/[\u2018\u2019\u201A\u201B]/.test(ch)) ch = "'";
+  else if (/[\u201C\u201D\u201E\u201F]/.test(ch)) ch = '"';
+  if (/\s/.test(ch)){
+   if (key[ni] === ' '){ ni++; i++; while (i < s.length && /\s/.test(s[i])) i++; }
+   else i++;
+   continue;
+  }
+  if (ch.toLowerCase() === key[ni]){ ni++; i++; continue; }
+  break;
+ }
+ return s.slice(i).replace(/^\s+/, '');
+}
+function matchClip(text){
+ var raw = String(text || ''), n = normSpeech(raw);
+ if (!n) return null;
+ if (LINE_CLIPS[n]) return { src: LINE_CLIPS[n], rest: '', ms: LINE_CLIP_MS[LINE_CLIPS[n]] || 2000 };
+ var keys = clipKeysLongest();
+ for (var i = 0; i < keys.length; i++){
+  var k = keys[i];
+  if (n.indexOf(k) === 0 && n.length > k.length && /[^a-z0-9']/i.test(n.charAt(k.length))){
+   var rest = stripNormPrefix(raw, k);
+   if (rest) return { src: LINE_CLIPS[k], rest: rest, ms: LINE_CLIP_MS[LINE_CLIPS[k]] || 2000 };
+  }
+ }
+ return null;
+}
+var lineAudio = null, lineAudioFin = null, lineAudioTimer = null;
+function stopLineAudio(canceled){
+ if (lineAudioTimer){ clearTimeout(lineAudioTimer); lineAudioTimer = null; }
+ if (lineAudio){ try { lineAudio.pause(); } catch (e) {} try { lineAudio.currentTime = 0; } catch (e) {} lineAudio.onended = lineAudio.onerror = null; }
+ if (lineAudioFin){ var f = lineAudioFin; lineAudioFin = null; f(canceled ? 'cancel' : 'stop'); }
+}
+function playLineAudio(src, ms){
+ return new Promise(function(res){
+  stopLineAudio(true);
+  var done = false;
+  function fin(st){ if (done) return; done = true; if (lineAudioTimer){ clearTimeout(lineAudioTimer); lineAudioTimer = null; } if (lineAudioFin === fin) lineAudioFin = null; res(st); }
+  lineAudioFin = fin;
+  try {
+   if (!lineAudio){ lineAudio = new Audio(); lineAudio.setAttribute('playsinline', ''); lineAudio.preload = 'auto'; }
+   lineAudio.onended = function(){ fin('ok'); };
+   lineAudio.onerror = function(){ fin('error'); };
+   if (lineAudio.src && lineAudio.src.indexOf(src) !== -1){ try { lineAudio.currentTime = 0; } catch (e) {} }
+   else { lineAudio.src = src; try { lineAudio.load(); } catch (e) {} }
+   var pr = lineAudio.play();
+   if (pr && pr.catch) pr.catch(function(){ fin('error'); });
+  } catch (e) { fin('error'); }
+  lineAudioTimer = setTimeout(function(){
+   var started = lineAudio && lineAudio.currentTime > 0.05;
+   try { if (lineAudio){ lineAudio.pause(); lineAudio.currentTime = 0; } } catch (e) {}
+   fin(started ? 'ok' : 'error');
+  }, Math.max(2500, (ms || 2000) + 1800));
+ });
+}
+function sayOneTTS(text, opt, fin){
+ var go = function(){
+  try {
+   var u = new SpeechSynthesisUtterance(text);
+   if (VOICE) u.voice = VOICE;
+   u.lang = 'en-US'; var r = rateNow() * (opt.r || 1); u.rate = r; u.pitch = opt.p || 1.1; u.volume = 1;
+   var started = false; u.onstart = function(){ started = true; };
+   u.onend = fin; u.onerror = fin;
+   if (opt.onb) u.onboundary = opt.onb;
+   speaking = true; bearTalk(true);
+   speechSynthesis.speak(u);
+   setTimeout(fin, T(1200) + Math.round(text.length * 80 / r));
+   setTimeout(function(){ if (!started && !window.__NB_MUTE) fin(); }, T(1500));
+  } catch (e) { fin(); }
+ };
+ var since = Date.now() - lastCancel;
+ if (since < 120) setTimeout(go, 120 - since); else go();
+}
 function sayOne(text, opt){
  opt = opt || {};
  return new Promise(function(res){
   var done = false;
   function fin(){ if (done) return; done = true; speaking = false; bearTalk(false); res(); }
-  if (!synthOK || window.__NB_MUTE){ setTimeout(fin, T(300 + text.length * 55)); bearTalk(true); return; }
-  var go = function(){
-   try {
-    var u = new SpeechSynthesisUtterance(text);
-    if (VOICE) u.voice = VOICE;
-    u.lang = 'en-US'; var r = rateNow() * (opt.r || 1); u.rate = r; u.pitch = opt.p || 1.1; u.volume = 1;
-    var started = false; u.onstart = function(){ started = true; };
-    u.onend = fin; u.onerror = fin;
-    if (opt.onb) u.onboundary = opt.onb;
-    speaking = true; bearTalk(true);
-    speechSynthesis.speak(u);
-    // safety net: some iPad Safari versions never fire onend
-    setTimeout(fin, T(1200) + Math.round(text.length * 80 / r));
-    setTimeout(function(){ if (!started && !window.__NB_MUTE) fin(); }, T(1500)); // never started: don't freeze
-   } catch (e) { fin(); }
-  };
-  // iPad Safari can drop an utterance spoken right after cancel(); wait a beat
-  var since = Date.now() - lastCancel;
-  if (since < 120) setTimeout(go, 120 - since); else go();
+  if (window.__NB_MUTE){ setTimeout(fin, T(300 + String(text||'').length * 55)); bearTalk(true); return; }
+  var id = talkId;
+  var hit = opt.onb ? null : matchClip(text);
+  if (hit){
+   speaking = true; bearTalk(true);
+   playLineAudio(hit.src, hit.ms).then(function(st){
+    if (id !== talkId){ fin(); return; }
+    if (st === 'ok'){
+     if (hit.rest) sayOne(hit.rest, opt).then(function(){ fin(); });
+     else fin();
+    } else if (st === 'cancel' || st === 'stop') fin();
+    else if (!synthOK){ setTimeout(fin, T(300 + String(text||'').length * 55)); }
+    else sayOneTTS(text, opt, fin);
+   });
+   return;
+  }
+  if (!synthOK){ setTimeout(fin, T(300 + String(text||'').length * 55)); bearTalk(true); return; }
+  sayOneTTS(text, opt, fin);
  });
 }
-function hush(){ talkId++; if (synthOK){ try { speechSynthesis.cancel(); } catch (e) {} } lastCancel = Date.now(); speaking = false; bearTalk(false); }
+function hush(){ talkId++; stopLineAudio(true); if (synthOK){ try { speechSynthesis.cancel(); } catch (e) {} } lastCancel = Date.now(); speaking = false; bearTalk(false); }
 /* talk(list): items are strings or {t, r, pause, fn}. Resolves when finished or hushed. */
 function talk(list){
  if (!Array.isArray(list)) list = [list];
- // one sentence per utterance: shorter chunks, and onend is more reliable on iPad
- var parts = []; list.forEach(function(it){ if (typeof it === 'string'){ var m = it.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [it]; m.forEach(function(x){ x = x.trim(); if (x) parts.push(x); }); } else parts.push(it); }); list = parts;
+ // one sentence per utterance: shorter chunks, and onend is more reliable on iPad.
+ // Keep a full clip line together so "Slow fingers. One tap at a time." still matches its MP3.
+ var parts = []; list.forEach(function(it){
+  if (typeof it === 'string'){
+   if (matchClip(it)) parts.push(it);
+   else { var m = it.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [it]; m.forEach(function(x){ x = x.trim(); if (x) parts.push(x); }); }
+  } else parts.push(it);
+ }); list = parts;
  hush(); var id = talkId;
  var p = Promise.resolve();
  list.forEach(function(it){
@@ -366,6 +474,7 @@ var audioUnlocked = false;
 function unlockAudio(){
  if (audioUnlocked) return; audioUnlocked = true; pickVoices();
  actx();
+ if (!lineAudio){ try { lineAudio = new Audio(); lineAudio.setAttribute('playsinline', ''); } catch (e) {} }
  if (synthOK && !window.__NB_MUTE){ try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
 }
 

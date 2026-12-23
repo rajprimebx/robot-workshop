@@ -1,0 +1,126 @@
+{
+  "app": "Priya's Garden \u2014 Bunny",
+  "voice_id": "9nO2tsJve0IYjYjMK977",
+  "clips": [
+    {
+      "filename": "01-you-did-it.mp3",
+      "text": "You did it, Priya!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 47680,
+      "duration_secs": 1.881,
+      "md5": "83a693980d988aedd49bd1ac1dc08a50"
+    },
+    {
+      "filename": "02-great-listening.mp3",
+      "text": "Great listening, Priya!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 52695,
+      "duration_secs": 2.194,
+      "md5": "03ff1eb46f71fd53c9a6a46aa8249d6d"
+    },
+    {
+      "filename": "03-yay-thats-it.mp3",
+      "text": "Yay, Priya! That's it!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 60636,
+      "duration_secs": 2.691,
+      "md5": "687325d7b99e56dfcc1399e5aab9e638"
+    },
+    {
+      "filename": "04-looked-carefully.mp3",
+      "text": "You looked so carefully, Priya!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 65652,
+      "duration_secs": 3.004,
+      "md5": "98d6af2b29f05aee9db94e51baeb3311"
+    },
+    {
+      "filename": "05-high-five.mp3",
+      "text": "High five, Priya!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 47680,
+      "duration_secs": 1.881,
+      "md5": "2ba620aac81b4aaba7274a55558dc025"
+    },
+    {
+      "filename": "06-nice-thinking.mp3",
+      "text": "Nice thinking, Priya!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 50187,
+      "duration_secs": 2.038,
+      "md5": "dc78f1025b87b727a8cbbf80c1f24fb3"
+    },
+    {
+      "filename": "07-listened-for-sound.mp3",
+      "text": "You listened for the sound, Priya!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 60636,
+      "duration_secs": 2.691,
+      "md5": "564128f1003eaafe5e3a33910cfcd0d6"
+    },
+    {
+      "filename": "08-kept-trying.mp3",
+      "text": "You kept trying, Priya!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 56457,
+      "duration_secs": 2.429,
+      "md5": "e9abc9680ff30d00f13a3607282c8203"
+    },
+    {
+      "filename": "09-didnt-give-up.mp3",
+      "text": "You didn't give up! Yay!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 64398,
+      "duration_secs": 2.926,
+      "md5": "d794fb8c69fb00940c8f207e85e132af"
+    },
+    {
+      "filename": "10-good-trying.mp3",
+      "text": "Good trying, Priya! You got it!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 70667,
+      "duration_secs": 3.318,
+      "md5": "1c022709baf810a299f600598d7b135c"
+    },
+    {
+      "filename": "11-trying-helps-learn.mp3",
+      "text": "That's it! Trying again helps us learn!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 76937,
+      "duration_secs": 3.709,
+      "md5": "ab2db768753f07e5a9ab656130638830"
+    },
+    {
+      "filename": "12-worked-so-hard.mp3",
+      "text": "You worked so hard on that one!",
+      "voice_id": "9nO2tsJve0IYjYjMK977",
+      "voice_name": "Rhyme Pond",
+      "model_id": "eleven_v4",
+      "size_bytes": 65652,
+      "duration_secs": 3.004,
+      "md5": "f7b5922beca8b919844a98421a8a8a67"
+    }
+  ]
+}
