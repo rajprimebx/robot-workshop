@@ -29,13 +29,13 @@ export function HomeScreen({ stickers, onOpen, onStickers, onHear, muted, onTogg
         </div>
         <div className="topbar">
           <button className="icon-btn btn-hear" onClick={onHear} aria-label="Hear again">
-            Hear
+            🔊
           </button>
           <button className="icon-btn btn-mute" onClick={onToggleMute} aria-label={muted ? 'Unmute' : 'Mute'}>
-            {muted ? 'Muted' : 'Sound'}
+            {muted ? '🔇' : '🔈'}
           </button>
           <button className="icon-btn btn-stickers" onClick={onStickers} aria-label="Star stickers">
-            Stars
+            ★
           </button>
         </div>
       </header>

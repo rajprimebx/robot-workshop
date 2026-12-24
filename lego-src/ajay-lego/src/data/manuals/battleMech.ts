@@ -73,7 +73,6 @@ export function battleMech(): Manual {
   ])
   b.step('Head crest', 'Cap the head with a slope crest.', [
     b.p('slope_2x2', 'red', 2, 32, 2),
-    b.p('plate_1x1_round', 'yellow', 2, 35, 2),
   ])
   b.step('Left cannon', 'Mount the left cannon.', [
     b.p('slope_1x2', 'orange', 0, 20, 2),
@@ -85,17 +84,17 @@ export function battleMech(): Manual {
     'Final armor pins',
     'Pin the last armor rounds and square the stance.',
     [
-      b.p('plate_1x1_round', 'yellow', 0, 1, 1),
-      b.p('plate_1x1_round', 'yellow', 5, 1, 1),
-      b.p('plate_1x1_round', 'orange', 1, 1, 1),
-      b.p('plate_1x1_round', 'orange', 4, 1, 1),
+      b.p('plate_1x1', 'yellow', 0, 1, 1),
+      b.p('plate_1x1', 'yellow', 5, 1, 1),
+      b.p('plate_1x1', 'orange', 1, 1, 1),
+      b.p('plate_1x1', 'orange', 4, 1, 1),
     ],
     { checkpoint: 'Mech is standing. Check both knees before the trophy.' },
   )
 
   return b.finish({
     id: 'battle-mech',
-    number: '42110',
+    number: 'AJ-04',
     title: 'Battle Mech',
     subtitle: 'Walker with crystal visor and shoulder cannons',
     tier: 2,

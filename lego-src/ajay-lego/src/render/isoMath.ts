@@ -44,6 +44,8 @@ export function sceneSpan(placements: Placement[]): { w: number; d: number } {
   }
 }
 
+export { topologicalDepthSort } from '../../../shared/depthSort'
+
 export function depthKey(placement: Placement): number {
   const { w, d } = rotatedSize(placement.part, placement.rot)
   return placement.x + placement.z + w + d + placement.y * 0.01

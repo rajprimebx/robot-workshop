@@ -40,9 +40,9 @@ export function turboRaceCar(): Manual {
     b.p('brick_2x2_trans', 'trans_clear', 1, 5, 5),
     b.p('brick_2x2_trans', 'trans_blue', 3, 5, 5),
   ])
-  b.step('Hood slopes', 'Cap the nose with two yellow slopes.', [
-    b.p('slope_2x2', 'yellow', 1, 5, 7),
-    b.p('slope_2x2', 'yellow', 3, 5, 7),
+  b.step('Hood slopes', 'Flip the yellow hood slopes so the nose points down.', [
+    b.p('slope_2x2', 'yellow', 1, 5, 7, 180),
+    b.p('slope_2x2', 'yellow', 3, 5, 7, 180),
   ])
   b.step('Rear wing', 'Span a black plate and two tiles for the wing.', [
     b.p('plate_1x4', 'black', 1, 5, 1, 90),
@@ -53,17 +53,17 @@ export function turboRaceCar(): Manual {
     'Lamps and stance',
     'Press on the round lamps and check the wheel stance.',
     [
-      b.p('plate_1x1_round', 'white', 1, 8, 8),
-      b.p('plate_1x1_round', 'white', 4, 8, 8),
-      b.p('plate_1x1_round', 'red', 1, 5, 2),
-      b.p('plate_1x1_round', 'red', 4, 5, 2),
+      b.p('plate_1x1', 'white', 1, 8, 5),
+      b.p('plate_1x1', 'white', 4, 8, 5),
+      b.p('plate_1x1', 'red', 1, 5, 2),
+      b.p('plate_1x1', 'red', 4, 5, 2),
     ],
     { checkpoint: 'Chassis locked. Roll it once, then park it on the shelf.' },
   )
 
   return b.finish({
     id: 'turbo-race-car',
-    number: '31042',
+    number: 'AJ-01',
     title: 'Turbo Race Car',
     subtitle: 'Twin-axle sprint car with crystal canopy',
     tier: 1,

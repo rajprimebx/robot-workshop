@@ -10,7 +10,7 @@
   --hear: #1f9d63;
   --card: #ffffff;
   --shadow: 0 10px 0 rgba(27, 36, 48, 0.12);
-  font-family: Nunito, "Trebuchet MS", sans-serif;
+  font-family: "Trebuchet MS", "Avenir Next", "Segoe UI", sans-serif;
   color: var(--ink);
   background: #d7ecff;
 }

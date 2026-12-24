@@ -8,20 +8,20 @@ export function cityGarageBridge(): Manual {
   b.step('Garage floor', 'Tile the garage floor.', [
     b.p('plate_2x2', 'dark_gray', 2, 1, 3),
     b.p('plate_2x2', 'dark_gray', 4, 1, 3),
-    b.p('plate_2x2', 'dark_gray', 6, 1, 3),
-    b.p('plate_2x2', 'dark_gray', 8, 1, 3),
+    b.p('plate_2x2', 'light_gray', 6, 1, 3),
+    b.p('plate_2x2', 'light_gray', 8, 1, 3),
   ])
   b.step('Garage floor front', 'Finish the garage floor.', [
     b.p('plate_2x2', 'dark_gray', 2, 1, 5),
     b.p('plate_2x2', 'dark_gray', 4, 1, 5),
-    b.p('plate_2x2', 'dark_gray', 6, 1, 5),
-    b.p('plate_2x2', 'dark_gray', 8, 1, 5),
+    b.p('plate_2x2', 'light_gray', 6, 1, 5),
+    b.p('plate_2x2', 'light_gray', 8, 1, 5),
   ])
   b.step('Garage floor door', 'Plate the door row.', [
     b.p('plate_2x2', 'dark_gray', 2, 1, 7),
     b.p('plate_2x2', 'dark_gray', 4, 1, 7),
-    b.p('plate_2x2', 'dark_gray', 6, 1, 7),
-    b.p('plate_2x2', 'dark_gray', 8, 1, 7),
+    b.p('plate_2x2', 'light_gray', 6, 1, 7),
+    b.p('plate_2x2', 'light_gray', 8, 1, 7),
   ])
   b.step('Back wall', 'Raise the back wall.', [
     b.p('brick_2x2', 'blue', 2, 2, 3),
@@ -60,13 +60,13 @@ export function cityGarageBridge(): Manual {
   b.step('Roof beams', 'Span the roof with beams on the walls.', [
     b.p('plate_1x8', 'dark_gray', 2, 8, 3, 90),
     b.p('plate_1x8', 'dark_gray', 2, 8, 5, 90),
-    b.p('plate_1x8', 'dark_gray', 2, 8, 7, 90),
-    b.p('plate_1x8', 'dark_gray', 2, 8, 9, 90),
+    b.p('plate_1x8', 'black', 2, 8, 7, 90),
+    b.p('plate_1x8', 'black', 2, 8, 9, 90),
   ])
   b.step('Roof deck front', 'Finish the roof deck.', [
-    b.p('plate_1x8', 'dark_gray', 2, 8, 4, 90),
-    b.p('plate_1x8', 'dark_gray', 2, 8, 6, 90),
-    b.p('plate_1x8', 'dark_gray', 2, 8, 8, 90),
+    b.p('plate_1x8', 'black', 2, 8, 4, 90),
+    b.p('plate_1x8', 'light_gray', 2, 8, 6, 90),
+    b.p('plate_1x8', 'light_gray', 2, 8, 8, 90),
   ])
   b.step('Roof lip', 'Plate the door lip.', [
     b.p('plate_1x2', 'yellow', 2, 9, 9),
@@ -113,14 +113,14 @@ export function cityGarageBridge(): Manual {
       b.p('plate_1x4', 'green', 8, 1, 16, 90),
       b.p('brick_1x1', 'black', 12, 1, 4),
       b.p('brick_1x1', 'black', 12, 4, 4),
-      b.p('plate_1x1_round', 'yellow', 12, 7, 4),
+      b.p('plate_1x1', 'yellow', 12, 7, 4),
     ],
     { checkpoint: 'Garage and bridge are in. Walk the span before the trophy.' },
   )
 
   return b.finish({
     id: 'city-garage-bridge',
-    number: '42155',
+    number: 'AJ-05',
     title: 'City Garage & Bridge',
     subtitle: 'Grey-plate street scene with crystal windows',
     tier: 2,

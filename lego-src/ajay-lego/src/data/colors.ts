@@ -40,6 +40,7 @@ export const COLORS: Record<ColorId, ColorDef> = {
   purple: color('purple', 'Purple', '#7a3db8'),
   brown: color('brown', 'Brown', '#6b3a22'),
   tan: color('tan', 'Tan', '#d8c39a'),
+  teal: color('teal', 'Teal', '#0f9aa8'),
   trans_blue: color('trans_blue', 'Trans blue', '#4aa3e8', true),
   trans_clear: color('trans_clear', 'Trans clear', '#d9eef8', true),
   duplo_red: color('duplo_red', 'DUPLO red', '#e1261c'),

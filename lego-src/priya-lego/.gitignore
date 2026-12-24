@@ -26,6 +26,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Generated narration clips stay local until someone chooses to commit them.
-public/audio/steps/**/*.mp3
-!public/audio/steps/.gitkeep
+# Keep generated narration clips eligible for commit when they exist.
+!public/audio/steps/**/*.mp3
+!public/audio/*.mp3

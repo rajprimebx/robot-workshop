@@ -8,8 +8,8 @@ export function monsterTruck(): Manual {
   const front = b.p('axle_plate_2x6', 'black', 1, 0, 8, 90)
   b.step('Rear monster axle', 'Lay the long rear axle plate.', [rear])
   b.step('Front monster axle', 'Lay the matching front axle plate.', [front])
-  b.step('Rear rollers', 'Seat the two rear wheels on the outer pins.', b.wheelsFor(rear))
-  b.step('Front rollers', 'Seat the two front wheels on the outer pins.', b.wheelsFor(front))
+  b.step('Rear rollers', 'Seat all four rear wheels on the long-axle pins.', b.wheelsFor(rear))
+  b.step('Front rollers', 'Seat all four front wheels on the long-axle pins.', b.wheelsFor(front))
   b.step('Chassis fill', 'Fill the gap between the axles.', [
     b.p('plate_1x4', 'black', 2, 0, 3),
     b.p('plate_1x4', 'black', 3, 0, 3),
@@ -38,11 +38,13 @@ export function monsterTruck(): Manual {
     b.p('brick_2x2', 'dark_gray', 2, 2, 8),
     b.p('brick_2x2', 'dark_gray', 4, 2, 8),
   ])
-  b.step('Bed floor', 'Plate the lifted bed.', [
+  b.step('Bed floor', 'Plate the lifted bed and tie the stacks.', [
     b.p('plate_2x2', 'black', 2, 5, 2),
     b.p('plate_2x2', 'black', 4, 5, 2),
     b.p('plate_2x2', 'black', 2, 5, 4),
     b.p('plate_2x2', 'black', 4, 5, 4),
+    b.p('plate_1x4', 'dark_gray', 2, 6, 2, 90),
+    b.p('plate_1x4', 'dark_gray', 2, 6, 3, 90),
   ])
   b.step('Cab floor', 'Plate the cab floor.', [
     b.p('plate_2x2', 'black', 2, 5, 6),
@@ -55,9 +57,9 @@ export function monsterTruck(): Manual {
     b.p('brick_2x2', 'orange', 4, 6, 6),
   ])
   b.step('Rear bed walls', 'Raise the rear bed walls.', [
-    b.p('brick_1x2', 'orange', 2, 6, 2),
-    b.p('brick_1x2', 'orange', 5, 6, 2),
-    b.p('brick_2x2', 'orange', 3, 6, 2),
+    b.p('brick_1x2', 'orange', 2, 7, 2),
+    b.p('brick_1x2', 'orange', 5, 7, 2),
+    b.p('brick_2x2', 'orange', 3, 7, 2),
   ])
   b.step('Crystal windshield', 'Drop in the blue crystal windshield.', [
     b.p('brick_2x2_trans', 'trans_blue', 2, 9, 6),
@@ -71,8 +73,8 @@ export function monsterTruck(): Manual {
   ])
   b.step('Roof lamps', 'Add the roof lamp bar.', [
     b.p('plate_1x4', 'yellow', 2, 13, 6, 90),
-    b.p('plate_1x1_round', 'white', 2, 14, 6),
-    b.p('plate_1x1_round', 'white', 5, 14, 6),
+    b.p('plate_1x1', 'white', 2, 14, 6),
+    b.p('plate_1x1', 'white', 5, 14, 6),
   ])
   b.step('Hood slopes', 'Slope the hood down to the nose.', [
     b.p('slope_2x2', 'orange', 2, 5, 8),
@@ -85,23 +87,23 @@ export function monsterTruck(): Manual {
     b.p('plate_1x2', 'orange', 6, 1, 8),
   ])
   b.step('Bed cargo', 'Load the bed with a crate lid.', [
-    b.p('plate_2x2', 'brown', 3, 9, 2),
+    b.p('plate_2x2', 'brown', 3, 10, 2),
   ])
   b.step(
     'Stance check',
     'Press the last lamps and check the high stance.',
     [
-      b.p('plate_1x1_round', 'yellow', 2, 8, 8),
-      b.p('plate_1x1_round', 'yellow', 5, 8, 8),
-      b.p('plate_1x1_round', 'red', 2, 9, 2),
-      b.p('plate_1x1_round', 'red', 5, 9, 2),
+      b.p('plate_1x1', 'yellow', 2, 13, 7),
+      b.p('plate_1x1', 'yellow', 5, 13, 7),
+      b.p('plate_1x1', 'red', 2, 10, 2),
+      b.p('plate_1x1', 'red', 5, 10, 2),
     ],
     { checkpoint: 'High stance locked. Roll it — the axles should stay square.' },
   )
 
   return b.finish({
     id: 'monster-truck',
-    number: '42077',
+    number: 'AJ-03',
     title: 'Monster Truck',
     subtitle: 'Long-axle crawler with lifted cab',
     tier: 2,

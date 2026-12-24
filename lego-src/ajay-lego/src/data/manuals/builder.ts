@@ -53,7 +53,7 @@ export class ManualBuilder {
     title: string,
     speak: string,
     placements: Placement[],
-    extra: Partial<Pick<ManualStep, 'checkpoint' | 'view' | 'highlightLayer' | 'combine'>> = {},
+    extra: Partial<Pick<ManualStep, 'checkpoint' | 'view' | 'highlightLayer' | 'combine' | 'checkStuds' | 'swapHint'>> = {},
   ): this {
     this.steps.push({
       n: this.steps.length + 1,

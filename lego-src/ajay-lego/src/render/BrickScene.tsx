@@ -2,7 +2,7 @@ import { COLORS } from '../data/colors'
 import { partDef } from '../data/parts'
 import { rotatedSize } from '../engine/geometry'
 import type { Placement, ScenePiece, ViewAngle } from '../engine/types'
-import { depthKey, iso, PH, rotatePlacement, sceneSpan, SX, SY, topStuds } from './isoMath'
+import { iso, PH, rotatePlacement, sceneSpan, SX, SY, topologicalDepthSort, topStuds } from './isoMath'
 
 interface BrickSceneProps {
   pieces: ScenePiece[] | Placement[]
@@ -73,6 +73,29 @@ function BrickShape({
   const right = [iso(x1, y0, z0), iso(x1, y0, z1), iso(x1, y1, z1), iso(x1, y1, z0)]
 
   let topPoints = top
+  if (def.lShape) {
+    const cells = [
+      [x0, z0],
+      [x0 + 1, z0],
+      [x0, z0 + 1],
+    ]
+    return (
+      <g opacity={opacity}>
+        {cells.map(([cx, cz]) => {
+          const cellTop = [iso(cx, y1, cz), iso(cx + 1, y1, cz), iso(cx + 1, y1, cz + 1), iso(cx, y1, cz + 1)]
+          const cellLeft = [iso(cx, y0, cz + 1), iso(cx + 1, y0, cz + 1), iso(cx + 1, y1, cz + 1), iso(cx, y1, cz + 1)]
+          const cellRight = [iso(cx + 1, y0, cz), iso(cx + 1, y0, cz + 1), iso(cx + 1, y1, cz + 1), iso(cx + 1, y1, cz)]
+          return (
+            <g key={`${cx}-${cz}`}>
+              <polygon points={poly(cellLeft)} fill={color.left} stroke={stroke} strokeWidth={sw} />
+              <polygon points={poly(cellRight)} fill={color.right} stroke={stroke} strokeWidth={sw} />
+              <polygon points={poly(cellTop)} fill={color.top} stroke={stroke} strokeWidth={sw} />
+            </g>
+          )
+        })}
+      </g>
+    )
+  }
   if (def.kind === 'slope') {
     const high = iso(x0, y1, z1)
     const lowA = iso(x0, y0 + 1, z0)
@@ -112,12 +135,9 @@ export function BrickScene({
   const rotated = raw
     .map((piece) => rotatePlacement(piece, view, span))
     .filter((piece) => (maxLayer == null ? true : piece.y < maxLayer))
-    .sort((a, b) => {
-      const aBase = partDef(a.part).kind === 'baseplate' ? 0 : 1
-      const bBase = partDef(b.part).kind === 'baseplate' ? 0 : 1
-      if (aBase !== bBase) return aBase - bBase
-      return depthKey(a) - depthKey(b)
-    })
+  const bases = rotated.filter((piece) => partDef(piece.part).kind === 'baseplate')
+  const rest = topologicalDepthSort(rotated.filter((piece) => partDef(piece.part).kind !== 'baseplate'))
+  const ordered = [...bases, ...rest]
 
   const framed = frame === 'model'
     ? rotated.filter((piece) => partDef(piece.part).kind !== 'baseplate')
@@ -149,7 +169,7 @@ export function BrickScene({
       aria-label="Brick assembly diagram"
     >
       <rect x={minX} y={minY} width={width} height={height} fill="#f7f4ee" />
-      {rotated.map((piece) => {
+      {ordered.map((piece) => {
         const scene = piece as ScenePiece
         const highlight = Boolean(scene.isNew)
         const def = partDef(piece.part)

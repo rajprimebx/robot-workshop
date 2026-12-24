@@ -1,12 +1,15 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { COLLECTION_KITS, INVENTORY } from '../data/inventory'
+import { COLLECTION_KITS, currentInventory } from '../data/inventory'
+import { loadOwnedSets, saveOwnedSets } from '../../../shared/ownedSets'
+import { OWNED_SET_CATALOG } from '../../../shared/sets'
 import { partDef } from '../data/parts'
 import type { Placement } from '../engine/types'
 import { BrickScene } from '../render/BrickScene'
 
 const KIT_SCENES: Record<(typeof COLLECTION_KITS)[number]['id'], Placement[]> = {
   shapes: [
-    { id: 's1', part: 'brick_2x4', color: 'red', x: 0, y: 0, z: 0 },
+    { id: 's1', part: 'brick_2x2', color: 'red', x: 0, y: 0, z: 0 },
     { id: 's2', part: 'brick_2x2', color: 'blue', x: 0, y: 3, z: 0 },
     { id: 's3', part: 'plate_1x4', color: 'yellow', x: 2, y: 0, z: 2 },
     { id: 's4', part: 'slope_2x2', color: 'green', x: 3, y: 1, z: 2 },
@@ -37,7 +40,7 @@ const KIT_SCENES: Record<(typeof COLLECTION_KITS)[number]['id'], Placement[]> = 
     { id: 'd5', part: 'duplo_gear', color: 'duplo_green', x: 6, y: 4, z: 6 },
   ],
   megabloks: [
-    { id: 'm1', part: 'brick_2x4', color: 'red', x: 0, y: 0, z: 0 },
+    { id: 'm1', part: 'brick_2x2', color: 'red', x: 0, y: 0, z: 0 },
     { id: 'm2', part: 'brick_2x2', color: 'yellow', x: 0, y: 3, z: 0 },
     { id: 'm3', part: 'brick_2x2', color: 'blue', x: 2, y: 3, z: 0 },
     { id: 'm4', part: 'slope_2x2', color: 'green', x: 1, y: 6, z: 0 },
@@ -56,6 +59,8 @@ const KIT_SCENES: Record<(typeof COLLECTION_KITS)[number]['id'], Placement[]> = 
 }
 
 export function CollectionPage() {
+  const [owned, setOwned] = useState(() => loadOwnedSets())
+  const inventory = currentInventory()
   return (
     <div className="book">
       <div className="book-bar">
@@ -82,9 +87,29 @@ export function CollectionPage() {
             </figure>
           ))}
         </div>
+        <h2>My Sets</h2>
+        <div className="kit-grid">
+          {OWNED_SET_CATALOG.map((set) => {
+            const qty = owned.find((item) => item.id === set.id)?.qty ?? set.defaultQty
+            return (
+              <label key={set.id} className="trophy">
+                <strong>{set.name}</strong>
+                <input
+                  type="number"
+                  min={0}
+                  value={qty}
+                  onChange={(event) => {
+                    const next = saveOwnedSets(owned.map((item) => item.id === set.id ? { ...item, qty: Number(event.target.value) } : item))
+                    setOwned(next)
+                  }}
+                />
+              </label>
+            )
+          })}
+        </div>
         <h2>Working inventory</h2>
         <ul>
-          {INVENTORY.map((item) => (
+          {inventory.map((item) => (
             <li key={item.part}>
               {item.count}× {partDef(item.part).name} — {item.notes}
             </li>

@@ -4,34 +4,34 @@ import type { MediaManifest } from './types'
 
 export const MEDIA_MANIFEST: MediaManifest = {
   version: 1,
-  artRoot: '/art',
-  audioRoot: '/audio/steps',
+  artRoot: 'art',
+  audioRoot: 'audio/steps',
   assets: [
     {
       id: 'home-hero',
       kind: 'background',
-      path: '/art/home-hero.png',
+      path: 'art/home-hero.png',
       prompt:
         'Warm picture-book playroom banner, soft daylight, a smiling brick character made of colorful blocks, cream paper texture, no text, no logos, kid-friendly',
     },
     {
       id: 'manual-paper',
       kind: 'background',
-      path: '/art/manual-paper.png',
+      path: 'art/manual-paper.png',
       prompt:
         'Clean children instruction-booklet page background, warm white paper, faint soft grid, generous margins, no text, no logos',
     },
     {
       id: 'celebration',
       kind: 'celebration',
-      path: '/art/celebration.png',
+      path: 'art/celebration.png',
       prompt:
         'Joyful celebration illustration with gold stars, confetti, and a smiling sun, cream background, no text, no logos',
     },
     {
       id: 'sticker-book',
       kind: 'scene',
-      path: '/art/sticker-book.png',
+      path: 'art/sticker-book.png',
       prompt:
         'Open sticker book page with empty gold star outlines and soft pastel paper, no text, no logos',
     },
@@ -39,14 +39,14 @@ export const MEDIA_MANIFEST: MediaManifest = {
       {
         id: `${manual.id}-cover`,
         kind: 'cover' as const,
-        path: `/art/covers/${manual.id}.png`,
+        path: `art/covers/${manual.id}.png`,
         prompt: manual.coverPrompt,
         manualId: manual.id,
       },
       {
         id: `${manual.id}-scene`,
         kind: 'scene' as const,
-        path: `/art/scenes/${manual.id}.png`,
+        path: `art/scenes/${manual.id}.png`,
         prompt: manual.scenePrompt,
         manualId: manual.id,
       },

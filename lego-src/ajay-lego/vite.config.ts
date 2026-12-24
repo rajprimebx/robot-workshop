@@ -6,8 +6,9 @@ import { availableAssetsPlugin } from './availableAssetsPlugin.ts'
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss(), availableAssetsPlugin()],
+  server: { fs: { allow: ['..'] } },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', '../shared/**/*.test.ts'],
   },
 })

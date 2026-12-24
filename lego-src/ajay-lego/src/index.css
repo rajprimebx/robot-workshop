@@ -48,7 +48,8 @@ img { max-width: 100%; display: block; }
 .meta { color: #b7b1a6; font-size: 13px; }
 
 .book {
-  min-height: 100svh; background: #efeae1; color: #161616;
+  height: 100dvh; overflow: hidden; background: #d9e2ea; color: #161616;
+  display: flex; flex-direction: column;
 }
 .book-bar {
   display: flex; justify-content: space-between; gap: 10px; align-items: center;
@@ -57,7 +58,8 @@ img { max-width: 100%; display: block; }
 .page {
   max-width: 1100px; margin: 16px auto 28px; background: white;
   border: 1px solid #d9d1c3; box-shadow: 0 18px 40px rgba(0,0,0,0.08);
-  min-height: calc(100svh - 120px); padding: 18px;
+  min-height: 0; flex: 1; overflow: hidden; padding: 12px; background: #e7eef4;
+  display: flex; flex-direction: column;
 }
 .step-head { display: flex; gap: 12px; align-items: center; }
 .badge {
@@ -69,20 +71,22 @@ img { max-width: 100%; display: block; }
   border-radius: 8px; padding: 4px 8px; font-weight: 800; font-size: 12px; letter-spacing: 0.06em;
 }
 .parts-box {
-  border: 2px solid #111; border-radius: 12px; padding: 10px; margin: 12px 0;
+  border: 2px solid #8eb6d8; border-radius: 12px; padding: 10px; margin: 8px 0; background: #f4f9fd;
   display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
 }
 .part-chip { width: 78px; text-align: center; }
 .part-chip .count { font-weight: 800; }
 .part-icon { height: 54px; background: #f7f4ee; border-radius: 8px; }
-.manual-stage { height: min(58vh, 560px); background: #f7f4ee; border-radius: 12px; overflow: hidden; }
+.manual-stage { flex: 1; min-height: 180px; height: auto; background: #f7f4ee; border-radius: 12px; overflow: hidden; }
 .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .toolbar button { border: 1px solid #ccc; background: #f7f4ee; border-radius: 999px; padding: 8px 12px; cursor: pointer; }
 .speak-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
 .checkpoint {
   margin-top: 12px; padding: 10px 12px; background: #fff6cc; border-left: 4px solid #f5c518; font-weight: 700;
 }
-.footer-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
+.footer-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.footer-nav .primary, .footer-nav button { min-height: 60px; min-width: 120px; }
+.toolbar button { min-height: 44px; min-width: 44px; }
 .trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 .trophy { border: 1px solid #ddd; border-radius: 14px; padding: 12px; background: #faf7f1; }
 .trophy.locked { opacity: 0.45; }

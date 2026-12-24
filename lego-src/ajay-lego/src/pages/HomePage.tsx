@@ -10,6 +10,9 @@ export function HomePage() {
   const [tier, setTier] = useState<Tier | 'all'>('all')
   const [kit, setKit] = useState<KitId | 'all'>('all')
   const progress = loadProgress()
+  const resume = progress.lastManual && progress.lastStep
+    ? MANUALS.find((manual) => manual.id === progress.lastManual)
+    : undefined
   const manuals = useMemo(
     () => MANUALS.filter((manual) => (tier === 'all' || manual.tier === tier) && (kit === 'all' || manual.kit === kit)),
     [tier, kit],
@@ -24,10 +27,17 @@ export function HomePage() {
           <Link to="/collection">Collection</Link>
         </nav>
       </header>
+      {resume && (
+        <div className="hero">
+          <Link className="primary" to={`/manual/${resume.id}?step=${progress.lastStep}`}>
+            Keep building {resume.title}
+          </Link>
+        </div>
+      )}
       <section className="hero">
         <h1>Icons-grade manuals for a builder who already finished LOVE.</h1>
         <p>
-          Eight expert booklets, built only from the family collection. Advanced, Master, and Architect
+          Ten expert booklets, built only from the family collection. Advanced, Master, and Architect
           challenges with sub-assemblies, crystal bricks, axles, and DUPLO gear trains.
         </p>
       </section>

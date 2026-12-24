@@ -32,14 +32,14 @@ export function ManualScreen({
       <div className="manual-page">
         <div className="manual-head">
           <button className="icon-btn btn-home" onClick={onHome} aria-label="Home">
-            Home
+            ⌂
           </button>
           <KitBadge kit={manual.kit} />
           <div className="step-orb" aria-label={`Step ${stepIndex + 1}`}>
             {stepIndex + 1}
           </div>
           <button className="icon-btn btn-mute" onClick={onToggleMute} aria-label={muted ? 'Unmute' : 'Mute'}>
-            {muted ? 'Muted' : 'Sound'}
+            {muted ? '🔇' : '🔈'}
           </button>
         </div>
 
@@ -48,7 +48,7 @@ export function ManualScreen({
         </div>
 
         <aside className="find-box">
-          <p className="find-title">Find these blocks</p>
+          <p className="find-title" aria-label="Find these blocks">🔎</p>
           <div className="find-row">
             {step.find.map((item) => (
               <div className="find-item" key={`${item.partId}-${item.color}`}>
@@ -56,7 +56,7 @@ export function ManualScreen({
                   <PartIcon partId={item.partId} color={item.color} />
                 </div>
                 <span className="color-dot" style={{ background: COLORS[item.color].hex }} />
-                <span className="find-count">{item.count}</span>
+                <span className="find-count">{'● '.repeat(item.count).trim()}</span>
               </div>
             ))}
           </div>
@@ -70,13 +70,13 @@ export function ManualScreen({
 
         <div className="nav-row">
           <button className="giant-btn btn-back" onClick={onBack}>
-            Back
+            ◀
           </button>
-          <button className="giant-btn btn-hear" onClick={onHear}>
-            Hear Again
+          <button className="giant-btn btn-hear" onClick={onHear} aria-label="Hear again">
+            🔊
           </button>
-          <button className="giant-btn btn-next" onClick={onNext}>
-            {last ? 'Done' : 'Next'}
+          <button className="giant-btn btn-next" onClick={onNext} aria-label={last ? 'Done' : 'Next'}>
+            {last ? '★' : '▶'}
           </button>
         </div>
       </div>

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { PART_BY_ID, PARTS } from './inventory'
 import { MANUALS, voiceLines } from './manuals'
 import { MEDIA_MANIFEST } from './mediaManifest'
+import { toSharedPlacement } from '../../../shared/priyaAdapter'
+import { validateBuild } from '../../../shared/validate'
 
 describe('shared brick inventory', () => {
   it('includes the 18 standard shapes plus specialized little-brick pieces', () => {
@@ -15,8 +17,21 @@ describe('shared brick inventory', () => {
 })
 
 describe('Priya manuals', () => {
+  it('passes the shared strict build validator', () => {
+    for (const manual of MANUALS) {
+      const last = manual.steps[manual.steps.length - 1]
+      const pieces = last.place.map(toSharedPlacement)
+      const issues = validateBuild(
+        manual.id,
+        manual.steps.map((step) => step.place.map(toSharedPlacement)),
+        pieces,
+      ).filter((issue) => issue.step == null || issue.step === manual.steps.length || !issue.message.includes('connected'))
+      expect(issues, issues.map((issue) => issue.message).join('\n')).toEqual([])
+    }
+  })
+
   it('has at least 7 buildable manuals across all three kits', () => {
-    expect(MANUALS.length).toBeGreaterThanOrEqual(7)
+    expect(MANUALS.length).toBeGreaterThanOrEqual(11)
     expect(new Set(MANUALS.map((manual) => manual.kit))).toEqual(new Set(['mega', 'duplo', 'little']))
   })
 

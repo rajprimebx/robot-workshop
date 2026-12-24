@@ -6,7 +6,7 @@ import { completedScene, sceneForStep } from '../engine/scene'
 import type { ViewAngle } from '../engine/types'
 import { BrickScene, PartIcon } from '../render/BrickScene'
 import { markComplete, rememberStep } from '../state/progress'
-import { speakStep, stopSpeaking } from '../voice/narrator'
+import { setMuted, speakStep, stopSpeaking, unlockNarration } from '../voice/narrator'
 
 function groupParts(manualId: string, stepIndex: number) {
   const manual = getManual(manualId)
@@ -33,6 +33,9 @@ export function ManualPage() {
   const [view, setView] = useState<ViewAngle>(0)
   const [layer, setLayer] = useState<number | undefined>(undefined)
   const [autoplay, setAutoplay] = useState(false)
+  const [muted, setMutedState] = useState(false)
+  const [checkGlow, setCheckGlow] = useState(false)
+  const [breath, setBreath] = useState(false)
 
   const step = manual?.steps[stepIndex]
   const scene = useMemo(() => (manual && step ? sceneForStep(manual, stepIndex) : []), [manual, step, stepIndex])
@@ -63,7 +66,11 @@ export function ManualPage() {
       <div className="book-bar">
         <Link to="/" style={{ color: '#f5c518', textDecoration: 'none', fontWeight: 800 }}>Shelf</Link>
         <div>{manual.number} · {manual.title}</div>
-        <div>{page === 'build' ? `${stepIndex + 1} / ${manual.steps.length}` : TIER_LABEL[manual.tier]}</div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <button onClick={() => { const next = !muted; setMuted(next); setMutedState(next) }}>{muted ? 'Unmute' : 'Mute'}</button>
+          <button onClick={() => setBreath(true)}>Calm Dragon Breath</button>
+          <span>{page === 'build' ? `${stepIndex + 1} / ${manual.steps.length}` : TIER_LABEL[manual.tier]}</span>
+        </div>
       </div>
       <div className="page">
         {page === 'cover' && (
@@ -103,9 +110,15 @@ export function ManualPage() {
                 </div>
               ))}
             </div>
-            <div className="manual-stage">
+            <div className="manual-stage" style={{ outline: checkGlow ? '4px solid #f5c518' : undefined }}>
               <BrickScene pieces={scene} view={view} maxLayer={layer} showArrows frame="model" />
             </div>
+            {breath && (
+              <div className="checkpoint">
+                Breathe in… breathe out… breathe in… breathe out…
+                <button onClick={() => setBreath(false)}>Back to this step</button>
+              </div>
+            )}
             <div className="toolbar">
               <button onClick={() => setView(((view + 3) % 4) as ViewAngle)}>Rotate left</button>
               <button onClick={() => setView(((view + 1) % 4) as ViewAngle)}>Rotate right</button>
@@ -113,14 +126,16 @@ export function ManualPage() {
               <button onClick={() => setLayer(Math.max(1, (layer ?? maxY) - 1))}>Inspect lower layer</button>
             </div>
             <div className="speak-row">
-              <button className="primary" onClick={() => void speakStep(manual.id, step.n, step.speak)}>Read step aloud</button>
+              <button className="primary" onClick={() => { unlockNarration(); void speakStep(manual.id, step.n, step.speak) }}>Read step aloud</button>
+              {step.checkStuds && <button onClick={() => { setCheckGlow(true); window.setTimeout(() => setCheckGlow(false), 2000) }}>Check the Studs</button>}
+              <button onClick={() => setLayer(step.highlightLayer)}>X-Ray</button>
               <label>
                 <input type="checkbox" checked={autoplay} onChange={(event) => setAutoplay(event.target.checked)} /> Auto-play
               </label>
               <span>{step.speak}</span>
             </div>
             {step.checkpoint && <div className="checkpoint">{step.checkpoint}</div>}
-            <div className="footer-nav">
+            <div className="footer-nav" style={{ marginTop: 'auto' }}>
               <button onClick={() => (stepIndex === 0 ? setPage('cover') : setStepIndex(stepIndex - 1))}>Previous</button>
               <button
                 className="primary"

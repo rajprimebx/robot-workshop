@@ -69,7 +69,7 @@ const LITTLE_COLORS: ColorId[] = [
   'darkBlue',
 ]
 
-const MEGA_COLORS: ColorId[] = ['red', 'orange', 'yellow', 'teal', 'blue', 'green']
+const MEGA_COLORS: ColorId[] = ['red', 'orange', 'yellow', 'teal', 'blue', 'green', 'pink']
 
 const DUPLO_COLORS: ColorId[] = [
   'red',
@@ -108,7 +108,8 @@ export const PARTS: PartDef[] = [
   little('brick-2x3', '2x3 brick', 'brick', 2, 3, 3),
   little('brick-2x2-corner', '2x2 corner brick', 'corner', 2, 2, 3),
   little('brick-1x1', '1x1 brick', 'brick', 1, 1, 3),
-  little('round-1x1', '1x1 round plate', 'round', 1, 1, 1),
+  little('round-1x1', '1x1 square plate', 'plate', 1, 1, 1),
+  little('plate-1x1', '1x1 square plate', 'plate', 1, 1, 1),
   little('plate-2x2-corner', '2x2 corner plate', 'corner', 2, 2, 1),
   little('plate-2x2', '2x2 plate', 'plate', 2, 2, 1),
   little('slope-1x2', '1x2 slope', 'slope', 1, 2, 3),

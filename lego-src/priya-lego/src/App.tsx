@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { unlockSpeech } from './lib/speech'
 import { HOME_SPEAK, MANUAL_BY_ID, STICKER_SPEAK } from './data/manuals'
 import { useNarration } from './hooks/useNarration'
 import { loadStickers, saveSticker } from './lib/storage'
@@ -40,6 +41,8 @@ function writeHash(view: View) {
 export default function App() {
   const [view, setView] = useState<View>(() => parseHash())
   const [stickers, setStickers] = useState(() => loadStickers().map((item) => item.manualId))
+  const [started, setStarted] = useState(false)
+  const lastSpeak = useRef('')
   const { muted, speak, replay, toggleMute } = useNarration()
 
   const go = (next: View) => {
@@ -54,6 +57,10 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    if (!started) return
+    const key = JSON.stringify(view)
+    if (lastSpeak.current === key) return
+    lastSpeak.current = key
     if (view.name === 'home') void speak(HOME_SPEAK, 'home.mp3')
     if (view.name === 'stickers') void speak(STICKER_SPEAK, 'stickers.mp3')
     if (view.name === 'manual') {
@@ -65,7 +72,7 @@ export default function App() {
       const manual = MANUAL_BY_ID[view.manualId]
       void speak(manual.celebrateSpeak, `${manual.id}/celebrate.mp3`)
     }
-  }, [view, speak])
+  }, [view, speak, started])
 
   const stickerIds = useMemo(() => stickers, [stickers])
 
@@ -114,6 +121,24 @@ export default function App() {
         onHear={() => void replay()}
         onAgain={() => go({ name: 'manual', manualId: manual.id, stepIndex: 0 })}
       />
+    )
+  }
+
+  if (!started) {
+    return (
+      <div className="app-shell" style={{ display: 'grid', placeItems: 'center', minHeight: '100dvh' }}>
+        <button
+          className="giant-btn"
+          style={{ width: 220, height: 220, borderRadius: 40, background: '#ef7d1a', fontSize: 72 }}
+          aria-label="Start"
+          onClick={() => {
+            setStarted(true)
+            unlockSpeech()
+          }}
+        >
+          ▶
+        </button>
+      </div>
     )
   }
 
