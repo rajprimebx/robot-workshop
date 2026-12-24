@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "artRoot": "/art",
+  "audioRoot": "/audio/steps",
+  "note": "Drop Google Flow images at the listed paths. The app uses SVG fallbacks until those files exist. Keep this file in sync with src/data/mediaManifest.ts.",
+  "assets": [
+    {
+      "id": "home-hero",
+      "kind": "background",
+      "path": "/art/home-hero.png",
+      "prompt": "Warm picture-book playroom banner, soft daylight, a smiling brick character made of colorful blocks, cream paper texture, no text, no logos, kid-friendly"
+    },
+    {
+      "id": "manual-paper",
+      "kind": "background",
+      "path": "/art/manual-paper.png",
+      "prompt": "Clean children instruction-booklet page background, warm white paper, faint soft grid, generous margins, no text, no logos"
+    },
+    {
+      "id": "celebration",
+      "kind": "celebration",
+      "path": "/art/celebration.png",
+      "prompt": "Joyful celebration illustration with gold stars, confetti, and a smiling sun, cream background, no text, no logos"
+    },
+    {
+      "id": "sticker-book",
+      "kind": "scene",
+      "path": "/art/sticker-book.png",
+      "prompt": "Open sticker book page with empty gold star outlines and soft pastel paper, no text, no logos"
+    },
+    {
+      "id": "rainbow-rocket-cover",
+      "kind": "cover",
+      "manualId": "rainbow-rocket",
+      "path": "/art/covers/rainbow-rocket.png",
+      "prompt": "Friendly toddler picture-book cover of a chunky Mega Bloks rainbow rocket, red base, orange middle, yellow top, teal nose, blue side fins, soft studio light, no text, no logos"
+    },
+    {
+      "id": "rainbow-rocket-scene",
+      "kind": "scene",
+      "manualId": "rainbow-rocket",
+      "path": "/art/scenes/rainbow-rocket.png",
+      "prompt": "Warm playroom table with giant colorful toddler blocks stacked as a rainbow rocket, cheerful, no text"
+    },
+    {
+      "id": "tall-giraffe-cover",
+      "kind": "cover",
+      "manualId": "tall-giraffe",
+      "path": "/art/covers/tall-giraffe.png",
+      "prompt": "Cute toddler illustration of a tall giraffe built from chunky yellow and orange Mega Bloks, cream background, no text, no logos"
+    },
+    {
+      "id": "tall-giraffe-scene",
+      "kind": "scene",
+      "manualId": "tall-giraffe",
+      "path": "/art/scenes/tall-giraffe.png",
+      "prompt": "Play table with a tall yellow block giraffe and orange ears, sunny and friendly, no text"
+    },
+    {
+      "id": "cozy-castle-cover",
+      "kind": "cover",
+      "manualId": "cozy-castle",
+      "path": "/art/covers/cozy-castle.png",
+      "prompt": "Friendly picture-book castle made of big blue, yellow, red, and orange toddler blocks, cozy and simple, no text, no logos"
+    },
+    {
+      "id": "cozy-castle-scene",
+      "kind": "scene",
+      "manualId": "cozy-castle",
+      "path": "/art/scenes/cozy-castle.png",
+      "prompt": "Chunky block castle on a play table, blue walls, yellow towers, red roof, orange door, no text"
+    },
+    {
+      "id": "sunny-window-house-cover",
+      "kind": "cover",
+      "manualId": "sunny-window-house",
+      "path": "/art/covers/sunny-window-house.png",
+      "prompt": "Cheerful DUPLO house on a grey baseplate, yellow window wall, yellow door wall, orange roof, green and pink garden bricks, no text, no logos"
+    },
+    {
+      "id": "sunny-window-house-scene",
+      "kind": "scene",
+      "manualId": "sunny-window-house",
+      "path": "/art/scenes/sunny-window-house.png",
+      "prompt": "DUPLO play table with a sunny yellow house, window, door, and orange roof, no text"
+    },
+    {
+      "id": "spinning-gear-garden-cover",
+      "kind": "cover",
+      "manualId": "spinning-gear-garden",
+      "path": "/art/covers/spinning-gear-garden.png",
+      "prompt": "DUPLO green plate with four interlocking spinning gears in blue, green, orange, and red, plus a yellow sun brick, joyful, no text, no logos"
+    },
+    {
+      "id": "spinning-gear-garden-scene",
+      "kind": "scene",
+      "manualId": "spinning-gear-garden",
+      "path": "/art/scenes/spinning-gear-garden.png",
+      "prompt": "Close view of colorful DUPLO gears meshing on a green plate, playful motion, no text"
+    },
+    {
+      "id": "zooming-car-cover",
+      "kind": "cover",
+      "manualId": "zooming-car",
+      "path": "/art/covers/zooming-car.png",
+      "prompt": "Chunky DUPLO car with yellow wheels, red and blue bricks, yellow top brick, bright and simple, no text, no logos"
+    },
+    {
+      "id": "zooming-car-scene",
+      "kind": "scene",
+      "manualId": "zooming-car",
+      "path": "/art/scenes/zooming-car.png",
+      "prompt": "DUPLO car rolling on a play table, yellow wheels, colorful brick cabin, no text"
+    },
+    {
+      "id": "ice-castle-tower-cover",
+      "kind": "cover",
+      "manualId": "ice-castle-tower",
+      "path": "/art/covers/ice-castle-tower.png",
+      "prompt": "Small brick ice castle tower on a grey 24 by 24 baseplate, translucent blue and clear bricks, white snow cap, sparkly winter light, no text, no logos"
+    },
+    {
+      "id": "ice-castle-tower-scene",
+      "kind": "scene",
+      "manualId": "ice-castle-tower",
+      "path": "/art/scenes/ice-castle-tower.png",
+      "prompt": "Little translucent blue and clear bricks stacked into an ice tower on a grey baseplate, no text"
+    },
+    {
+      "id": "little-rainbow-car-cover",
+      "kind": "cover",
+      "manualId": "little-rainbow-car",
+      "path": "/art/covers/little-rainbow-car.png",
+      "prompt": "Small brick rainbow car with black axle plate and four wheels, red body, yellow cabin, blue slope nose, no text, no logos"
+    },
+    {
+      "id": "little-rainbow-car-scene",
+      "kind": "scene",
+      "manualId": "little-rainbow-car",
+      "path": "/art/scenes/little-rainbow-car.png",
+      "prompt": "Tiny brick car on a table, black wheels, red yellow and blue bricks, ready to roll, no text"
+    },
+    {
+      "id": "flower-garden-cover",
+      "kind": "cover",
+      "manualId": "flower-garden",
+      "path": "/art/covers/flower-garden.png",
+      "prompt": "Little brick flower garden on a green 24 by 24 baseplate, lime grass plates, brown stems, pink and yellow flower tops, sunny, no text, no logos"
+    },
+    {
+      "id": "flower-garden-scene",
+      "kind": "scene",
+      "manualId": "flower-garden",
+      "path": "/art/scenes/flower-garden.png",
+      "prompt": "Green baseplate with two tiny brick flowers, pink petals and yellow centers, no text"
+    }
+  ]
+}
