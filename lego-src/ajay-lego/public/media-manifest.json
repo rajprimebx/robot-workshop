@@ -1,0 +1,1008 @@
+{
+  "version": 1,
+  "artRoot": "art",
+  "manuals": [
+    {
+      "id": "turbo-race-car",
+      "title": "Turbo Race Car",
+      "cover": {
+        "file": "art/turbo-race-car-cover.png",
+        "prompt": "Studio product photo of a compact brick-built red turbo race car with black wheels, yellow nose slopes, and a clear windshield, white seamless background, LEGO Icons catalog lighting, no logos."
+      },
+      "celebration": {
+        "file": "art/turbo-race-car-celebration.png",
+        "prompt": "A finished red brick race car on a winners podium with gold light streaks, cinematic but clean, no text."
+      },
+      "pages": [
+        {
+          "step": 1,
+          "file": "art/turbo-race-car-step-1.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 1: Rear axle beam. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 2,
+          "file": "art/turbo-race-car-step-2.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 2: Front axle beam. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 3,
+          "file": "art/turbo-race-car-step-3.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 3: Rear wheels. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 4,
+          "file": "art/turbo-race-car-step-4.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 4: Front wheels. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 5,
+          "file": "art/turbo-race-car-step-5.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 5: Chassis spine. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 6,
+          "file": "art/turbo-race-car-step-6.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 6: Inner floor. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 7,
+          "file": "art/turbo-race-car-step-7.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 7: Rear haunches. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 8,
+          "file": "art/turbo-race-car-step-8.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 8: Mid body. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 9,
+          "file": "art/turbo-race-car-step-9.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 9: Cabin belt and nose. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 10,
+          "file": "art/turbo-race-car-step-10.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 10: Cockpit tub. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 11,
+          "file": "art/turbo-race-car-step-11.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 11: Crystal windshield. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 12,
+          "file": "art/turbo-race-car-step-12.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 12: Hood slopes. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 13,
+          "file": "art/turbo-race-car-step-13.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 13: Rear wing. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 14,
+          "file": "art/turbo-race-car-step-14.png",
+          "prompt": "Printed brick instruction page for Turbo Race Car, step 14: Lamps and stance. White manual page, numbered badge, isometric diagram, no logos."
+        }
+      ]
+    },
+    {
+      "id": "ice-crystal-rocket",
+      "title": "Ice Crystal Rocket",
+      "cover": {
+        "file": "art/ice-crystal-rocket-cover.png",
+        "prompt": "Brick-built ice rocket with translucent blue and clear core, white fins, grey launch pad, studio lighting, white background, premium catalog photo, no logos."
+      },
+      "celebration": {
+        "file": "art/ice-crystal-rocket-celebration.png",
+        "prompt": "A crystal brick rocket lifting off with pale blue light, clean cinematic scene, no text."
+      },
+      "pages": [
+        {
+          "step": 1,
+          "file": "art/ice-crystal-rocket-step-1.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 1: Launch pad. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 2,
+          "file": "art/ice-crystal-rocket-step-2.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 2: Pad ring. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 3,
+          "file": "art/ice-crystal-rocket-step-3.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 3: Engine skirt. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 4,
+          "file": "art/ice-crystal-rocket-step-4.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 4: Nozzle bells. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 5,
+          "file": "art/ice-crystal-rocket-step-5.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 5: First crystal course. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 6,
+          "file": "art/ice-crystal-rocket-step-6.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 6: Fin roots. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 7,
+          "file": "art/ice-crystal-rocket-step-7.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 7: Second crystal course. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 8,
+          "file": "art/ice-crystal-rocket-step-8.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 8: Fin blades. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 9,
+          "file": "art/ice-crystal-rocket-step-9.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 9: Third crystal course. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 10,
+          "file": "art/ice-crystal-rocket-step-10.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 10: Fin tips. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 11,
+          "file": "art/ice-crystal-rocket-step-11.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 11: Cabin collar. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 12,
+          "file": "art/ice-crystal-rocket-step-12.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 12: Crew capsule. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 13,
+          "file": "art/ice-crystal-rocket-step-13.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 13: Nose shoulder. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 14,
+          "file": "art/ice-crystal-rocket-step-14.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 14: Beacon tip. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 15,
+          "file": "art/ice-crystal-rocket-step-15.png",
+          "prompt": "Printed brick instruction page for Ice Crystal Rocket, step 15: Launch clamps. White manual page, numbered badge, isometric diagram, no logos."
+        }
+      ]
+    },
+    {
+      "id": "monster-truck",
+      "title": "Monster Truck",
+      "cover": {
+        "file": "art/monster-truck-cover.png",
+        "prompt": "Brick-built orange monster truck with huge black wheels, lifted chassis, blue crystal windshield, studio catalog photo, white background, no logos."
+      },
+      "celebration": {
+        "file": "art/monster-truck-celebration.png",
+        "prompt": "An orange brick monster truck cresting a dirt ramp, clean action photo, no text."
+      },
+      "pages": [
+        {
+          "step": 1,
+          "file": "art/monster-truck-step-1.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 1: Rear monster axle. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 2,
+          "file": "art/monster-truck-step-2.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 2: Front monster axle. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 3,
+          "file": "art/monster-truck-step-3.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 3: Rear rollers. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 4,
+          "file": "art/monster-truck-step-4.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 4: Front rollers. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 5,
+          "file": "art/monster-truck-step-5.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 5: Chassis fill. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 6,
+          "file": "art/monster-truck-step-6.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 6: Outer chassis. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 7,
+          "file": "art/monster-truck-step-7.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 7: Deck plates. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 8,
+          "file": "art/monster-truck-step-8.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 8: Lift course. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 9,
+          "file": "art/monster-truck-step-9.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 9: Front lift. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 10,
+          "file": "art/monster-truck-step-10.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 10: Bed floor. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 11,
+          "file": "art/monster-truck-step-11.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 11: Cab floor. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 12,
+          "file": "art/monster-truck-step-12.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 12: Cab walls. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 13,
+          "file": "art/monster-truck-step-13.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 13: Rear bed walls. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 14,
+          "file": "art/monster-truck-step-14.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 14: Crystal windshield. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 15,
+          "file": "art/monster-truck-step-15.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 15: Cab roof. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 16,
+          "file": "art/monster-truck-step-16.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 16: Roof lamps. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 17,
+          "file": "art/monster-truck-step-17.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 17: Hood slopes. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 18,
+          "file": "art/monster-truck-step-18.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 18: Fender flares. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 19,
+          "file": "art/monster-truck-step-19.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 19: Bed cargo. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 20,
+          "file": "art/monster-truck-step-20.png",
+          "prompt": "Printed brick instruction page for Monster Truck, step 20: Stance check. White manual page, numbered badge, isometric diagram, no logos."
+        }
+      ]
+    },
+    {
+      "id": "battle-mech",
+      "title": "Battle Mech",
+      "cover": {
+        "file": "art/battle-mech-cover.png",
+        "prompt": "Brick-built dark grey and red battle mech with blue crystal visor, studio catalog photo, white background, no logos."
+      },
+      "celebration": {
+        "file": "art/battle-mech-celebration.png",
+        "prompt": "A brick battle mech silhouette against a dusk sky, clean cinematic lighting, no text."
+      },
+      "pages": [
+        {
+          "step": 1,
+          "file": "art/battle-mech-step-1.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 1: Left foot. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 2,
+          "file": "art/battle-mech-step-2.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 2: Right foot. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 3,
+          "file": "art/battle-mech-step-3.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 3: Ankles. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 4,
+          "file": "art/battle-mech-step-4.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 4: Shins. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 5,
+          "file": "art/battle-mech-step-5.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 5: Knees. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 6,
+          "file": "art/battle-mech-step-6.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 6: Thighs. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 7,
+          "file": "art/battle-mech-step-7.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 7: Hip deck. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 8,
+          "file": "art/battle-mech-step-8.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 8: Pelvis. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 9,
+          "file": "art/battle-mech-step-9.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 9: Torso. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 10,
+          "file": "art/battle-mech-step-10.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 10: Chest armor. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 11,
+          "file": "art/battle-mech-step-11.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 11: Left shoulder. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 12,
+          "file": "art/battle-mech-step-12.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 12: Right shoulder. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 13,
+          "file": "art/battle-mech-step-13.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 13: Shoulder caps. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 14,
+          "file": "art/battle-mech-step-14.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 14: Left arm. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 15,
+          "file": "art/battle-mech-step-15.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 15: Right arm. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 16,
+          "file": "art/battle-mech-step-16.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 16: Neck. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 17,
+          "file": "art/battle-mech-step-17.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 17: Head. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 18,
+          "file": "art/battle-mech-step-18.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 18: Crystal visor. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 19,
+          "file": "art/battle-mech-step-19.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 19: Head crest. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 20,
+          "file": "art/battle-mech-step-20.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 20: Left cannon. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 21,
+          "file": "art/battle-mech-step-21.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 21: Right cannon. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 22,
+          "file": "art/battle-mech-step-22.png",
+          "prompt": "Printed brick instruction page for Battle Mech, step 22: Final armor pins. White manual page, numbered badge, isometric diagram, no logos."
+        }
+      ]
+    },
+    {
+      "id": "city-garage-bridge",
+      "title": "City Garage & Bridge",
+      "cover": {
+        "file": "art/city-garage-bridge-cover.png",
+        "prompt": "Brick-built city garage and tan bridge on a grey baseplate, blue walls, crystal windows, catalog photo, white background, no logos."
+      },
+      "celebration": {
+        "file": "art/city-garage-bridge-celebration.png",
+        "prompt": "A brick city garage and bridge at golden hour, clean architectural photo, no text."
+      },
+      "pages": [
+        {
+          "step": 1,
+          "file": "art/city-garage-bridge-step-1.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 1: City plate. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 2,
+          "file": "art/city-garage-bridge-step-2.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 2: Garage floor. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 3,
+          "file": "art/city-garage-bridge-step-3.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 3: Garage floor front. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 4,
+          "file": "art/city-garage-bridge-step-4.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 4: Garage floor door. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 5,
+          "file": "art/city-garage-bridge-step-5.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 5: Back wall. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 6,
+          "file": "art/city-garage-bridge-step-6.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 6: Side walls. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 7,
+          "file": "art/city-garage-bridge-step-7.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 7: Door posts. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 8,
+          "file": "art/city-garage-bridge-step-8.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 8: Crystal windows. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 9,
+          "file": "art/city-garage-bridge-step-9.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 9: Upper side walls. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 10,
+          "file": "art/city-garage-bridge-step-10.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 10: Upper door posts. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 11,
+          "file": "art/city-garage-bridge-step-11.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 11: Roof beams. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 12,
+          "file": "art/city-garage-bridge-step-12.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 12: Roof deck front. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 13,
+          "file": "art/city-garage-bridge-step-13.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 13: Roof lip. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 14,
+          "file": "art/city-garage-bridge-step-14.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 14: Roof slopes. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 15,
+          "file": "art/city-garage-bridge-step-15.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 15: Bridge piers. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 16,
+          "file": "art/city-garage-bridge-step-16.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 16: Pier caps. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 17,
+          "file": "art/city-garage-bridge-step-17.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 17: Bridge span. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 18,
+          "file": "art/city-garage-bridge-step-18.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 18: Bridge rails. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 19,
+          "file": "art/city-garage-bridge-step-19.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 19: Road plates. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 20,
+          "file": "art/city-garage-bridge-step-20.png",
+          "prompt": "Printed brick instruction page for City Garage & Bridge, step 20: Site finish. White manual page, numbered badge, isometric diagram, no logos."
+        }
+      ]
+    },
+    {
+      "id": "love-sculpture",
+      "title": "LOVE Sculpture",
+      "cover": {
+        "file": "art/love-sculpture-cover.png",
+        "prompt": "Brick-built red LOVE sculpture on a grey baseplate, blue inner accents, gallery lighting, white background, premium art-set catalog photo, no logos."
+      },
+      "celebration": {
+        "file": "art/love-sculpture-celebration.png",
+        "prompt": "A red brick LOVE sculpture on a gallery plinth with soft spotlight, clean museum photo, no text."
+      },
+      "pages": [
+        {
+          "step": 1,
+          "file": "art/love-sculpture-step-1.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 1: Gallery plate. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 2,
+          "file": "art/love-sculpture-step-2.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 2: L base 1. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 3,
+          "file": "art/love-sculpture-step-3.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 3: L course 2. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 4,
+          "file": "art/love-sculpture-step-4.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 4: L course 3. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 5,
+          "file": "art/love-sculpture-step-5.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 5: L course 4. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 6,
+          "file": "art/love-sculpture-step-6.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 6: L course 5. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 7,
+          "file": "art/love-sculpture-step-7.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 7: L course 6. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 8,
+          "file": "art/love-sculpture-step-8.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 8: L cap 7. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 9,
+          "file": "art/love-sculpture-step-9.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 9: O base 1. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 10,
+          "file": "art/love-sculpture-step-10.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 10: O course 2. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 11,
+          "file": "art/love-sculpture-step-11.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 11: O course 3. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 12,
+          "file": "art/love-sculpture-step-12.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 12: O course 4. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 13,
+          "file": "art/love-sculpture-step-13.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 13: O course 5. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 14,
+          "file": "art/love-sculpture-step-14.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 14: O course 6. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 15,
+          "file": "art/love-sculpture-step-15.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 15: O cap 7. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 16,
+          "file": "art/love-sculpture-step-16.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 16: V base 1. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 17,
+          "file": "art/love-sculpture-step-17.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 17: V course 2. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 18,
+          "file": "art/love-sculpture-step-18.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 18: V course 3. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 19,
+          "file": "art/love-sculpture-step-19.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 19: V course 4. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 20,
+          "file": "art/love-sculpture-step-20.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 20: V course 5. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 21,
+          "file": "art/love-sculpture-step-21.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 21: V course 6. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 22,
+          "file": "art/love-sculpture-step-22.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 22: V cap 7. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 23,
+          "file": "art/love-sculpture-step-23.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 23: E base 1. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 24,
+          "file": "art/love-sculpture-step-24.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 24: E course 2. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 25,
+          "file": "art/love-sculpture-step-25.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 25: E course 3. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 26,
+          "file": "art/love-sculpture-step-26.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 26: E course 4. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 27,
+          "file": "art/love-sculpture-step-27.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 27: E course 5. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 28,
+          "file": "art/love-sculpture-step-28.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 28: E course 6. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 29,
+          "file": "art/love-sculpture-step-29.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 29: E cap 7. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 30,
+          "file": "art/love-sculpture-step-30.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 30: Seat L. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 31,
+          "file": "art/love-sculpture-step-31.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 31: Seat O. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 32,
+          "file": "art/love-sculpture-step-32.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 32: Seat V. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 33,
+          "file": "art/love-sculpture-step-33.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 33: Seat E. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 34,
+          "file": "art/love-sculpture-step-34.png",
+          "prompt": "Printed brick instruction page for LOVE Sculpture, step 34: Gallery ticks. White manual page, numbered badge, isometric diagram, no logos."
+        }
+      ]
+    },
+    {
+      "id": "crystal-citadel",
+      "title": "Crystal Citadel",
+      "cover": {
+        "file": "art/crystal-citadel-cover.png",
+        "prompt": "Brick-built grey citadel on a green baseplate with blue crystal windows and corner tower, catalog photo, white background, no logos."
+      },
+      "celebration": {
+        "file": "art/crystal-citadel-celebration.png",
+        "prompt": "A brick citadel on a green hill plate at dusk, crystal windows glowing, clean photo, no text."
+      },
+      "pages": [
+        {
+          "step": 1,
+          "file": "art/crystal-citadel-step-1.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 1: Citadel plate. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 2,
+          "file": "art/crystal-citadel-step-2.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 2: Tower footing. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 3,
+          "file": "art/crystal-citadel-step-3.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 3: Tower first course. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 4,
+          "file": "art/crystal-citadel-step-4.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 4: Tower crystal slit. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 5,
+          "file": "art/crystal-citadel-step-5.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 5: Tower upper course. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 6,
+          "file": "art/crystal-citadel-step-6.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 6: Tower crown. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 7,
+          "file": "art/crystal-citadel-step-7.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 7: Gate posts. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 8,
+          "file": "art/crystal-citadel-step-8.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 8: Gate crystal. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 9,
+          "file": "art/crystal-citadel-step-9.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 9: Gate lintel. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 10,
+          "file": "art/crystal-citadel-step-10.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 10: Gate crest. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 11,
+          "file": "art/crystal-citadel-step-11.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 11: North wall. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 12,
+          "file": "art/crystal-citadel-step-12.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 12: South wall. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 13,
+          "file": "art/crystal-citadel-step-13.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 13: West wall. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 14,
+          "file": "art/crystal-citadel-step-14.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 14: East wall. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 15,
+          "file": "art/crystal-citadel-step-15.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 15: North wall two. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 16,
+          "file": "art/crystal-citadel-step-16.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 16: South wall two. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 17,
+          "file": "art/crystal-citadel-step-17.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 17: West wall two. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 18,
+          "file": "art/crystal-citadel-step-18.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 18: East wall two. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 19,
+          "file": "art/crystal-citadel-step-19.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 19: North battlements. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 20,
+          "file": "art/crystal-citadel-step-20.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 20: Side battlements. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 21,
+          "file": "art/crystal-citadel-step-21.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 21: Keep core. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 22,
+          "file": "art/crystal-citadel-step-22.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 22: Keep chamber. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 23,
+          "file": "art/crystal-citadel-step-23.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 23: Keep crystal hall. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 24,
+          "file": "art/crystal-citadel-step-24.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 24: Keep roof. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 25,
+          "file": "art/crystal-citadel-step-25.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 25: Courtyard path. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 26,
+          "file": "art/crystal-citadel-step-26.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 26: Seat tower. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 27,
+          "file": "art/crystal-citadel-step-27.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 27: Seat gate. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 28,
+          "file": "art/crystal-citadel-step-28.png",
+          "prompt": "Printed brick instruction page for Crystal Citadel, step 28: Banner pins. White manual page, numbered badge, isometric diagram, no logos."
+        }
+      ]
+    },
+    {
+      "id": "duplo-gear-train",
+      "title": "Compound Gear Machine",
+      "cover": {
+        "file": "art/duplo-gear-train-cover.png",
+        "prompt": "Large DUPLO-style gear machine with colorful spinning gears, window wall, and grey baseplate, catalog photo, white background, no logos."
+      },
+      "celebration": {
+        "file": "art/duplo-gear-train-celebration.png",
+        "prompt": "A colorful block gear machine with spinning gears, clean playful studio photo, no text."
+      },
+      "pages": [
+        {
+          "step": 1,
+          "file": "art/duplo-gear-train-step-1.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 1: Machine plate. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 2,
+          "file": "art/duplo-gear-train-step-2.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 2: Left housing. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 3,
+          "file": "art/duplo-gear-train-step-3.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 3: Right housing. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 4,
+          "file": "art/duplo-gear-train-step-4.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 4: Rear wall. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 5,
+          "file": "art/duplo-gear-train-step-5.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 5: Window bay. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 6,
+          "file": "art/duplo-gear-train-step-6.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 6: Housing course two. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 7,
+          "file": "art/duplo-gear-train-step-7.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 7: Drive bed. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 8,
+          "file": "art/duplo-gear-train-step-8.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 8: Gear posts. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 9,
+          "file": "art/duplo-gear-train-step-9.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 9: First gear pair. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 10,
+          "file": "art/duplo-gear-train-step-10.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 10: Second gear pair. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 11,
+          "file": "art/duplo-gear-train-step-11.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 11: Compound posts. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 12,
+          "file": "art/duplo-gear-train-step-12.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 12: Compound raise. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 13,
+          "file": "art/duplo-gear-train-step-13.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 13: Upper gear train. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 14,
+          "file": "art/duplo-gear-train-step-14.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 14: Crank tower. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 15,
+          "file": "art/duplo-gear-train-step-15.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 15: Output tower. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 16,
+          "file": "art/duplo-gear-train-step-16.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 16: Roof beams. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 17,
+          "file": "art/duplo-gear-train-step-17.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 17: Roof deck. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 18,
+          "file": "art/duplo-gear-train-step-18.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 18: Side braces. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 19,
+          "file": "art/duplo-gear-train-step-19.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 19: Front skirt. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 20,
+          "file": "art/duplo-gear-train-step-20.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 20: Signal bricks. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 21,
+          "file": "art/duplo-gear-train-step-21.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 21: Car dock. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 22,
+          "file": "art/duplo-gear-train-step-22.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 22: Sled wheels. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 23,
+          "file": "art/duplo-gear-train-step-23.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 23: Rear braces. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 24,
+          "file": "art/duplo-gear-train-step-24.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 24: Corner caps. White manual page, numbered badge, isometric diagram, no logos."
+        },
+        {
+          "step": 25,
+          "file": "art/duplo-gear-train-step-25.png",
+          "prompt": "Printed brick instruction page for Compound Gear Machine, step 25: Spin check. White manual page, numbered badge, isometric diagram, no logos."
+        }
+      ]
+    }
+  ]
+}
