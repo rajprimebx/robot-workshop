@@ -14,6 +14,15 @@ After this lands on `main`, the live URLs are:
 
 Each source project includes `README.md` (how the app works) and `CLAUDE.md` (handoff notes for later edits). Both Vite configs set `base: './'` so the built files load from a GitHub Pages subpath.
 
+## Rules for builds and pictures
+
+- **Pictures must match the real bricks.** Both apps draw every piece with `shared/draw.ts`, modeled on the family's own pieces. No decorated art of builds, no pieces that are not in `shared/sets/`.
+- `shared/validate.ts` counts only studs into undersides (and wheels on pins) as connected. Touching side by side is not connected. Never loosen it to make a build pass.
+- **Adding a set:** add one file in `shared/sets/` with real counts from the box and list it in `sets/index.ts`. My Sets, the budget checks and unlocking pick it up. A brand-new piece shape also needs an entry in `types.ts`, `parts.ts` and `draw.ts`.
+- `DUPLO_GEAR_PITCH_STUDS` is the one number to change if the real gears need a different spacing.
+- Puzzles live in `shared/brickMath.ts`: a hint after one miss, the worked answer after two, never stuck.
+- Praise effort, strategy and persistence. Never "smart". Priya's screens show no words.
+
 ## Rebuild and publish a static copy
 
 From either source folder:

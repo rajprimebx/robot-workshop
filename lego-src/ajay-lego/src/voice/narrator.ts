@@ -1,4 +1,4 @@
-import { hasPublicAsset } from '../availableAssets'
+import { knownAsset } from '../availableAssets'
 import { publicUrl } from '../publicUrl'
 import {
   bindVisibilityHush,
@@ -12,7 +12,17 @@ import {
 
 export type NarrationSource = 'clip' | 'speech' | 'none'
 
-let muted = false
+const MUTE_KEY = 'ajay-master-builder-muted'
+
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+let muted = readMuted()
 
 if (typeof document !== 'undefined') {
   bindVisibilityHush()
@@ -20,6 +30,11 @@ if (typeof document !== 'undefined') {
 
 export function setMuted(next: boolean) {
   muted = next
+  try {
+    localStorage.setItem(MUTE_KEY, next ? '1' : '0')
+  } catch {
+    // Still muted for this visit.
+  }
   if (next) hush()
 }
 
@@ -37,16 +52,18 @@ export async function speakStep(manualId: string, step: number, text: string): P
   hush()
   const token = nextSpeakToken()
   const clip = publicUrl(`audio/steps/${manualId}/${step}.mp3`)
-  if (await hasPublicAsset(clip) && token === currentSpeakToken()) {
-    try {
-      if (await playClip(clip, token)) return 'clip'
-    } catch {
-      // Fall through to Web Speech.
-    }
-  }
+  if (knownAsset(clip) && (await playClip(clip, token))) return 'clip'
   if (token !== currentSpeakToken()) return 'none'
   if (await speakBrowser(text, token)) return 'speech'
   return 'none'
+}
+
+/** Speak a line that has no recorded clip yet (Brick Math). */
+export async function speakLine(text: string): Promise<NarrationSource> {
+  if (muted) return 'none'
+  unlockAudio()
+  hush()
+  return (await speakBrowser(text.replace(/×/g, 'times'), nextSpeakToken())) ? 'speech' : 'none'
 }
 
 export function stopSpeaking() {

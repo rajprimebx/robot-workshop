@@ -1,4 +1,4 @@
-import { hasPublicAsset } from './availableAssets'
+import { knownAsset } from './availableAssets'
 import {
   bindVisibilityHush,
   currentSpeakToken,
@@ -34,7 +34,7 @@ export async function speakInstruction(request: SpeakRequest): Promise<SpeakSour
     hush()
     const token = nextSpeakToken()
     const clip = request.clipPath
-    if (clip && (await hasPublicAsset(clip)) && token === currentSpeakToken()) {
+    if (clip && knownAsset(clip)) {
       const played = await playClip(clip, token)
       if (played) return 'mp3'
     }

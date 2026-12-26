@@ -1,5 +1,9 @@
+import { useState } from 'react'
+import { loadOwnedSets } from '../../../shared/ownedSets'
+import { toSharedPlacement } from '../../../shared/priyaAdapter'
+import { missingSets } from '../../../shared/validate'
 import { KITS } from '../data/inventory'
-import { manualsForKit } from '../data/manuals'
+import { MANUALS, manualsForKit } from '../data/manuals'
 import type { Manual } from '../data/types'
 import { CoverArt } from '../components/CoverArt'
 import { KitBadge } from '../components/KitBadge'
@@ -14,13 +18,21 @@ interface HomeScreenProps {
   onToggleMute: () => void
 }
 
+/** Show only builds the family has the bricks for. My Sets lives in Ajay's app and is shared. */
+function readyManuals(): Set<string> {
+  const owned = loadOwnedSets()
+  return new Set(
+    MANUALS.filter((manual) => missingSets(manual.steps[manual.steps.length - 1].place.map(toSharedPlacement), owned).length === 0).map((manual) => manual.id),
+  )
+}
+
 export function HomeScreen({ stickers, onOpen, onStickers, onHear, muted, onToggleMute }: HomeScreenProps) {
+  const [ready] = useState(() => readyManuals())
   return (
     <div className="app-shell">
       <header className="topbar">
         <div className="brand-lockup">
           <img className="mascot-avatar" src={publicUrl('art/daisy-bunny.webp')} alt="Daisy the Bunny" />
-          <h1 className="brand-title">Priya's Brick Book</h1>
         </div>
         <div className="topbar">
           <button className="icon-btn btn-hear" onClick={onHear} aria-label="Hear again">
@@ -35,25 +47,16 @@ export function HomeScreen({ stickers, onOpen, onStickers, onHear, muted, onTogg
         </div>
       </header>
 
-      <figure className="hero-banner">
-        <img src={publicUrl('art/hero-banner.webp')} alt="Playroom table with plastic building bricks" />
-      </figure>
-      <section className="home-hero">
-        <img className="mascot-avatar large" src={publicUrl('art/daisy-bunny.webp')} alt="Daisy the Bunny" />
-        <p className="hero-copy">Tap a picture to build!</p>
-      </section>
-
       {KITS.map((kit) => (
         <section className="kit-section" key={kit.id}>
           <div className="kit-heading">
             <KitBadge kit={kit.id} />
           </div>
           <div className="card-grid">
-            {manualsForKit(kit.id).map((manual) => (
-              <button key={manual.id} className="build-card" onClick={() => onOpen(manual)}>
+            {manualsForKit(kit.id).filter((manual) => ready.has(manual.id)).map((manual) => (
+              <button key={manual.id} className="build-card" aria-label={manual.title} onClick={() => onOpen(manual)}>
                 {stickers.includes(manual.id) ? <span className="star-stamp">★</span> : null}
                 <CoverArt manual={manual} />
-                <h3>{manual.title}</h3>
               </button>
             ))}
           </div>

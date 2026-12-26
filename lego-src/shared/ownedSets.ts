@@ -1,4 +1,6 @@
 import { OWNED_SET_BY_ID, OWNED_SET_CATALOG } from './sets'
+import { DUPLO_OPAQUE } from './sets/brio-duplo-gears'
+import { MANNIDOO_OPAQUE } from './sets/mannidoo-1600'
 import { canonicalPart } from './parts'
 import type { ColorId, OwnedSetQty, PartId, SetPartStock } from './types'
 
@@ -35,11 +37,14 @@ export function saveOwnedSets(next: OwnedSetQty[]): OwnedSetQty[] {
   return clean
 }
 
+type StockColors = SetPartStock['colors']
+
 export interface CombinedStock {
   part: PartId
   count: number
-  colors: ColorId[] | 'any-opaque' | 'translucent'
-  perColorCap: number
+  colors: StockColors
+  /** One entry per set listing, so a color only counts where it really comes in the box. */
+  limits: Array<{ colors: StockColors; cap: number }>
 }
 
 export function combinedPool(owned: OwnedSetQty[] = defaultOwnedSets()): Map<PartId, CombinedStock> {
@@ -49,32 +54,29 @@ export function combinedPool(owned: OwnedSetQty[] = defaultOwnedSets()): Map<Par
     if (!def || item.qty <= 0) continue
     for (const stock of def.parts) {
       const part = canonicalPart(stock.part)
-      const current = pool.get(part)
-      const add = stock.count * item.qty
-      const cap = (stock.perColorCap ?? stock.count) * item.qty
-      if (!current) {
-        pool.set(part, {
-          part,
-          count: add,
-          colors: stock.colors,
-          perColorCap: cap,
-        })
-      } else {
-        current.count += add
-        current.perColorCap += cap
-        if (current.colors !== 'any-opaque' && stock.colors !== 'any-opaque') {
-          if (current.colors === 'translucent' || stock.colors === 'translucent') {
-            current.colors = 'translucent'
-          } else {
-            current.colors = [...new Set([...current.colors, ...stock.colors])]
-          }
-        } else if (stock.colors === 'any-opaque') {
-          current.colors = 'any-opaque'
-        }
-      }
+      const current = pool.get(part) ?? { part, count: 0, colors: [], limits: [] }
+      current.count += stock.count * item.qty
+      current.limits.push({ colors: stock.colors, cap: (stock.perColorCap ?? stock.count) * item.qty })
+      current.colors = typeof stock.colors === 'string'
+        ? stock.colors
+        : typeof current.colors === 'string'
+          ? current.colors
+          : [...new Set([...current.colors, ...stock.colors])]
+      pool.set(part, current)
     }
   }
   return pool
+}
+
+function listed(part: PartId, color: ColorId, colors: StockColors): boolean {
+  if (colors === 'any-opaque') return (part.startsWith('duplo_') ? DUPLO_OPAQUE : MANNIDOO_OPAQUE).includes(color)
+  if (colors === 'translucent') return color === 'trans_blue' || color === 'trans_clear'
+  return colors.includes(color)
+}
+
+/** How many of this part in this color the owned sets hold. */
+export function colorLimit(part: PartId, color: ColorId, stock: CombinedStock | undefined): number {
+  return (stock?.limits ?? []).reduce((sum, limit) => sum + (listed(part, color, limit.colors) ? limit.cap : 0), 0)
 }
 
 export function stockFor(part: PartId, owned?: OwnedSetQty[]): CombinedStock | undefined {
@@ -82,11 +84,7 @@ export function stockFor(part: PartId, owned?: OwnedSetQty[]): CombinedStock | u
 }
 
 export function colorAllowedInPool(part: PartId, color: ColorId, owned?: OwnedSetQty[]): boolean {
-  const stock = stockFor(part, owned)
-  if (!stock) return false
-  if (stock.colors === 'any-opaque') return !color.startsWith('trans_')
-  if (stock.colors === 'translucent') return color === 'trans_blue' || color === 'trans_clear'
-  return stock.colors.includes(color)
+  return colorLimit(canonicalPart(part), color, stockFor(part, owned)) > 0
 }
 
 export function inventoryRows(owned?: OwnedSetQty[]): SetPartStock[] {
@@ -94,6 +92,5 @@ export function inventoryRows(owned?: OwnedSetQty[]): SetPartStock[] {
     part: item.part,
     count: item.count,
     colors: item.colors,
-    perColorCap: item.perColorCap,
   }))
 }

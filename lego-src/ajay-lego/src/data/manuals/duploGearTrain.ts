@@ -1,90 +1,47 @@
 import { ManualBuilder } from './builder'
-import type { Manual } from '../../engine/types'
+import type { ColorId, Manual } from '../../engine/types'
+import { DUPLO_GEAR_PITCH_STUDS } from '../../../../shared/sets'
 
 export function duploGearTrain(): Manual {
   const b = new ManualBuilder('gear')
+  const pitch = DUPLO_GEAR_PITCH_STUDS
+  // Three gears in a row, then one more in front of the last.
+  const spots: Array<[number, number]> = [[2, 6], [2 + pitch, 6], [2 + pitch * 2, 6], [2 + pitch * 2, 6 + pitch]]
+  const posts: ColorId[] = ['duplo_white', 'duplo_white', 'duplo_black', 'duplo_black']
+  const gears: ColorId[] = ['duplo_orange', 'duplo_green', 'duplo_blue', 'duplo_red']
+  const post = (i: number) => b.p('duplo_brick_2x2', posts[i], spots[i][0], 1, spots[i][1])
+  const gear = (i: number) => b.p('duplo_gear', gears[i], spots[i][0], 4, spots[i][1])
 
-  b.step('Machine plate', 'Set the grey DUPLO machine plate.', [
-    b.p('duplo_baseplate', 'duplo_gray', 0, 0, 0),
+  b.step('Grey table', 'Clear a space on the grey table.', [b.p('duplo_baseplate', 'duplo_gray', 0, 0, 0)])
+  b.step('Back wall', 'Build the back wall with three long bricks.', [
+    b.p('duplo_brick_2x4', 'duplo_blue', 1, 1, 1, 90), b.p('duplo_brick_2x4', 'duplo_blue', 5, 1, 1, 90), b.p('duplo_brick_2x4', 'duplo_blue', 9, 1, 1, 90),
   ])
-  b.step('Left housing', 'Build the left housing wall.', [
-    b.p('duplo_brick_2x4', 'duplo_blue', 1, 1, 2),
-    b.p('duplo_brick_2x4', 'duplo_blue', 1, 1, 6),
-  ])
-  b.step('Right housing', 'Build the right housing wall.', [
-    b.p('duplo_brick_2x4', 'duplo_red', 13, 1, 2),
-    b.p('duplo_brick_2x4', 'duplo_red', 13, 1, 6),
-  ])
-  b.step('Rear wall', 'Close the rear wall.', [
-    b.p('duplo_brick_2x4', 'duplo_yellow', 4, 1, 1, 90),
-    b.p('duplo_brick_2x4', 'duplo_yellow', 8, 1, 1, 90),
-  ])
-  b.step('Window bay', 'Stand the window wall.', [
-    b.p('duplo_window', 'duplo_white', 4, 1, 13),
-    b.p('duplo_door', 'duplo_green', 8, 1, 13),
-  ])
-  b.step('Housing course two', 'Raise the side walls.', [
-    b.p('duplo_brick_2x4', 'duplo_blue', 1, 4, 2),
-    b.p('duplo_brick_2x4', 'duplo_blue', 1, 4, 6),
-    b.p('duplo_brick_2x4', 'duplo_red', 13, 4, 2),
-    b.p('duplo_brick_2x4', 'duplo_red', 13, 4, 6),
-  ])
-  b.step('Drive bed', 'Lay the drive bed plates.', [
-    b.p('duplo_plate_2x4', 'duplo_gray', 4, 1, 5),
-    b.p('duplo_plate_2x4', 'duplo_gray', 6, 1, 5),
-    b.p('duplo_plate_2x4', 'duplo_gray', 8, 1, 5),
-  ])
-  b.step('Gear posts', 'Stand matching gear posts.', [
-    b.p('duplo_brick_2x2', 'duplo_black', 4, 2, 5),
-    b.p('duplo_brick_2x2', 'duplo_black', 8, 2, 5),
-  ])
-  b.step('First gear pair', 'Mesh two gears four studs apart.', [
-    b.p('duplo_gear', 'duplo_orange', 4, 5, 5),
-    b.p('duplo_gear', 'duplo_green', 8, 5, 5),
+  b.step('Wall row two', 'Cover the cracks with the next row.', [
+    b.p('duplo_brick_2x2', 'duplo_red', 1, 4, 1), b.p('duplo_brick_2x4', 'duplo_red', 3, 4, 1, 90),
+    b.p('duplo_brick_2x4', 'duplo_red', 7, 4, 1, 90), b.p('duplo_brick_2x2', 'duplo_red', 11, 4, 1),
   ], { checkStuds: true })
-  b.step('Second gear pair', 'Mesh the next pair at the same height.', [
-    b.p('duplo_gear', 'duplo_blue', 4, 5, 11),
-    b.p('duplo_gear', 'duplo_red', 8, 5, 11),
+  b.step('First two posts', `Stand two white posts, ${pitch} studs apart.`, [post(0), post(1)])
+  b.step('First two gears', 'Press on orange, then green.', [gear(0), gear(1)])
+  b.step('Test two gears', 'Turn orange. Then add a black post and blue.', [post(2), gear(2)])
+  b.step('Last gear', 'Add one more post and the red gear.', [post(3), gear(3)], { checkStuds: true })
+  b.step('Wall top', 'Cap the wall with three yellow bricks.', [
+    b.p('duplo_brick_2x4', 'duplo_yellow', 1, 7, 1, 90), b.p('duplo_brick_2x4', 'duplo_yellow', 5, 7, 1, 90), b.p('duplo_brick_2x4', 'duplo_yellow', 9, 7, 1, 90),
   ])
-  b.step('Compound posts', 'Stand the compound posts.', [
-    b.p('duplo_brick_2x2', 'duplo_white', 4, 2, 7),
-    b.p('duplo_brick_2x2', 'duplo_white', 8, 2, 7),
-  ])
-  b.step('Roof beams', 'Span the housing roof beams.', [
-    b.p('duplo_plate_2x4', 'duplo_black', 1, 7, 2),
-    b.p('duplo_plate_2x4', 'duplo_black', 13, 7, 2),
-  ])
-  b.step('Roof deck', 'Deck the machine roof.', [
-    b.p('duplo_brick_2x4', 'duplo_yellow', 1, 8, 2),
-    b.p('duplo_brick_2x4', 'duplo_yellow', 13, 8, 2),
-  ])
-  b.step('Side braces', 'Brace the side walls.', [
-    b.p('duplo_brick_1x2', 'duplo_white', 3, 1, 3),
-    b.p('duplo_brick_1x2', 'duplo_white', 12, 1, 3),
-  ])
-  b.step('Car dock', 'Park the red car base beside the machine.', [
-    b.p('duplo_car', 'duplo_red', 0, 1, 10),
-  ])
-  b.step(
-    'Spin check',
-    'Spin the orange drive gear and watch the train.',
-    [
-      b.p('duplo_brick_2x2', 'duplo_green', 10, 1, 3),
-    ],
-    { checkpoint: 'Gear train is meshed. One slow turn should walk the whole line.' },
-  )
+  b.step('Gear guess', 'Guess first: which way will red turn?', [
+    b.p('duplo_brick_2x2', 'duplo_green', 2, 1, 12),
+  ], { checkpoint: 'Turn orange slowly. Neighbors turn opposite ways!' })
 
   return b.finish({
     id: 'duplo-gear-train',
     number: 'AJ-08',
-    title: 'Compound Gear Machine',
-    subtitle: 'Same-height gears at the table pitch, plus the real car base',
+    title: 'Big Gear Machine',
+    subtitle: 'Four gears in a line. Turn one, turn them all',
     tier: 3,
     kit: 'duplo',
     tags: ['duplo', 'gears', 'machine'],
-    trophy: { id: 'duplo-gear-train', name: 'Gear Master', blurb: 'Finished the Compound Gear Machine.' },
+    trophy: { id: 'duplo-gear-train', name: 'Gear Master', blurb: 'Finished the Big Gear Machine.' },
     coverPrompt:
-      'Plastic building bricks DUPLO gear machine with colorful spinning gears, window wall, red car base, grey baseplate, no logos.',
+      'Plastic building bricks DUPLO gear machine with colorful spinning gears, window wall, grey baseplate, no logos.',
     celebrationPrompt:
       'A colorful plastic-brick gear machine with spinning gears, clean playful studio photo, no text.',
   })

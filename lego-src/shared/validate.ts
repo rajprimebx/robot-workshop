@@ -1,7 +1,7 @@
 import { axleSockets, cellKey, footprintOffsets, isIntegerCoord, occupiedCells, studCells } from './geometry'
-import { colorAllowedInPool, combinedPool, defaultOwnedSets, stockFor } from './ownedSets'
+import { colorAllowedInPool, colorLimit, combinedPool, defaultOwnedSets, stockFor } from './ownedSets'
 import { canonicalPart, partDef } from './parts'
-import { DUPLO_GEAR_PITCH_STUDS } from './sets'
+import { DUPLO_GEAR_PITCH_STUDS, OWNED_SET_CATALOG } from './sets'
 import type { OwnedSetQty, SharedPlacement, ValidationIssue } from './types'
 
 export type { ValidationIssue }
@@ -10,37 +10,35 @@ function issue(manualId: string, message: string, step?: number): ValidationIssu
   return { manualId, step, message }
 }
 
-function neighbors(a: SharedPlacement, b: SharedPlacement): boolean {
-  if (a.id === b.id) return false
-  const aCells = occupiedCells(a)
-  const bKeys = new Set(occupiedCells(b).map(cellKey))
-  for (const cell of aCells) {
-    const around = [
-      { x: cell.x + 1, y: cell.y, z: cell.z },
-      { x: cell.x - 1, y: cell.y, z: cell.z },
-      { x: cell.x, y: cell.y + 1, z: cell.z },
-      { x: cell.x, y: cell.y - 1, z: cell.z },
-      { x: cell.x, y: cell.y, z: cell.z + 1 },
-      { x: cell.x, y: cell.y, z: cell.z - 1 },
-    ]
-    if (around.some((next) => bKeys.has(cellKey(next)))) return true
-  }
-  const aStuds = new Set(studCells(a).map(cellKey))
-  if (occupiedCells(b).some((cell) => aStuds.has(cellKey(cell)))) return true
-  const bStuds = new Set(studCells(b).map(cellKey))
-  if (occupiedCells(a).some((cell) => bStuds.has(cellKey(cell)))) return true
-  for (const socket of axleSockets(a)) {
-    if (b.part === 'wheel' && socket.x === b.x && socket.z === b.z) return true
-  }
-  for (const socket of axleSockets(b)) {
-    if (a.part === 'wheel' && socket.x === a.x && socket.z === a.z) return true
-  }
-  if (partDef(a.part).kind === 'gear' && partDef(b.part).kind === 'gear' && a.y === b.y) {
-    const dx = Math.abs(a.x - b.x)
-    const dz = Math.abs(a.z - b.z)
-    if ((dx === DUPLO_GEAR_PITCH_STUDS && dz === 0) || (dz === DUPLO_GEAR_PITCH_STUDS && dx === 0)) return true
-  }
-  return false
+function height(piece: SharedPlacement): number {
+  return piece.h ?? partDef(piece.part).h
+}
+
+function footKeys(piece: SharedPlacement): Set<string> {
+  return new Set(footprintOffsets(piece).map(({ dx, dz }) => `${piece.x + dx},${piece.z + dz}`))
+}
+
+/** Studs of `low` that really push into the underside of `high`. Kits do not mix. */
+export function studContact(low: SharedPlacement, high: SharedPlacement): number {
+  if (low.id === high.id || partDef(low.part).kit !== partDef(high.part).kit) return 0
+  const highKind = partDef(high.part).kind
+  if (highKind === 'wheel' || highKind === 'baseplate' || highKind === 'car') return 0
+  if (low.y + height(low) !== high.y) return 0
+  const foot = footKeys(high)
+  return studCells(low).filter((cell) => foot.has(`${cell.x},${cell.z}`)).length
+}
+
+/** A wheel holds only when it is exactly on an axle pin, height included. */
+function wheelOnPin(wheel: SharedPlacement, axle: SharedPlacement): boolean {
+  return (
+    partDef(wheel.part).kind === 'wheel' &&
+    axleSockets(axle).some((socket) => socket.x === wheel.x && socket.y === wheel.y && socket.z === wheel.z)
+  )
+}
+
+/** Touching side by side is NOT connected. Only studs and axle pins hold. */
+function holds(a: SharedPlacement, b: SharedPlacement): boolean {
+  return studContact(a, b) > 0 || studContact(b, a) > 0 || wheelOnPin(a, b) || wheelOnPin(b, a)
 }
 
 export function connectedComponentCount(pieces: SharedPlacement[]): number {
@@ -56,7 +54,7 @@ export function connectedComponentCount(pieces: SharedPlacement[]): number {
       const current = stack.pop()!
       for (const other of pieces) {
         if (seen.has(other.id)) continue
-        if (neighbors(current, other)) {
+        if (holds(current, other)) {
           seen.add(other.id)
           stack.push(other)
         }
@@ -66,11 +64,19 @@ export function connectedComponentCount(pieces: SharedPlacement[]): number {
   return components
 }
 
+/** Teeth reach about one stud past the gear's own studs. */
+function inGearReach(gear: SharedPlacement, other: SharedPlacement): boolean {
+  return occupiedCells(other).some(
+    (cell) =>
+      cell.y === gear.y && cell.x >= gear.x - 1 && cell.x <= gear.x + 2 && cell.z >= gear.z - 1 && cell.z <= gear.z + 2,
+  )
+}
+
 function slopeUnder(piece: SharedPlacement, pieces: SharedPlacement[]): boolean {
   const footprint = footprintOffsets(piece)
   return pieces.some((other) => {
     if (partDef(other.part).kind !== 'slope') return false
-    if (other.y + partDef(other.part).h !== piece.y) return false
+    if (other.y + height(other) !== piece.y) return false
     const otherFoot = new Set(footprintOffsets(other).map(({ dx, dz }) => `${other.x + dx},${other.z + dz}`))
     return footprint.some(({ dx, dz }) => otherFoot.has(`${piece.x + dx},${piece.z + dz}`))
   })
@@ -81,6 +87,20 @@ function columnKey(piece: SharedPlacement): string {
     .map(({ dx, dz }) => `${piece.x + dx},${piece.z + dz}`)
     .sort()
     .join('|')
+}
+
+/** Two bricks high is the most two stacks may rise side by side with no tie. */
+const MAX_UNTIED = 6
+
+/** Unbroken vertical runs of bricks in one column. */
+function runs(members: SharedPlacement[]): Array<[number, number]> {
+  const out: Array<[number, number]> = []
+  for (const piece of [...members].sort((left, right) => left.y - right.y)) {
+    const last = out.at(-1)
+    if (last && piece.y <= last[1]) last[1] = Math.max(last[1], piece.y + height(piece))
+    else out.push([piece.y, piece.y + height(piece)])
+  }
+  return out
 }
 
 function runningBondIssues(manualId: string, pieces: SharedPlacement[], step?: number): ValidationIssue[] {
@@ -98,12 +118,9 @@ function runningBondIssues(manualId: string, pieces: SharedPlacement[], step?: n
   }
 
   const stackList = [...stacks.entries()].map(([key, members]) => {
-    const ys = members.flatMap((piece) => [piece.y, piece.y + partDef(piece.part).h])
     return {
       key,
       members,
-      bottom: Math.min(...ys),
-      top: Math.max(...ys),
       cells: new Set(key.split('|')),
     }
   })
@@ -117,35 +134,11 @@ function runningBondIssues(manualId: string, pieces: SharedPlacement[], step?: n
         return b.cells.has(`${x + 1},${z}`) || b.cells.has(`${x - 1},${z}`) || b.cells.has(`${x},${z + 1}`) || b.cells.has(`${x},${z - 1}`)
       })
       if (!adjacent) continue
-      const overlapBottom = Math.max(a.bottom, b.bottom)
-      const overlapTop = Math.min(a.top, b.top)
-      const contiguous = (stack: typeof a) => {
-        const ranges = stack.members
-          .map((piece) => [piece.y, piece.y + (piece.h ?? partDef(piece.part).h)] as const)
-          .sort((left, right) => left[0] - right[0])
-        let height = 0
-        let cursor = ranges[0]?.[0] ?? 0
-        let end = cursor
-        for (const [start, stop] of ranges) {
-          if (start > end) {
-            height = Math.max(height, end - cursor)
-            cursor = start
-          }
-          end = Math.max(end, stop)
-        }
-        return Math.max(height, end - cursor)
-      }
-      if (contiguous(a) <= 6 || contiguous(b) <= 6) continue
-      const tied = pieces.some((piece) => {
-        if (a.members.some((member) => member.id === piece.id) || b.members.some((member) => member.id === piece.id)) {
-          return false
-        }
-        const foot = new Set(footprintOffsets(piece).map(({ dx, dz }) => `${piece.x + dx},${piece.z + dz}`))
-        const coversA = [...a.cells].some((cell) => foot.has(cell))
-        const coversB = [...b.cells].some((cell) => foot.has(cell))
-        return coversA && coversB && piece.y >= overlapBottom && piece.y <= overlapTop
-      })
-      if (!tied) {
+      // A tie would break the run, so two long touching runs are a loose seam.
+      const seam = runs(a.members).some(([low, high]) =>
+        runs(b.members).some(([bLow, bHigh]) => Math.min(high, bHigh) - Math.max(low, bLow) > MAX_UNTIED),
+      )
+      if (seam) {
         issues.push(issue(manualId, `Untied seam between stacks ${a.members[0].id} and ${b.members[0].id}; add a spanning brick`, step))
       }
     }
@@ -156,7 +149,7 @@ function runningBondIssues(manualId: string, pieces: SharedPlacement[], step?: n
 export function validatePieces(
   manualId: string,
   pieces: SharedPlacement[],
-  options: { step?: number; owned?: OwnedSetQty[]; requireConnected?: boolean } = {},
+  options: { step?: number; owned?: OwnedSetQty[]; requireConnected?: boolean; standalone?: number } = {},
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = []
   const owned = options.owned ?? defaultOwnedSets()
@@ -174,7 +167,6 @@ export function validatePieces(
     } else if (!colorAllowedInPool(piece.part, piece.color, owned)) {
       issues.push(issue(manualId, `Color ${piece.color} is not available for ${piece.part}`, options.step))
     }
-    if (partDef(piece.part).kind === 'wheel') continue
     for (const cell of occupiedCells(piece)) {
       const key = cellKey(cell)
       const prev = seen.get(key)
@@ -185,7 +177,6 @@ export function validatePieces(
     }
   }
 
-  const studs = new Set(pieces.flatMap((piece) => studCells(piece).map(cellKey)))
   for (const piece of pieces) {
     const def = partDef(piece.part)
     if (def.kind === 'baseplate') continue
@@ -193,9 +184,7 @@ export function validatePieces(
       issues.push(issue(manualId, `${piece.id} sits on a slope face`, options.step))
     }
     if (def.kind === 'wheel') {
-      const onAxle = pieces.some((other) => axleSockets(other).some((socket) => socket.x === piece.x && socket.z === piece.z))
-      const onCar = piece.part === 'duplo_wheel' && pieces.some((other) => other.part === 'duplo_car')
-      if (!onAxle && !onCar && piece.y !== 0) {
+      if (!pieces.some((other) => wheelOnPin(piece, other))) {
         issues.push(issue(manualId, `Wheel ${piece.id} is not on a valid axle pin`, options.step))
       }
       continue
@@ -222,18 +211,17 @@ export function validatePieces(
         }
       }
     }
-    if (def.kind === 'gear' || def.kind === 'car') continue
-    const footprint = occupiedCells(piece).filter((cell) => cell.y === piece.y)
-    const supported =
-      piece.y === 0 ||
-      pieces.some((other) => partDef(other.part).kind === 'baseplate' && piece.y === other.y + partDef(other.part).h) ||
-      footprint.some((cell) => studs.has(cellKey({ x: cell.x, y: piece.y, z: cell.z })))
+    if (def.kind === 'gear') {
+      const crowd = pieces.find((other) => !['gear', 'baseplate'].includes(partDef(other.part).kind) && inGearReach(piece, other))
+      if (crowd) issues.push(issue(manualId, `Gear ${piece.id} would rub on ${crowd.id}`, options.step))
+    }
+    const supported = piece.y === 0 || pieces.some((other) => studContact(other, piece) > 0)
     if (!supported) {
       issues.push(issue(manualId, `${piece.part} ${piece.id} is floating`, options.step))
     }
   }
 
-  if (options.requireConnected !== false && pieces.length > 1 && connectedComponentCount(pieces) !== 1) {
+  if (options.requireConnected && connectedComponentCount(pieces) !== (options.standalone ?? 1)) {
     issues.push(issue(manualId, 'Assembly is not one connected piece', options.step))
   }
 
@@ -269,10 +257,11 @@ export function validateInventoryBudget(
     }
   }
   for (const [key, count] of byColor) {
-    const [part] = key.split(':')
+    const [part, color] = key.split(':')
     const stock = pool.get(part as SharedPlacement['part'])
-    if (stock && count > stock.perColorCap) {
-      issues.push(issue(manualId, `Uses ${count}× ${key}, per-color cap is ${stock.perColorCap}`))
+    const limit = colorLimit(part as SharedPlacement['part'], color as SharedPlacement['color'], stock)
+    if (stock && count > limit) {
+      issues.push(issue(manualId, `Uses ${count}× ${key}, the sets hold ${limit}`))
     }
   }
   return issues
@@ -283,12 +272,35 @@ export function validateBuild(
   assemblies: SharedPlacement[][],
   completed: SharedPlacement[],
   owned: OwnedSetQty[] = defaultOwnedSets(),
+  standalone = 1,
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = []
   assemblies.forEach((pieces, index) => {
-    issues.push(...validatePieces(manualId, pieces, { step: index + 1, owned, requireConnected: pieces.length > 1 }))
+    // Middle steps may lie loose on the table. The finished build may not.
+    issues.push(...validatePieces(manualId, pieces, { step: index + 1, owned }))
   })
-  issues.push(...validatePieces(manualId, completed, { owned, requireConnected: completed.length > 1 }))
+  issues.push(...validatePieces(manualId, completed, { owned, requireConnected: true, standalone }))
   issues.push(...validateInventoryBudget(manualId, completed, owned))
   return issues
+}
+
+/** Which sets a build still needs, given the sets on the shelf. Empty means ready. */
+export function missingSets(pieces: SharedPlacement[], owned: OwnedSetQty[]): string[] {
+  const short = (sets: OwnedSetQty[]) =>
+    validateInventoryBudget('', pieces, sets).length +
+    pieces.filter((piece) => !colorAllowedInPool(piece.part, piece.color, sets)).length
+  let sets = owned
+  let left = short(sets)
+  const needs: string[] = []
+  while (left > 0) {
+    const options = OWNED_SET_CATALOG.map((set) => {
+      const next = [...sets.filter((item) => item.id !== set.id), { id: set.id, qty: (sets.find((item) => item.id === set.id)?.qty ?? 0) + 1 }]
+      return { set, next, left: short(next) }
+    }).sort((a, b) => a.left - b.left)
+    if (!options[0] || options[0].left >= left) return needs.length ? needs : ['More bricks']
+    needs.push(options[0].set.name)
+    sets = options[0].next
+    left = options[0].left
+  }
+  return needs
 }

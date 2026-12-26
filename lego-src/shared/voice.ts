@@ -14,33 +14,38 @@ function audioElement(): HTMLAudioElement {
   return sharedAudio
 }
 
+/** A tiny silent sound. Playing it inside the first tap lets iPad Safari play clips later. */
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
+const STALL_MS = 4000
+let finishClip: ((ok: boolean) => void) | null = null
+
+/** Call inside a tap. Keeps trying on later taps until the iPad says yes. */
 export function unlockAudio(): void {
-  if (unlocked || typeof window === 'undefined') return
+  if (unlocked || typeof window === 'undefined' || finishClip) return
   try {
     const audio = audioElement()
-    audio.muted = true
-    void audio.play().then(
-    () => {
-      audio.pause()
-      audio.muted = false
-      unlocked = true
-    },
-    () => {
-      audio.muted = false
-    },
-  )
-    unlocked = true
+    audio.src = SILENCE
+    const started = audio.play() as Promise<void> | undefined
+    void started?.then(
+      () => {
+        unlocked = true
+      },
+      () => undefined,
+    )
   } catch {
-    unlocked = true
+    // Try again on the next tap.
   }
+}
+
+if (typeof document !== 'undefined') {
+  for (const type of ['touchend', 'pointerup', 'click']) document.addEventListener(type, unlockAudio, { capture: true })
 }
 
 export function hush(): void {
   speakToken += 1
-  if (sharedAudio) {
-    sharedAudio.pause()
-    sharedAudio.removeAttribute('src')
-    sharedAudio.load()
+  if (finishClip) {
+    sharedAudio?.pause()
+    finishClip(false)
   }
   if (typeof window !== 'undefined' && window.speechSynthesis) {
     window.speechSynthesis.cancel()
@@ -56,23 +61,29 @@ export function nextSpeakToken(): number {
   return speakToken
 }
 
-export async function playClip(url: string, token: number): Promise<boolean> {
+/** Play one clip. False means "use the iPad voice instead": blocked, broken, or stuck for 4 seconds. */
+export function playClip(url: string, token: number): Promise<boolean> {
   const audio = audioElement()
-  audio.pause()
-  audio.src = url
-  try {
-    await audio.play()
-  } catch {
-    return false
-  }
   return new Promise((resolve) => {
     const done = (ok: boolean) => {
+      if (finishClip !== done) return
+      finishClip = null
+      window.clearTimeout(stall)
       audio.onended = null
       audio.onerror = null
+      audio.onplaying = null
       resolve(ok && token === speakToken)
     }
+    finishClip = done
+    const stall = window.setTimeout(() => {
+      audio.pause()
+      done(false)
+    }, STALL_MS)
+    audio.onplaying = () => window.clearTimeout(stall)
     audio.onended = () => done(true)
     audio.onerror = () => done(false)
+    audio.src = url
+    audio.play().catch(() => done(false))
   })
 }
 

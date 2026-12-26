@@ -25,7 +25,7 @@ describe('Priya manuals', () => {
         manual.id,
         manual.steps.map((step) => step.place.map(toSharedPlacement)),
         pieces,
-      ).filter((issue) => issue.step == null || issue.step === manual.steps.length || !issue.message.includes('connected'))
+      )
       expect(issues, issues.map((issue) => issue.message).join('\n')).toEqual([])
     }
   })

@@ -19,6 +19,8 @@ export type ColorId =
   | 'darkGray'
   | 'lightGray'
   | 'clear'
+  | 'lightYellow'
+  | 'coral'
   | 'transBlue'
   | 'transClear'
 

@@ -18,6 +18,15 @@ export function useNarration() {
     [muted],
   )
 
+  /** Say something short without changing what "hear again" repeats. */
+  const say = useCallback(
+    async (text: string) => {
+      if (muted) return
+      await speakInstruction({ text }).catch(() => undefined)
+    },
+    [muted],
+  )
+
   const replay = useCallback(async () => {
     if (!last.current || muted) return
     await speakInstruction({
@@ -37,5 +46,5 @@ export function useNarration() {
 
   useEffect(() => () => stopSpeaking(), [])
 
-  return { muted, speak, replay, toggleMute, stopSpeaking }
+  return { muted, speak, say, replay, toggleMute, stopSpeaking }
 }

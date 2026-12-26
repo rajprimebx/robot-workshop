@@ -37,7 +37,7 @@ npm run preview
 | `src/data/mediaManifest.ts` | Typed art/audio map and Google Flow prompts |
 | `public/media-manifest.json` | Same drop-in map for artists and other tools |
 | `src/components/BrickSvg.tsx` | Isometric SVG brick renderer and “find these blocks” icons |
-| `src/lib/speech.ts` | MP3 → optional speech endpoint → optional ElevenLabs → Web Speech fallback |
+| `src/lib/speech.ts` | MP3 → iPad voice |
 | `src/lib/storage.ts` | Star stickers and mute preference in `localStorage` |
 | `scripts/generate-elevenlabs-audio.ts` | Batch-generate MP3 clips once an API key is available |
 
@@ -71,9 +71,7 @@ Out of the box, the app speaks with the browser Web Speech API.
 Priority order:
 
 1. Pre-generated clip in `public/audio/steps/` (for example `public/audio/steps/ice-castle-tower/step-1.mp3`)
-2. Optional `VITE_SPEECH_ENDPOINT`
-3. Optional runtime ElevenLabs via `VITE_ELEVENLABS_API_KEY` and `VITE_ELEVENLABS_VOICE_ID`
-4. Web Speech API
+2. iPad voice (Web Speech API)
 
 Never commit API keys. Copy `.env.example` to `.env` for local experiments.
 

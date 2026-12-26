@@ -24,6 +24,8 @@ export function saveProgress(next: ProgressState) {
 export function markComplete(manualId: string) {
   const current = loadProgress()
   if (!current.completed.includes(manualId)) current.completed.push(manualId)
+  delete current.lastManual
+  delete current.lastStep
   saveProgress(current)
   return current
 }

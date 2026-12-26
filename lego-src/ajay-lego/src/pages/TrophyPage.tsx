@@ -11,7 +11,7 @@ export function TrophyPage() {
         <div>Trophy shelf</div>
         <div>{progress.completed.length} / {MANUALS.length}</div>
       </div>
-      <div className="page">
+      <div className="page scroll">
         <h1>Master Builder shelf</h1>
         <div className="trophy-grid">
           {MANUALS.map((manual) => {

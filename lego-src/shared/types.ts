@@ -21,6 +21,8 @@ export type ColorId =
   | 'brown'
   | 'tan'
   | 'teal'
+  | 'light_yellow'
+  | 'coral'
   | 'trans_blue'
   | 'trans_clear'
   | 'duplo_red'

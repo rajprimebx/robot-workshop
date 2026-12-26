@@ -54,10 +54,10 @@ export function iceCrystalRocket(): Manual {
     b.p('brick_2x4_trans', 'trans_clear', 3, 10, 1),
   ], { checkStuds: true })
   b.step('Fin tips', 'Cap each fin with a slope.', [
-    b.p('slope_1x2', 'cyan', 0, 7, 2),
-    b.p('slope_1x2', 'cyan', 5, 7, 2),
-    b.p('slope_1x2', 'cyan', 2, 7, 0, 90),
-    b.p('slope_1x2', 'cyan', 2, 7, 5, 90),
+    b.p('slope_1x2', 'light_blue', 0, 7, 2),
+    b.p('slope_1x2', 'light_blue', 5, 7, 2),
+    b.p('slope_1x2', 'light_blue', 2, 7, 0, 90),
+    b.p('slope_1x2', 'light_blue', 2, 7, 5, 90),
   ])
   b.step('Cabin collar', 'Tie the core with a white collar.', [
     b.p('plate_2x2', 'white', 1, 13, 1),
@@ -71,7 +71,7 @@ export function iceCrystalRocket(): Manual {
   ])
   b.step('Nose shoulder', 'Step the nose in with side slopes.', [
     b.p('slope_2x2', 'white', 1, 17, 1),
-    b.p('slope_2x2', 'white', 3, 17, 3),
+    b.p('slope_2x2', 'white', 3, 17, 3, 180),
   ])
   b.step('Beacon tip', 'Crown the rocket on the capsule.', [
     b.p('brick_1x1', 'white', 3, 17, 1),

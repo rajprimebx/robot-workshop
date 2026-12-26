@@ -14,9 +14,8 @@ export function StickerScreen({
     <div className="app-shell">
       <section className="sticker-page">
         <button className="icon-btn btn-home" onClick={onHome} aria-label="Home">
-          Home
+          ⌂
         </button>
-        <h2>My Stars</h2>
         <div className="sticker-grid">
           {MANUALS.map((manual) => {
             const got = stickers.includes(manual.id)
@@ -24,6 +23,7 @@ export function StickerScreen({
               <button
                 key={manual.id}
                 className={`sticker-slot ${got ? 'got' : ''}`}
+                aria-label={manual.title}
                 onClick={() => onOpen(manual.id)}
               >
                 <CoverArt manual={manual} />

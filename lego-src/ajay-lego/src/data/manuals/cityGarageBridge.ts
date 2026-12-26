@@ -69,8 +69,8 @@ export function cityGarageBridge(): Manual {
     b.p('plate_1x8', 'light_gray', 2, 8, 8, 90),
   ])
   b.step('Roof lip', 'Plate the door lip.', [
-    b.p('plate_1x2', 'yellow', 2, 9, 9),
-    b.p('plate_1x2', 'yellow', 8, 9, 9),
+    b.p('plate_1x2', 'yellow', 2, 9, 9, 90),
+    b.p('plate_1x2', 'yellow', 8, 9, 9, 90),
   ])
   b.step('Roof slopes', 'Cap the roof with slopes.', [
     b.p('slope_2x2', 'red', 2, 9, 3),

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { MANUALS } from '../data/manuals'
-import { countPieces } from './scene'
+import { defaultOwnedSets } from '../../../shared/ownedSets'
+import { findSwap } from '../../../shared/swaps'
+import { completedScene, countPieces } from './scene'
 import { validateCatalog, validateManual } from './validate'
 
 describe('manual catalog', () => {
@@ -28,5 +30,22 @@ describe('manual catalog', () => {
         expect(step.speak.split(/\s+/).length).toBeLessThanOrEqual(16)
       }
     }
+  })
+})
+
+describe('swap cards', () => {
+  it('never offers a solid 2x4 and keeps the finished build valid', () => {
+    let offered = 0
+    for (const manual of MANUALS) for (const step of manual.steps) {
+      const swap = findSwap(step.placements, completedScene(manual), defaultOwnedSets(), manual.standalone)
+      if (!swap) continue
+      offered += 1
+      expect(swap.to.some((piece) => piece.part === 'brick_2x4')).toBe(false)
+    }
+    expect(offered).toBeGreaterThan(20)
+  })
+
+  it('praises effort, never "smart"', () => {
+    expect(JSON.stringify(MANUALS)).not.toMatch(/\bsmart|genius|clever\b/i)
   })
 })

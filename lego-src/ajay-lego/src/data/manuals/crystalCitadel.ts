@@ -31,8 +31,8 @@ export function crystalCitadel(): Manual {
   b.step('Tower crown', 'Crown the tower with slopes.', [
     b.p('slope_2x2', 'dark_gray', 0, 7, 0),
     b.p('slope_2x2', 'black', 2, 7, 0),
-    b.p('slope_2x2', 'black', 0, 7, 2),
-    b.p('slope_2x2', 'dark_gray', 2, 7, 2),
+    b.p('slope_2x2', 'black', 0, 7, 2, 180),
+    b.p('slope_2x2', 'dark_gray', 2, 7, 2, 180),
   ])
 
   b.use('Gate')
@@ -49,9 +49,9 @@ export function crystalCitadel(): Manual {
     b.p('plate_1x6', 'dark_gray', 0, 6, 0, 90),
   ])
   b.step('Gate crest', 'Crest the gate with slopes.', [
-    b.p('slope_2x2', 'red', 0, 7, 0),
-    b.p('slope_2x2', 'red', 2, 7, 0),
-    b.p('slope_2x2', 'red', 4, 7, 0),
+    b.p('slope_2x2', 'red', 0, 7, 0, 180),
+    b.p('slope_2x2', 'red', 2, 7, 0, 180),
+    b.p('slope_2x2', 'red', 4, 7, 0, 180),
   ])
 
   b.use('main')
@@ -139,8 +139,8 @@ export function crystalCitadel(): Manual {
   b.step('Keep roof', 'Roof the keep.', [
     b.p('slope_2x2', 'red', 10, 7, 10),
     b.p('slope_2x2', 'orange', 12, 7, 10),
-    b.p('slope_2x2', 'orange', 10, 7, 12),
-    b.p('slope_2x2', 'yellow', 12, 7, 12),
+    b.p('slope_2x2', 'orange', 10, 7, 12, 180),
+    b.p('slope_2x2', 'yellow', 12, 7, 12, 180),
   ])
   b.step('Courtyard path', 'Lay the courtyard path.', [
     b.p('plate_1x4', 'tan', 11, 1, 6),

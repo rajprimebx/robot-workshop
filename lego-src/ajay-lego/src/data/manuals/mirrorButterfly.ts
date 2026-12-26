@@ -1,59 +1,30 @@
 import { ManualBuilder } from './builder'
 import type { Manual } from '../../engine/types'
 
+/** The mirror line runs down the middle: a piece w wide at x matches one at 12 - w - x. */
 export function mirrorButterfly(): Manual {
   const b = new ManualBuilder('fly')
-  b.step('Body plate', 'Set the body plate.', [
-    b.p('plate_1x6', 'black', 6, 0, 4),
+  b.step('Body plates', 'Lay three black body plates in a line.', [2, 4, 6].map((z) => b.p('plate_2x2', 'black', 5, 0, z)))
+  b.step('Left wing', 'Lay four orange plates on the left.', [[1, 2], [3, 2], [1, 4], [3, 4]].map(([x, z]) => b.p('plate_2x2', 'orange', x, 0, z)))
+  b.step('Right wing', 'Now mirror them on the right.', [[9, 2], [7, 2], [9, 4], [7, 4]].map(([x, z]) => b.p('plate_2x2', 'orange', x, 0, z)))
+  b.step('Lower wings', 'Add one lime plate on each side.', [b.p('plate_2x2', 'lime', 3, 0, 6), b.p('plate_2x2', 'lime', 7, 0, 6)])
+  b.step('Wing ties', 'Join both wings with four long red plates.', [2, 3, 4, 5].map((z) => b.p('plate_1x8', 'red', 2, 1, z, 90)), { checkStuds: true })
+  b.step('Lower ties', 'Join the lower wings with two yellow plates.', [6, 7].map((z) => b.p('plate_1x6', 'yellow', 3, 1, z, 90)))
+  b.step('Wing edges', 'Add one orange edge on each side.', [b.p('plate_1x4', 'orange', 1, 1, 2), b.p('plate_1x4', 'orange', 10, 1, 2)])
+  b.step('Body bricks', 'Lock the body with two black bricks.', [
+    b.p('brick_2x3', 'black', 5, 2, 2), b.p('brick_2x3', 'black', 5, 2, 5),
   ])
-  b.step('Body bricks', 'Build the body.', [
-    b.p('brick_1x2', 'black', 6, 1, 5),
-    b.p('brick_1x2', 'yellow', 6, 1, 7),
+  b.step('Left spots', 'Put three spots on the left wing.', [
+    b.p('plate_2x2', 'blue', 2, 2, 3), b.p('plate_1x1', 'white', 4, 2, 2), b.p('plate_1x1', 'pink', 4, 2, 6),
   ])
-  b.step('Left wing root', 'Build the left wing root. You will mirror the right wing.', [
-    b.p('plate_2x2', 'orange', 4, 0, 5),
-    b.p('brick_2x2', 'orange', 4, 1, 5),
-  ])
-  b.step('Left wing tip', 'Finish the left wing tip.', [
-    b.p('plate_2x2', 'yellow', 2, 0, 5),
-    b.p('brick_1x2', 'red', 2, 1, 5),
-    b.p('slope_1x2', 'red', 2, 4, 5),
+  b.step('Right spots', 'Now mirror the spots.', [
+    b.p('plate_2x2', 'blue', 8, 2, 3), b.p('plate_1x1', 'white', 7, 2, 2), b.p('plate_1x1', 'pink', 7, 2, 6),
   ], { checkStuds: true })
-  b.step('Mirror right root', 'Mirror the left root onto the right side.', [
-    b.p('plate_2x2', 'orange', 7, 0, 5),
-    b.p('brick_2x2', 'orange', 7, 1, 5),
-  ])
-  b.step('Mirror right tip', 'Mirror the left tip onto the right side.', [
-    b.p('plate_2x2', 'yellow', 9, 0, 5),
-    b.p('brick_1x2', 'red', 9, 1, 5),
-    b.p('slope_1x2', 'red', 9, 4, 5),
-  ], { checkStuds: true })
-  b.step('Antennae', 'Add two antenna plates.', [
-    b.p('plate_1x2', 'black', 6, 4, 4),
-    b.p('plate_1x1', 'white', 6, 5, 4),
-    b.p('plate_1x1', 'white', 6, 5, 5),
-  ])
-  b.step('Wing spots', 'Add matching wing spots.', [
-    b.p('plate_1x1', 'blue', 4, 4, 5),
-    b.p('plate_1x1', 'blue', 7, 4, 5),
-  ])
-  b.step('Lower left wing', 'Add the lower left wing.', [
-    b.p('plate_2x2', 'lime', 3, 0, 7),
-    b.p('brick_1x2', 'green', 3, 1, 7),
-  ])
-  b.step('Lower right wing', 'Mirror the lower wing.', [
-    b.p('plate_2x2', 'lime', 8, 0, 7),
-    b.p('brick_1x2', 'green', 8, 1, 7),
-  ])
-  b.step('Head', 'Cap the head.', [
-    b.p('brick_1x1', 'black', 6, 4, 7),
-  ])
-  b.step(
-    'Mirror check',
-    'Check that both wings match.',
-    [b.p('plate_1x1', 'pink', 4, 4, 6), b.p('plate_1x1', 'pink', 8, 4, 6)],
-    { checkpoint: 'Both wings match. Nice careful check!' },
-  )
+  b.step('Head', 'Add the head on the front of the body.', [b.p('plate_2x2', 'black', 5, 5, 2)])
+  b.step('Feelers', 'Add two white feelers with yellow tips.', [
+    b.p('brick_1x1', 'white', 5, 6, 2), b.p('brick_1x1', 'white', 6, 6, 2),
+    b.p('plate_1x1', 'yellow', 5, 9, 2), b.p('plate_1x1', 'yellow', 6, 9, 2),
+  ], { checkpoint: 'Fold it in your mind. Do both sides match?' })
 
   return b.finish({
     id: 'mirror-butterfly',

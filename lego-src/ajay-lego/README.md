@@ -25,7 +25,7 @@ The production build uses relative asset paths (`base: './'`) and hash routes, s
 - Isometric step diagrams with previous bricks anchored and new bricks highlighted
 - Parts-per-step callouts, sub-assembly badges, rotate, and layer inspect
 - Trophy shelf in `localStorage`
-- Voice: pre-generated MP3s, optional ElevenLabs runtime hook, Web Speech fallback
+- Voice: pre-generated MP3s, iPad voice fallback
 
 ## Architecture
 
@@ -36,7 +36,7 @@ The production build uses relative asset paths (`base: './'`) and hash routes, s
 | `src/data/manuals/` | One file per booklet, authored with `ManualBuilder` |
 | `src/engine/` | Occupancy, sub-assembly scene graph, validation |
 | `src/render/BrickScene.tsx` | Isometric manual diagrams |
-| `src/voice/narrator.ts` | Clip → ElevenLabs → Web Speech |
+| `src/voice/narrator.ts` | Clip → iPad voice |
 | `public/media-manifest.json` | Google Flow prompts and expected art paths |
 
 ## Add a manual
@@ -65,4 +65,4 @@ export ELEVENLABS_API_KEY=...
 npm run generate:audio
 ```
 
-Optional live synthesis in the browser uses `VITE_ELEVENLABS_API_KEY`. If neither clips nor a key exist, the big **Read step aloud** button uses the Web Speech API.
+If there is no clip, **Read step aloud** uses the iPad voice. No key is ever used in the browser.

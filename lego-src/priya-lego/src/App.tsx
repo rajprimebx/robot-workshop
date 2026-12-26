@@ -7,7 +7,16 @@ import { loadStickers, saveSticker } from './lib/storage'
 import { CelebrateScreen } from './screens/CelebrateScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { ManualScreen } from './screens/ManualScreen'
+import { PuzzleScreen } from './screens/PuzzleScreen'
 import { StickerScreen } from './screens/StickerScreen'
+
+const PUZZLE_AFTER_STEP = 2
+
+function puzzleKind(manualId: string): 'count' | 'pattern' | 'taller' {
+  if (manualId === 'pattern-caterpillar') return 'pattern'
+  if (['rainbow-rocket', 'tall-giraffe', 'cozy-castle', 'ice-castle-tower', 'blue-brick-house'].includes(manualId)) return 'taller'
+  return 'count'
+}
 
 type View =
   | { name: 'home' }
@@ -44,7 +53,8 @@ export default function App() {
   const [stickers, setStickers] = useState(() => loadStickers().map((item) => item.manualId))
   const [started, setStarted] = useState(false)
   const lastSpeak = useRef('')
-  const { muted, speak, replay, toggleMute } = useNarration()
+  const [puzzle, setPuzzle] = useState(false)
+  const { muted, speak, say, replay, toggleMute } = useNarration()
 
   const go = (next: View) => {
     setView(next)
@@ -52,7 +62,10 @@ export default function App() {
   }
 
   useEffect(() => {
-    const onHash = () => setView(parseHash())
+    const onHash = () => {
+      setPuzzle(false)
+      setView(parseHash())
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -77,6 +90,24 @@ export default function App() {
 
   const stickerIds = useMemo(() => stickers, [stickers])
 
+  if (!started) {
+    return (
+      <div className="app-shell" style={{ display: 'grid', placeItems: 'center', minHeight: '100dvh' }}>
+        <button
+          className="giant-btn"
+          style={{ width: 220, height: 220, borderRadius: 40, background: '#ef7d1a', fontSize: 72 }}
+          aria-label="Start"
+          onClick={() => {
+            setStarted(true)
+            unlockSpeech()
+          }}
+        >
+          <img src={publicUrl('art/daisy-bunny.webp')} alt="" style={{ width: '78%', height: '78%', objectFit: 'cover', borderRadius: 28 }} />
+        </button>
+      </div>
+    )
+  }
+
   if (view.name === 'stickers') {
     return (
       <StickerScreen
@@ -89,6 +120,18 @@ export default function App() {
 
   if (view.name === 'manual') {
     const manual = MANUAL_BY_ID[view.manualId]
+    if (puzzle) {
+      return (
+        <PuzzleScreen
+          kind={puzzleKind(manual.id)}
+          onSay={say}
+          onDone={() => {
+            setPuzzle(false)
+            go({ name: 'manual', manualId: manual.id, stepIndex: view.stepIndex + 1 })
+          }}
+        />
+      )
+    }
     return (
       <ManualScreen
         manual={manual}
@@ -97,6 +140,7 @@ export default function App() {
         onHome={() => go({ name: 'home' })}
         onToggleMute={toggleMute}
         onHear={() => void replay()}
+        onSay={say}
         onBack={() => {
           if (view.stepIndex === 0) go({ name: 'home' })
           else go({ name: 'manual', manualId: manual.id, stepIndex: view.stepIndex - 1 })
@@ -105,6 +149,8 @@ export default function App() {
           if (view.stepIndex >= manual.steps.length - 1) {
             setStickers(saveSticker(manual.id).map((item) => item.manualId))
             go({ name: 'celebrate', manualId: manual.id })
+          } else if (view.stepIndex + 1 === PUZZLE_AFTER_STEP) {
+            setPuzzle(true)
           } else {
             go({ name: 'manual', manualId: manual.id, stepIndex: view.stepIndex + 1 })
           }
@@ -122,24 +168,6 @@ export default function App() {
         onHear={() => void replay()}
         onAgain={() => go({ name: 'manual', manualId: manual.id, stepIndex: 0 })}
       />
-    )
-  }
-
-  if (!started) {
-    return (
-      <div className="app-shell" style={{ display: 'grid', placeItems: 'center', minHeight: '100dvh' }}>
-        <button
-          className="giant-btn"
-          style={{ width: 220, height: 220, borderRadius: 40, background: '#ef7d1a', fontSize: 72 }}
-          aria-label="Start"
-          onClick={() => {
-            setStarted(true)
-            unlockSpeech()
-          }}
-        >
-          <img src={publicUrl('art/daisy-bunny.webp')} alt="" style={{ width: '78%', height: '78%', objectFit: 'cover', borderRadius: 28 }} />
-        </button>
-      </div>
     )
   }
 

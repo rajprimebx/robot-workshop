@@ -6,15 +6,15 @@ export function battleMech(): Manual {
 
   b.step('Left foot', 'Plant the left foot.', [
     b.p('plate_2x2', 'dark_gray', 0, 0, 2),
-    b.p('plate_1x2', 'black', 0, 0, 1, 90),
+    b.p('plate_1x2', 'black', 0, 0, 4, 90),
   ])
   b.step('Right foot', 'Plant the right foot.', [
     b.p('plate_2x2', 'dark_gray', 4, 0, 2),
-    b.p('plate_1x2', 'black', 4, 0, 1, 90),
+    b.p('plate_1x2', 'black', 4, 0, 4, 90),
   ])
-  b.step('Ankles', 'Stack both ankles.', [
-    b.p('brick_2x2', 'black', 0, 1, 2),
-    b.p('brick_2x2', 'black', 4, 1, 2),
+  b.step('Ankles', 'Lock each toe with a long ankle brick.', [
+    b.p('brick_2x3', 'black', 0, 1, 2),
+    b.p('brick_2x3', 'black', 4, 1, 2),
   ])
   b.step('Shins', 'Raise both shins.', [
     b.p('brick_2x2', 'dark_gray', 0, 4, 2),
@@ -40,8 +40,8 @@ export function battleMech(): Manual {
   ])
   b.step('Chest armor', 'Armor the chest.', [
     b.p('plate_2x2', 'yellow', 2, 18, 2),
-    b.p('brick_1x1', 'orange', 2, 19, 2),
-    b.p('brick_1x1', 'orange', 3, 19, 2),
+    b.p('brick_1x1', 'orange', 2, 19, 3),
+    b.p('brick_1x1', 'orange', 3, 19, 3),
   ])
   b.step('Left shoulder', 'Mount the left shoulder.', [
     b.p('brick_2x2', 'dark_gray', 0, 12, 2),
@@ -72,22 +72,22 @@ export function battleMech(): Manual {
     b.p('brick_2x2_trans', 'trans_blue', 2, 29, 2),
   ])
   b.step('Head crest', 'Cap the head with a slope crest.', [
-    b.p('slope_2x2', 'red', 2, 32, 2),
+    b.p('slope_2x2', 'red', 2, 32, 2, 180),
   ])
   b.step('Left cannon', 'Mount the left cannon.', [
-    b.p('slope_1x2', 'orange', 0, 20, 2),
+    b.p('slope_1x2', 'orange', 0, 20, 2, 180),
   ])
   b.step('Right cannon', 'Mount the right cannon.', [
-    b.p('slope_1x2', 'orange', 4, 20, 2),
+    b.p('slope_1x2', 'orange', 4, 20, 2, 180),
   ])
   b.step(
     'Final armor pins',
-    'Pin the last armor rounds and square the stance.',
+    'Press four small plates on the toes.',
     [
-      b.p('plate_1x1', 'yellow', 0, 1, 1),
-      b.p('plate_1x1', 'yellow', 5, 1, 1),
-      b.p('plate_1x1', 'orange', 1, 1, 1),
-      b.p('plate_1x1', 'orange', 4, 1, 1),
+      b.p('plate_1x1', 'yellow', 0, 4, 4),
+      b.p('plate_1x1', 'yellow', 5, 4, 4),
+      b.p('plate_1x1', 'orange', 1, 4, 4),
+      b.p('plate_1x1', 'orange', 4, 4, 4),
     ],
     { checkpoint: 'Mech is standing. Check both knees before the trophy.' },
   )

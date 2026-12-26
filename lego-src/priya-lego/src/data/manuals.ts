@@ -26,15 +26,20 @@ function step(
   }
 }
 
+/** The pieces that are new in this step. */
+function added(before: Placement[], after: Placement[]): Placement[] {
+  return after.filter((item) => !before.some((old) => old.id === item.id))
+}
+
 function finish(steps: Array<{ placement: Placement[]; step: Manual['steps'][number] }>) {
   return steps.map((entry) => entry.step)
 }
 
-const rocket1 = [piece('r-base-l', 'mega-2x2', 'red', 2, 2, 0), piece('r-base-r', 'mega-2x2', 'red', 4, 2, 0)]
+const rocket1 = [piece('r-fin-l', 'mega-2x2', 'blue', 1, 2, 0), piece('r-fin-r', 'mega-2x2', 'blue', 5, 2, 0)]
 const rocket2 = [...rocket1, piece('r-bridge', 'mega-2x4', 'red', 2, 2, 1, 90)]
 const rocket3 = [...rocket2, piece('r-mid-l', 'mega-2x2', 'orange', 2, 2, 2), piece('r-mid-r', 'mega-2x2', 'orange', 4, 2, 2)]
-const rocket4 = [...rocket3, piece('r-top', 'mega-2x2', 'yellow', 3, 2, 3), piece('r-nose', 'mega-slope', 'teal', 3, 2, 4)]
-const rocket5 = [...rocket4, piece('r-fin-l', 'mega-2x2', 'blue', 0, 2, 0), piece('r-fin-r', 'mega-2x2', 'blue', 6, 2, 0)]
+const rocket4 = [...rocket3, piece('r-top', 'mega-2x2', 'yellow', 3, 2, 3)]
+const rocket5 = [...rocket4, piece('r-nose', 'mega-slope', 'teal', 3, 2, 4)]
 
 const giraffe1 = [piece('g-foot-l', 'mega-2x2', 'yellow', 1, 2, 0), piece('g-foot-r', 'mega-2x2', 'yellow', 5, 2, 0)]
 const giraffe2 = [...giraffe1, piece('g-body', 'mega-2x4', 'yellow', 2, 2, 1, 90)]
@@ -44,26 +49,26 @@ const giraffe5 = [...giraffe4, piece('g-ear-l', 'mega-2x2', 'orange', 2, 2, 5), 
 
 const castle1 = [piece('c-base-a', 'mega-2x4', 'blue', 1, 2, 0), piece('c-base-b', 'mega-2x4', 'blue', 3, 2, 0)]
 const castle2 = [...castle1, piece('c-wall-l', 'mega-2x2', 'blue', 1, 2, 1), piece('c-wall-r', 'mega-2x2', 'blue', 3, 2, 1)]
-const castle3 = [...castle2, piece('c-tow-l', 'mega-2x2', 'yellow', 1, 2, 2), piece('c-tow-r', 'mega-2x2', 'yellow', 3, 2, 2)]
-const castle4 = [...castle3, piece('c-roof', 'mega-slope', 'red', 2, 2, 3)]
-const castle5 = [...castle4, piece('c-door', 'mega-2x2', 'orange', 2, 0, 0)]
+const castle3 = [...castle2, piece('c-door', 'mega-2x2', 'orange', 2, 4, 1)]
+const castle4 = [...castle3, piece('c-tow-l', 'mega-2x2', 'yellow', 1, 2, 2), piece('c-tow-r', 'mega-2x2', 'yellow', 3, 2, 2)]
+const castle5 = [...castle4, piece('c-roof', 'mega-slope', 'red', 2, 2, 3)]
 
-const house1 = [piece('h-base', 'duplo-base-grey', 'lightGray', 0, 0, 0)]
-const house2 = [...house1, piece('h-window', 'duplo-window', 'yellow', 2, 4, 1)]
-const house3 = [...house2, piece('h-door', 'duplo-door', 'yellow', 6, 4, 1)]
-const house4 = [...house3, piece('h-roof-l', 'duplo-slope', 'orange', 2, 4, 3), piece('h-roof-r', 'duplo-slope', 'orange', 6, 4, 3)]
-const house5 = [...house4, piece('h-flower-g', 'duplo-2x2', 'green', 1, 10, 1), piece('h-flower-p', 'duplo-2x2', 'pink', 11, 10, 1)]
+const table: Placement[] = [piece('table', 'duplo-base-grey', 'lightGray', 0, 0, 0)]
+const house2 = [...table, piece('h-window-a', 'duplo-window', 'yellow', 3, 5, 1)]
+const house3 = [...house2, piece('h-window-b', 'duplo-window', 'yellow', 7, 5, 1)]
+const house4 = [...house3, piece('h-roof-l', 'duplo-2x4', 'red', 3, 5, 4, 90), piece('h-roof-r', 'duplo-2x4', 'red', 7, 5, 4, 90)]
+const house5 = [...house4, piece('h-top', 'duplo-2x4', 'orange', 5, 5, 5, 90)]
+const house6 = [...house5, piece('h-flower-g', 'duplo-2x2', 'green', 2, 10, 1), piece('h-flower-b', 'duplo-2x2', 'blue', 10, 10, 1)]
 
-const garden1 = [piece('d-base', 'duplo-base-green', 'green', 0, 0, 0)]
-const garden2 = [...garden1, piece('d-gear-b', 'duplo-gear', 'blue', 2, 2, 1)]
-const garden3 = [...garden2, piece('d-gear-g', 'duplo-gear', 'green', 6, 2, 1)]
-const garden4 = [...garden3, piece('d-gear-o', 'duplo-gear', 'orange', 2, 6, 1)]
-const garden5 = [...garden4, piece('d-gear-r', 'duplo-gear', 'red', 6, 6, 1), piece('d-sun', 'duplo-2x2', 'yellow', 9, 2, 1)]
+const garden2 = [...table, piece('d-gear-b', 'duplo-gear', 'blue', 4, 4, 1)]
+const garden3 = [...garden2, piece('d-gear-g', 'duplo-gear', 'green', 8, 4, 1)]
+const garden4 = [...garden3, piece('d-gear-o', 'duplo-gear', 'orange', 4, 8, 1)]
+const garden5 = [...garden4, piece('d-gear-r', 'duplo-gear', 'red', 8, 8, 1)]
 
-const car1 = [piece('dc-body', 'duplo-car', 'red', 4, 3, 0)]
-const car2 = [...car1, piece('dc-red-l', 'duplo-2x2', 'red', 5, 4, 1), piece('dc-red-r', 'duplo-2x2', 'red', 5, 6, 1)]
-const car3 = [...car2, piece('dc-blue-l', 'duplo-2x2', 'blue', 5, 4, 2), piece('dc-blue-r', 'duplo-2x2', 'blue', 5, 6, 2)]
-const car4 = [...car3, piece('dc-top', 'duplo-2x2', 'yellow', 5, 5, 3)]
+const car1 = [piece('dc-body', 'duplo-car', 'red', 4, 2, 0)]
+const car2 = [...car1, piece('dc-end-a', 'duplo-2x2', 'white', 4, 2, 1), piece('dc-end-b', 'duplo-2x2', 'white', 4, 6, 1)]
+const car3 = [...car2, piece('dc-long', 'duplo-2x4', 'blue', 4, 3, 2)]
+const car4 = [...car3, piece('dc-top', 'duplo-2x2', 'yellow', 4, 4, 3)]
 
 const ice1 = [piece('i-base', 'baseplate-grey', 'lightGray', 0, 0, 0)]
 const ice2 = [...ice1, piece('i-b1', 'brick-2x4-trans', 'transBlue', 10, 10, 1), piece('i-b2', 'brick-2x4-trans', 'transBlue', 12, 10, 1)]
@@ -72,11 +77,13 @@ const ice4 = [...ice3, piece('i-b3', 'brick-2x2-trans', 'transBlue', 10, 11, 7),
 const ice5 = [...ice4, piece('i-c3', 'brick-2x2-trans', 'transClear', 10, 11, 10), piece('i-c4', 'brick-2x2-trans', 'transClear', 12, 11, 10)]
 const ice6 = [...ice5, piece('i-cap', 'brick-2x2', 'white', 11, 11, 13)]
 
-const rc1 = [piece('rc-axle', 'axle-2x4', 'black', 4, 4, 0)]
-const rc2 = [...rc1, piece('rc-w1', 'wheel', 'black', 4, 3, 0), piece('rc-w2', 'wheel', 'black', 4, 8, 0)]
-const rc3 = [...rc2, piece('rc-body', 'brick-2x3', 'red', 4, 4, 1)]
-const rc4 = [...rc3, piece('rc-cab', 'brick-2x2', 'yellow', 4, 5, 4)]
-const rc5 = [...rc4, piece('rc-nose', 'slope-2x2', 'blue', 4, 3, 4)]
+// The long axle plate has four pins, so this car stands and rolls.
+const rc1 = [piece('rc-axle', 'axle-2x6', 'black', 4, 4, 0, 90)]
+const rc2 = [...rc1, piece('rc-w1', 'wheel', 'black', 5, 6, 0), piece('rc-w2', 'wheel', 'black', 8, 6, 0)]
+const rc3 = [...rc2, piece('rc-w3', 'wheel', 'black', 5, 3, 0), piece('rc-w4', 'wheel', 'black', 8, 3, 0)]
+const rc4 = [...rc3, piece('rc-red', 'brick-2x3', 'red', 4, 4, 1, 90), piece('rc-orange', 'brick-2x3', 'orange', 7, 4, 1, 90)]
+const rc5 = [...rc4, piece('rc-cab', 'brick-2x2', 'yellow', 6, 4, 4)]
+const rc6 = [...rc5, piece('rc-nose', 'slope-2x2', 'blue', 8, 4, 4, 90)]
 
 const fl1 = [piece('f-base', 'baseplate-green', 'green', 0, 0, 0)]
 const fl2 = [...fl1, piece('f-grass-a', 'plate-2x2', 'lime', 8, 9, 1), piece('f-grass-b', 'plate-2x2', 'lime', 13, 12, 1)]
@@ -84,16 +91,24 @@ const fl3 = [...fl2, piece('f-stem-a', 'brick-1x1', 'brown', 8, 9, 2), piece('f-
 const fl4 = [...fl3, piece('f-petal-a', 'plate-1x1', 'pink', 8, 9, 5), piece('f-petal-b', 'plate-1x1', 'pink', 13, 12, 5)]
 const fl5 = [...fl4, piece('f-dot-a', 'plate-1x1', 'yellow', 8, 9, 6), piece('f-dot-b', 'plate-1x1', 'yellow', 13, 12, 6)]
 
-const cat1 = [piece('p-head', 'mega-2x2', 'orange', 2, 2, 0)]
-const cat2 = [...cat1, piece('p-b1', 'mega-2x2', 'yellow', 4, 2, 0)]
-const cat3 = [...cat2, piece('p-b2', 'mega-2x2', 'orange', 6, 2, 0), piece('p-b3', 'mega-2x2', 'orange', 8, 2, 0)]
-const cat4 = [...cat3, piece('p-b4', 'mega-2x2', 'yellow', 10, 2, 0)]
-const cat5 = [...cat4, piece('p-tail', 'mega-2x2', 'orange', 12, 2, 0)]
+// Long teal blocks underneath hold the pattern together.
+const cat1 = [piece('p-leaf-a', 'mega-2x4', 'teal', 3, 2, 0, 90), piece('p-leaf-b', 'mega-2x4', 'teal', 7, 2, 0, 90)]
+const cat2 = [...cat1, piece('p-leaf-c', 'mega-2x4', 'teal', 11, 2, 0, 90), piece('p-1', 'mega-2x2', 'orange', 2, 2, 1)]
+const cat3 = [...cat2, piece('p-2', 'mega-2x2', 'yellow', 4, 2, 1), piece('p-3', 'mega-2x2', 'orange', 6, 2, 1)]
+const cat4 = [...cat3, piece('p-4', 'mega-2x2', 'yellow', 8, 2, 1), piece('p-5', 'mega-2x2', 'orange', 10, 2, 1)]
+const cat5 = [...cat4, piece('p-6', 'mega-2x2', 'yellow', 12, 2, 1)]
 
 const cake1 = [piece('k-base', 'mega-2x4', 'yellow', 2, 2, 0), piece('k-base2', 'mega-2x4', 'yellow', 2, 6, 0)]
-const cake2 = [...cake1, piece('k-layer', 'mega-2x4', 'pink', 2, 2, 1), piece('k-layer2', 'mega-2x4', 'pink', 2, 6, 1)]
-const cake3 = [...cake2, piece('k-c1', 'mega-2x2', 'red', 2, 2, 2), piece('k-c2', 'mega-2x2', 'blue', 2, 4, 2)]
-const cake4 = [...cake3, piece('k-c3', 'mega-2x2', 'green', 2, 6, 2), piece('k-c4', 'mega-2x2', 'orange', 2, 8, 2)]
+const cake2 = [...cake1, piece('k-mid', 'mega-2x4', 'orange', 2, 4, 1)]
+const cake3 = [...cake2, piece('k-end-a', 'mega-2x2', 'orange', 2, 2, 1), piece('k-end-b', 'mega-2x2', 'orange', 2, 8, 1)]
+const cake4 = [...cake3, piece('k-c1', 'mega-2x2', 'red', 2, 2, 2), piece('k-c2', 'mega-2x2', 'blue', 2, 4, 2)]
+const cake5 = [...cake4, piece('k-c3', 'mega-2x2', 'lime', 2, 6, 2), piece('k-c4', 'mega-2x2', 'teal', 2, 8, 2)]
+
+const brick1 = [...table, piece('b-wall-a', 'duplo-2x4', 'cyan', 4, 5, 1), piece('b-wall-b', 'duplo-2x4', 'cyan', 8, 5, 1)]
+const brick2 = [...brick1, piece('b-wall-c', 'duplo-2x4', 'lightYellow', 4, 5, 2), piece('b-wall-d', 'duplo-2x4', 'lightYellow', 8, 5, 2)]
+const brick3 = [...brick2, piece('b-roof-a', 'duplo-2x4', 'coral', 5, 5, 3, 90), piece('b-roof-b', 'duplo-2x4', 'coral', 5, 7, 3, 90)]
+const brick4 = [...brick3, piece('b-top', 'duplo-2x4', 'coral', 6, 5, 4)]
+const brick5 = [...brick4, piece('b-chimney', 'duplo-2x2', 'red', 6, 5, 5)]
 
 export const MANUALS: Manual[] = [
   {
@@ -105,11 +120,11 @@ export const MANUALS: Manual[] = [
     scenePrompt: 'Play table with giant colorful plastic building bricks stacked as a rocket, no text',
     celebrateSpeak: 'You built the Rainbow Rocket!',
     steps: finish([
-      step('s1', 'Find 2 red blocks.', [{ partId: 'mega-2x2', color: 'red', count: 2 }], [], rocket1),
-      step('s2', 'Bridge them with a long red block.', [{ partId: 'mega-2x4', color: 'red', count: 1 }], rocket1, rocket2.slice(2)),
-      step('s3', 'Stack 2 orange blocks.', [{ partId: 'mega-2x2', color: 'orange', count: 2 }], rocket2, rocket3.slice(3)),
-      step('s4', 'Add yellow, then the teal nose.', [{ partId: 'mega-2x2', color: 'yellow', count: 1 }, { partId: 'mega-slope', color: 'teal', count: 1 }], rocket3, rocket4.slice(5)),
-      step('s5', 'Put 2 blue fins on the sides.', [{ partId: 'mega-2x2', color: 'blue', count: 2 }], rocket4, rocket5.slice(7)),
+      step('s1', 'Find 2 blue fins.', [{ partId: 'mega-2x2', color: 'blue', count: 2 }], [], added([], rocket1)),
+      step('s2', 'Bridge them with a long red block.', [{ partId: 'mega-2x4', color: 'red', count: 1 }], rocket1, added(rocket1, rocket2)),
+      step('s3', 'Stack 2 orange blocks.', [{ partId: 'mega-2x2', color: 'orange', count: 2 }], rocket2, added(rocket2, rocket3)),
+      step('s4', 'Add 1 yellow block in the middle.', [{ partId: 'mega-2x2', color: 'yellow', count: 1 }], rocket3, added(rocket3, rocket4)),
+      step('s5', 'Put the teal nose on top.', [{ partId: 'mega-slope', color: 'teal', count: 1 }], rocket4, added(rocket4, rocket5)),
     ]),
   },
   {
@@ -137,27 +152,28 @@ export const MANUALS: Manual[] = [
     scenePrompt: 'Chunky brick castle on a play table, no text',
     celebrateSpeak: 'Your Cozy Castle is finished!',
     steps: finish([
-      step('s1', 'Find 2 long blue blocks.', [{ partId: 'mega-2x4', color: 'blue', count: 2 }], [], castle1),
-      step('s2', 'Put 2 blue walls on the floor.', [{ partId: 'mega-2x2', color: 'blue', count: 2 }], castle1, castle2.slice(2)),
-      step('s3', 'Stack 2 yellow towers.', [{ partId: 'mega-2x2', color: 'yellow', count: 2 }], castle2, castle3.slice(4)),
-      step('s4', 'Put the red roof in the middle.', [{ partId: 'mega-slope', color: 'red', count: 1 }], castle3, castle4.slice(6)),
-      step('s5', 'Put the orange door in front.', [{ partId: 'mega-2x2', color: 'orange', count: 1 }], castle4, castle5.slice(7)),
+      step('s1', 'Find 2 long blue blocks.', [{ partId: 'mega-2x4', color: 'blue', count: 2 }], [], added([], castle1)),
+      step('s2', 'Put 2 blue walls on the back.', [{ partId: 'mega-2x2', color: 'blue', count: 2 }], castle1, added(castle1, castle2)),
+      step('s3', 'Put the orange door in front.', [{ partId: 'mega-2x2', color: 'orange', count: 1 }], castle2, added(castle2, castle3)),
+      step('s4', 'Stack 2 yellow towers.', [{ partId: 'mega-2x2', color: 'yellow', count: 2 }], castle3, added(castle3, castle4)),
+      step('s5', 'Put the red roof in the middle.', [{ partId: 'mega-slope', color: 'red', count: 1 }], castle4, added(castle4, castle5)),
     ]),
   },
   {
     id: 'sunny-window-house',
     kit: 'duplo',
     title: 'Sunny Window House',
-    subtitle: 'A house with a window and door',
+    subtitle: 'A house with two windows',
     coverPrompt: 'DUPLO house from plastic building bricks, yellow walls, orange roof, no text, no logos',
     scenePrompt: 'DUPLO play table with a sunny house, no text',
     celebrateSpeak: 'You built the Sunny Window House!',
     steps: finish([
-      step('s1', 'Set the big grey plate.', [{ partId: 'duplo-base-grey', color: 'lightGray', count: 1 }], [], house1),
-      step('s2', 'Stand the yellow window wall.', [{ partId: 'duplo-window', color: 'yellow', count: 1 }], house1, house2.slice(1)),
-      step('s3', 'Stand the yellow door wall.', [{ partId: 'duplo-door', color: 'yellow', count: 1 }], house2, house3.slice(2)),
-      step('s4', 'Put 2 orange roof pieces on top.', [{ partId: 'duplo-slope', color: 'orange', count: 2 }], house3, house4.slice(3)),
-      step('s5', 'Plant green and pink flowers.', [{ partId: 'duplo-2x2', color: 'green', count: 1 }, { partId: 'duplo-2x2', color: 'pink', count: 1 }], house4, house5.slice(5)),
+      step('s1', 'Clear a spot on the grey table.', [{ partId: 'duplo-base-grey', color: 'lightGray', count: 1 }], [], added([], table)),
+      step('s2', 'Stand 1 yellow window.', [{ partId: 'duplo-window', color: 'yellow', count: 1 }], table, added(table, house2)),
+      step('s3', 'Stand 1 more window next to it.', [{ partId: 'duplo-window', color: 'yellow', count: 1 }], house2, added(house2, house3)),
+      step('s4', 'Put 2 long red bricks on top.', [{ partId: 'duplo-2x4', color: 'red', count: 2 }], house3, added(house3, house4)),
+      step('s5', 'Lock them with 1 long orange brick.', [{ partId: 'duplo-2x4', color: 'orange', count: 1 }], house4, added(house4, house5)),
+      step('s6', 'Plant 1 green and 1 blue brick.', [{ partId: 'duplo-2x2', color: 'green', count: 1 }, { partId: 'duplo-2x2', color: 'blue', count: 1 }], house5, added(house5, house6)),
     ]),
   },
   {
@@ -165,15 +181,15 @@ export const MANUALS: Manual[] = [
     kit: 'duplo',
     title: 'Spinning Gear Garden',
     subtitle: 'Gears that spin together',
-    coverPrompt: 'DUPLO gears from plastic building bricks on a green plate, no text, no logos',
-    scenePrompt: 'Colorful DUPLO gears meshing on a green plate, no text',
+    coverPrompt: 'Four gears on a grey plate, no text, no logos',
+    scenePrompt: 'Colorful DUPLO gears meshing on a grey plate, no text',
     celebrateSpeak: 'Your Gear Garden works!',
     steps: finish([
-      step('s1', 'Set the green plate.', [{ partId: 'duplo-base-green', color: 'green', count: 1 }], [], garden1),
-      step('s2', 'Press the blue gear on.', [{ partId: 'duplo-gear', color: 'blue', count: 1 }], garden1, garden2.slice(1)),
-      step('s3', 'Put the green gear 4 studs away.', [{ partId: 'duplo-gear', color: 'green', count: 1 }], garden2, garden3.slice(2)),
-      step('s4', 'Add the orange gear.', [{ partId: 'duplo-gear', color: 'orange', count: 1 }], garden3, garden4.slice(3)),
-      step('s5', 'Add the red gear and sun.', [{ partId: 'duplo-gear', color: 'red', count: 1 }, { partId: 'duplo-2x2', color: 'yellow', count: 1 }], garden4, garden5.slice(4)),
+      step('s1', 'Clear a spot on the grey table.', [{ partId: 'duplo-base-grey', color: 'lightGray', count: 1 }], [], added([], table)),
+      step('s2', 'Press the blue gear on.', [{ partId: 'duplo-gear', color: 'blue', count: 1 }], table, added(table, garden2)),
+      step('s3', 'Add the green gear. Teeth touch!', [{ partId: 'duplo-gear', color: 'green', count: 1 }], garden2, added(garden2, garden3)),
+      step('s4', 'Add the orange gear.', [{ partId: 'duplo-gear', color: 'orange', count: 1 }], garden3, added(garden3, garden4)),
+      step('s5', 'Add the red gear. Now turn one!', [{ partId: 'duplo-gear', color: 'red', count: 1 }], garden4, added(garden4, garden5)),
     ]),
   },
   {
@@ -185,10 +201,10 @@ export const MANUALS: Manual[] = [
     scenePrompt: 'DUPLO car on a play table, no text',
     celebrateSpeak: 'Your car is ready!',
     steps: finish([
-      step('s1', 'Set the red car base.', [{ partId: 'duplo-car', color: 'red', count: 1 }], [], car1),
-      step('s2', 'Put 2 red bricks on the car.', [{ partId: 'duplo-2x2', color: 'red', count: 2 }], car1, car2.slice(1)),
-      step('s3', 'Stack 2 blue bricks.', [{ partId: 'duplo-2x2', color: 'blue', count: 2 }], car2, car3.slice(3)),
-      step('s4', 'Put 1 yellow roof brick.', [{ partId: 'duplo-2x2', color: 'yellow', count: 1 }], car3, car4.slice(5)),
+      step('s1', 'Find the red car.', [{ partId: 'duplo-car', color: 'red', count: 1 }], [], added([], car1)),
+      step('s2', 'Put 2 white bricks on the ends.', [{ partId: 'duplo-2x2', color: 'white', count: 2 }], car1, added(car1, car2)),
+      step('s3', 'Lay 1 long blue brick across.', [{ partId: 'duplo-2x4', color: 'blue', count: 1 }], car2, added(car2, car3)),
+      step('s4', 'Put 1 yellow brick on top.', [{ partId: 'duplo-2x2', color: 'yellow', count: 1 }], car3, added(car3, car4)),
     ]),
   },
   {
@@ -213,15 +229,16 @@ export const MANUALS: Manual[] = [
     kit: 'little',
     title: 'Little Rainbow Car',
     subtitle: 'A tiny car that can roll',
-    coverPrompt: 'Small car from plastic building bricks with two wheels, no text, no logos',
+    coverPrompt: 'Small car from plastic building bricks with four wheels, no text, no logos',
     scenePrompt: 'Tiny brick car on a table, no text',
     celebrateSpeak: 'Your Little Rainbow Car can roll!',
     steps: finish([
-      step('s1', 'Find 1 black car plate.', [{ partId: 'axle-2x4', color: 'black', count: 1 }], [], rc1),
-      step('s2', 'Push 2 wheels on the ends.', [{ partId: 'wheel', color: 'black', count: 2 }], rc1, rc2.slice(1)),
-      step('s3', 'Press 1 red long brick.', [{ partId: 'brick-2x3', color: 'red', count: 1 }], rc2, rc3.slice(3)),
-      step('s4', 'Put 1 yellow cabin brick.', [{ partId: 'brick-2x2', color: 'yellow', count: 1 }], rc3, rc4.slice(4)),
-      step('s5', 'Put 1 blue slope in front.', [{ partId: 'slope-2x2', color: 'blue', count: 1 }], rc4, rc5.slice(5)),
+      step('s1', 'Find the long black wheel plate.', [{ partId: 'axle-2x6', color: 'black', count: 1 }], [], added([], rc1)),
+      step('s2', 'Push 2 wheels on this side.', [{ partId: 'wheel', color: 'black', count: 2 }], rc1, added(rc1, rc2)),
+      step('s3', 'Push 2 wheels on the other side.', [{ partId: 'wheel', color: 'black', count: 2 }], rc2, added(rc2, rc3)),
+      step('s4', 'Press on 1 red and 1 orange.', [{ partId: 'brick-2x3', color: 'red', count: 1 }, { partId: 'brick-2x3', color: 'orange', count: 1 }], rc3, added(rc3, rc4)),
+      step('s5', 'Put 1 yellow brick in the middle.', [{ partId: 'brick-2x2', color: 'yellow', count: 1 }], rc4, added(rc4, rc5)),
+      step('s6', 'Put 1 blue slope in front.', [{ partId: 'slope-2x2', color: 'blue', count: 1 }], rc5, added(rc5, rc6)),
     ]),
   },
   {
@@ -244,59 +261,32 @@ export const MANUALS: Manual[] = [
     id: 'pattern-caterpillar',
     kit: 'mega',
     title: 'Pattern Caterpillar',
-    subtitle: 'AB then AAB colors',
+    subtitle: 'Orange, yellow, orange, yellow',
     coverPrompt: 'Caterpillar from orange and yellow plastic building bricks, no text, no logos',
     scenePrompt: 'Brick caterpillar in an orange yellow pattern, no text',
     celebrateSpeak: 'Your Pattern Caterpillar is done!',
     steps: finish([
-      step('s1', 'Start with 1 orange head.', [{ partId: 'mega-2x2', color: 'orange', count: 1 }], [], cat1),
-      step('s2', 'Add 1 yellow. Orange, yellow.', [{ partId: 'mega-2x2', color: 'yellow', count: 1 }], cat1, cat2.slice(1)),
-      step('s3', 'Add 2 orange blocks.', [{ partId: 'mega-2x2', color: 'orange', count: 2 }], cat2, cat3.slice(2)),
-      step('s4', 'Add 1 yellow block.', [{ partId: 'mega-2x2', color: 'yellow', count: 1 }], cat3, cat4.slice(4)),
-      step('s5', 'Finish with 1 orange tail.', [{ partId: 'mega-2x2', color: 'orange', count: 1 }], cat4, cat5.slice(5)),
+      step('s1', 'Find 2 long teal blocks.', [{ partId: 'mega-2x4', color: 'teal', count: 2 }], [], added([], cat1)),
+      step('s2', 'Add 1 more teal. Then 1 orange.', [{ partId: 'mega-2x4', color: 'teal', count: 1 }, { partId: 'mega-2x2', color: 'orange', count: 1 }], cat1, added(cat1, cat2)),
+      step('s3', 'Yellow, then orange.', [{ partId: 'mega-2x2', color: 'yellow', count: 1 }, { partId: 'mega-2x2', color: 'orange', count: 1 }], cat2, added(cat2, cat3)),
+      step('s4', 'Yellow, orange again.', [{ partId: 'mega-2x2', color: 'yellow', count: 1 }, { partId: 'mega-2x2', color: 'orange', count: 1 }], cat3, added(cat3, cat4)),
+      step('s5', 'What comes next? Yellow!', [{ partId: 'mega-2x2', color: 'yellow', count: 1 }], cat4, added(cat4, cat5)),
     ]),
   },
   {
-    id: 'heeler-window-playhouse',
+    id: 'blue-brick-house',
     kit: 'duplo',
-    title: 'Heeler Window Playhouse',
-    subtitle: 'A house with openable windows',
-    coverPrompt: 'DUPLO playhouse from plastic building bricks with openable windows, no text, no logos',
-    scenePrompt: 'DUPLO play table with a window playhouse, no text',
-    celebrateSpeak: 'Your window playhouse is ready!',
+    title: 'Blue Brick House',
+    subtitle: 'A little house to drive through',
+    coverPrompt: 'Exact picture of the finished build, plain background, no extra pieces, no text, no logos',
+    scenePrompt: 'The finished house on a grey table, exactly as built, no text',
+    celebrateSpeak: 'Your Blue Brick House is ready!',
     steps: finish([
-      step('s1', 'Set the big grey plate.', [{ partId: 'duplo-base-grey', color: 'lightGray', count: 1 }], [], house1),
-      step('s2', 'Stand 2 yellow window walls.', [{ partId: 'duplo-window', color: 'yellow', count: 2 }], house1, [
-        ...house1,
-        piece('hw-win-a', 'duplo-window', 'yellow', 2, 4, 1),
-        piece('hw-win-b', 'duplo-window', 'yellow', 6, 4, 1),
-      ].slice(1)),
-      step('s3', 'Stand 2 orange window walls.', [{ partId: 'duplo-window', color: 'orange', count: 2 }], [
-        ...house1,
-        piece('hw-win-a', 'duplo-window', 'yellow', 2, 4, 1),
-        piece('hw-win-b', 'duplo-window', 'yellow', 6, 4, 1),
-      ], [
-        piece('hw-win-c', 'duplo-window', 'orange', 2, 8, 1),
-        piece('hw-win-d', 'duplo-window', 'orange', 6, 8, 1),
-      ]),
-      step('s4', 'Put the yellow door in front.', [{ partId: 'duplo-door', color: 'yellow', count: 1 }], [
-        ...house1,
-        piece('hw-win-a', 'duplo-window', 'yellow', 2, 4, 1),
-        piece('hw-win-b', 'duplo-window', 'yellow', 6, 4, 1),
-        piece('hw-win-c', 'duplo-window', 'orange', 2, 8, 1),
-        piece('hw-win-d', 'duplo-window', 'orange', 6, 8, 1),
-      ], [piece('hw-door', 'duplo-door', 'yellow', 4, 1, 1)]),
-      step('s5', 'Put 2 orange roof slopes on top.', [{ partId: 'duplo-slope', color: 'orange', count: 2 }], [
-        ...house1,
-        piece('hw-win-a', 'duplo-window', 'yellow', 2, 4, 1),
-        piece('hw-win-b', 'duplo-window', 'yellow', 6, 4, 1),
-        piece('hw-win-c', 'duplo-window', 'orange', 2, 8, 1),
-        piece('hw-win-d', 'duplo-window', 'orange', 6, 8, 1),
-        piece('hw-door', 'duplo-door', 'yellow', 4, 1, 1),
-      ], [
-        piece('hw-roof-a', 'duplo-slope', 'orange', 2, 4, 3),
-        piece('hw-roof-b', 'duplo-slope', 'orange', 6, 4, 3),
-      ]),
+      step('s1', 'Find 2 long light blue bricks.', [{ partId: 'duplo-2x4', color: 'cyan', count: 2 }], table, added(table, brick1)),
+      step('s2', 'Stack 2 light yellow on them.', [{ partId: 'duplo-2x4', color: 'lightYellow', count: 2 }], brick1, added(brick1, brick2)),
+      step('s3', 'Lay 2 roof bricks across.', [{ partId: 'duplo-2x4', color: 'coral', count: 2 }], brick2, added(brick2, brick3)),
+      step('s4', 'Lock the roof with 1 more.', [{ partId: 'duplo-2x4', color: 'coral', count: 1 }], brick3, added(brick3, brick4)),
+      step('s5', 'Add 1 red chimney.', [{ partId: 'duplo-2x2', color: 'red', count: 1 }], brick4, added(brick4, brick5)),
     ]),
   },
   {
@@ -308,10 +298,11 @@ export const MANUALS: Manual[] = [
     scenePrompt: 'Brick birthday cake with four candles, no text',
     celebrateSpeak: 'Happy birthday cake!',
     steps: finish([
-      step('s1', 'Make the yellow cake floor.', [{ partId: 'mega-2x4', color: 'yellow', count: 2 }], [], cake1),
-      step('s2', 'Add 2 pink cake layers.', [{ partId: 'mega-2x4', color: 'pink', count: 2 }], cake1, cake2.slice(2)),
-      step('s3', 'Put 2 candles on the cake.', [{ partId: 'mega-2x2', color: 'red', count: 1 }, { partId: 'mega-2x2', color: 'blue', count: 1 }], cake2, cake3.slice(4)),
-      step('s4', 'Put 2 more candles. Four!', [{ partId: 'mega-2x2', color: 'green', count: 1 }, { partId: 'mega-2x2', color: 'orange', count: 1 }], cake3, cake4.slice(6)),
+      step('s1', 'Make the yellow cake floor.', [{ partId: 'mega-2x4', color: 'yellow', count: 2 }], [], added([], cake1)),
+      step('s2', 'Lay 1 long orange in the middle.', [{ partId: 'mega-2x4', color: 'orange', count: 1 }], cake1, added(cake1, cake2)),
+      step('s3', 'Fill both ends with orange.', [{ partId: 'mega-2x2', color: 'orange', count: 2 }], cake2, added(cake2, cake3)),
+      step('s4', 'Put 2 candles on the cake.', [{ partId: 'mega-2x2', color: 'red', count: 1 }, { partId: 'mega-2x2', color: 'blue', count: 1 }], cake3, added(cake3, cake4)),
+      step('s5', 'Put 2 more candles. Four!', [{ partId: 'mega-2x2', color: 'lime', count: 1 }, { partId: 'mega-2x2', color: 'teal', count: 1 }], cake4, added(cake4, cake5)),
     ]),
   },
 ]

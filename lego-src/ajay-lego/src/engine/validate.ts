@@ -39,7 +39,7 @@ function completedPieces(manual: Manual): Placement[] {
 }
 
 export function validateAssemblyPieces(manualId: string, step: number, pieces: Placement[]): ValidationIssue[] {
-  return validatePieces(manualId, pieces, { step, owned: defaultOwnedSets(), requireConnected: pieces.length > 1 })
+  return validatePieces(manualId, pieces, { step, owned: defaultOwnedSets(), requireConnected: true })
 }
 
 export function validateManual(manual: Manual): ValidationIssue[] {
@@ -69,13 +69,14 @@ export function validateManual(manual: Manual): ValidationIssue[] {
         ...validatePieces(manual.id, world, {
           step: step.n,
           owned: defaultOwnedSets(),
-          requireConnected: true,
+          requireConnected: index === manual.steps.length - 1,
+          standalone: manual.standalone,
         }),
       )
     }
   })
   const completed = completedPieces(manual)
-  issues.push(...validateBuild(manual.id, [completed], completed, defaultOwnedSets()))
+  issues.push(...validateBuild(manual.id, [completed], completed, defaultOwnedSets(), manual.standalone))
   return dedupe(issues)
 }
 

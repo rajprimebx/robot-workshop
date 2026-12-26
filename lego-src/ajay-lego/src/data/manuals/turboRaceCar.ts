@@ -44,14 +44,14 @@ export function turboRaceCar(): Manual {
     b.p('slope_2x2', 'yellow', 1, 5, 7, 180),
     b.p('slope_2x2', 'yellow', 3, 5, 7, 180),
   ])
-  b.step('Rear wing', 'Span a black plate and two tiles for the wing.', [
+  b.step('Rear wing', 'Span a black plate and two yellow plates.', [
     b.p('plate_1x4', 'black', 1, 5, 1, 90),
     b.p('plate_1x2', 'yellow', 1, 6, 1, 90),
     b.p('plate_1x2', 'yellow', 3, 6, 1, 90),
   ])
   b.step(
     'Lamps and stance',
-    'Press on the round lamps and check the wheel stance.',
+    'Press on four small lamps.',
     [
       b.p('plate_1x1', 'white', 1, 8, 5),
       b.p('plate_1x1', 'white', 4, 8, 5),

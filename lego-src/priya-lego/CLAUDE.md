@@ -106,9 +106,7 @@ npx tsx scripts/print-flow-prompts.ts
 `src/lib/speech.ts` tries, in order:
 
 1. `/audio/steps/<path>.mp3`
-2. `VITE_SPEECH_ENDPOINT`
-3. `VITE_ELEVENLABS_API_KEY` + `VITE_ELEVENLABS_VOICE_ID`
-4. Web Speech API
+2. iPad voice (Web Speech API)
 
 Clip paths:
 
@@ -123,7 +121,7 @@ Batch generate:
 ELEVENLABS_API_KEY=... ELEVENLABS_VOICE_ID=... npm run generate-audio
 ```
 
-Never hardcode keys. Client `VITE_` keys are only for a private family tablet; prefer pre-generated MP3s.
+Never hardcode keys and never use a key in the browser.
 
 ## Guardrails for later changes
 

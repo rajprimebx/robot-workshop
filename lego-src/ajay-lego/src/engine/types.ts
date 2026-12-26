@@ -50,7 +50,6 @@ export interface ManualStep {
   view?: ViewAngle
   highlightLayer?: number
   checkStuds?: boolean
-  swapHint?: string
 }
 
 export interface TrophyDef {
@@ -72,6 +71,8 @@ export interface Manual {
   trophy: TrophyDef
   coverPrompt: string
   celebrationPrompt: string
+  /** Finished models that stand apart on purpose. Normally one. */
+  standalone?: number
 }
 
 export interface InventoryItem {

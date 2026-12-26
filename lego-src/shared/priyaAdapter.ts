@@ -1,4 +1,4 @@
-import type { ColorId, PartId, SharedPlacement } from './types'
+import type { ColorId, PartId, Rot, SharedPlacement } from './types'
 
 const PART_MAP: Record<string, PartId> = {
   'brick-2x2': 'brick_2x2',
@@ -47,11 +47,13 @@ const COLOR_MAP: Record<string, ColorId> = {
   orange: 'orange',
   yellow: 'yellow',
   green: 'green',
+  lightYellow: 'light_yellow',
+  coral: 'coral',
   lime: 'lime',
   teal: 'teal',
   blue: 'blue',
   darkBlue: 'dark_blue',
-  cyan: 'cyan',
+  cyan: 'light_blue',
   purple: 'purple',
   pink: 'pink',
   white: 'white',
@@ -65,6 +67,8 @@ const COLOR_MAP: Record<string, ColorId> = {
   transClear: 'trans_clear',
 }
 
+const WIDE_FIRST = new Set(['duplo-window', 'duplo-door', 'duplo-slope'])
+
 export interface PriyaPlacement {
   id: string
   partId: string
@@ -75,6 +79,19 @@ export interface PriyaPlacement {
   rot?: 0 | 90
 }
 
+/** Her slopes point down toward the front of the picture. */
+function sharedRot({ partId, rot }: PriyaPlacement): Rot {
+  if (WIDE_FIRST.has(partId)) return rot ? 0 : 90
+  if (partId.includes('slope')) return rot ? 270 : 180
+  return rot ?? 0
+}
+
+function sharedColor(color: string): ColorId {
+  const found = COLOR_MAP[color]
+  if (!found) throw new Error(`Unmapped Priya color ${color}`)
+  return found
+}
+
 export function toSharedPlacement(placement: PriyaPlacement): SharedPlacement {
   const part = PART_MAP[placement.partId]
   if (!part) throw new Error(`Unmapped Priya part ${placement.partId}`)
@@ -82,14 +99,15 @@ export function toSharedPlacement(placement: PriyaPlacement): SharedPlacement {
   return {
     id: placement.id,
     part,
-    color: COLOR_MAP[placement.color] ?? 'red',
+    color: sharedColor(placement.color),
     x: placement.x,
     y: placement.z,
     z: placement.y,
-    rot: placement.rot,
+    // Her windows, doors and roofs are listed wide side first; the shared list is deep side first.
+    rot: sharedRot(placement),
     h:
       placement.partId === 'duplo-window' || placement.partId === 'duplo-door'
-        ? 2
+        ? 3
         : placement.partId.startsWith('mega-') || placement.partId.startsWith('duplo-')
           ? 1
           : undefined,

@@ -1,4 +1,5 @@
 import { battleMech } from './battleMech'
+import { brickHouse } from './brickHouse'
 import { castleDragon } from './castleDragon'
 import { cityGarageBridge } from './cityGarageBridge'
 import { crystalCitadel } from './crystalCitadel'
@@ -8,7 +9,6 @@ import { loveSculpture } from './loveSculpture'
 import { mirrorButterfly } from './mirrorButterfly'
 import { monsterTruck } from './monsterTruck'
 import { turboRaceCar } from './turboRaceCar'
-import { windowHouse } from './windowHouse'
 import type { Manual } from '../../engine/types'
 
 export const MANUALS: Manual[] = [
@@ -22,7 +22,7 @@ export const MANUALS: Manual[] = [
   duploGearTrain(),
   mirrorButterfly(),
   castleDragon(),
-  windowHouse(),
+  brickHouse(),
 ]
 
 export function getManual(id: string): Manual | undefined {

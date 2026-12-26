@@ -1,19 +1,8 @@
-import { boundsOf, footprintOffsets, rotatedSize } from '../engine/geometry'
-import { partDef } from '../data/parts'
+import { boundsOf, rotatedSize } from '../engine/geometry'
 import type { Placement, ViewAngle } from '../engine/types'
 
-export const SX = 15
-export const SY = 8.5
-export const PH = 6.2
-
-export interface Point {
-  x: number
-  y: number
-}
-
-export function iso(x: number, y: number, z: number): Point {
-  return { x: (x - z) * SX, y: (x + z) * SY - y * PH }
-}
+/** One brick is 1.2 studs tall, like the real ones. */
+export const SCALE = { sx: 15, sy: 8.5, ph: 6.9 }
 
 export function rotatePlacement(placement: Placement, view: ViewAngle, span: { w: number; d: number }): Placement {
   const { w, d } = rotatedSize(placement.part, placement.rot)
@@ -42,20 +31,4 @@ export function sceneSpan(placements: Placement[]): { w: number; d: number } {
     w: Math.max(1, bounds.maxX - Math.min(0, bounds.minX)),
     d: Math.max(1, bounds.maxZ - Math.min(0, bounds.minZ)),
   }
-}
-
-export { topologicalDepthSort } from '../../../shared/depthSort'
-
-export function depthKey(placement: Placement): number {
-  const { w, d } = rotatedSize(placement.part, placement.rot)
-  return placement.x + placement.z + w + d + placement.y * 0.01
-}
-
-export function topStuds(placement: Placement): Array<{ x: number; z: number }> {
-  const def = partDef(placement.part)
-  if (def.kind === 'wheel' || def.kind === 'gear' || def.kind === 'slope') return []
-  return footprintOffsets(placement).map(({ dx, dz }) => ({
-    x: placement.x + dx + 0.5,
-    z: placement.z + dz + 0.5,
-  }))
 }

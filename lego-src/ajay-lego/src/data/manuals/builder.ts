@@ -53,7 +53,7 @@ export class ManualBuilder {
     title: string,
     speak: string,
     placements: Placement[],
-    extra: Partial<Pick<ManualStep, 'checkpoint' | 'view' | 'highlightLayer' | 'combine' | 'checkStuds' | 'swapHint'>> = {},
+    extra: Partial<Pick<ManualStep, 'checkpoint' | 'view' | 'highlightLayer' | 'combine' | 'checkStuds'>> = {},
   ): this {
     this.steps.push({
       n: this.steps.length + 1,
@@ -90,6 +90,7 @@ export class ManualBuilder {
     trophy: TrophyDef
     coverPrompt: string
     celebrationPrompt: string
+    standalone?: number
   }): Manual {
     const pieceCount = this.steps.reduce((sum, step) => sum + step.placements.length, 0)
     return { ...meta, pieceCount, steps: this.steps }

@@ -58,10 +58,6 @@ button {
 
 .mascot-avatar { width: 58px; height: 58px; object-fit: cover; border-radius: 16px; box-shadow: var(--shadow); }
 .mascot-avatar.large { width: 120px; height: 120px; display: block; margin: 0 auto 8px; }
-.hero-banner { margin: 0 0 12px; }
-.hero-banner img { width: 100%; height: auto; border-radius: 18px; box-shadow: var(--shadow); display: block; }
-.celebration-banner { margin: 0 0 8px; }
-.celebration-banner img { width: 100%; height: 148px; max-height: 148px; object-fit: cover; object-position: center 38%; background: #fff8ec; }
 .brand-mark {
   width: 58px;
   height: 58px;
@@ -354,7 +350,7 @@ button {
 }
 
 .celebrate-card .manual-stage svg {
-  height: min(20vh, 160px);
+  height: min(48vh, 380px);
 }
 
 .celebrate-card .nav-row {
@@ -440,3 +436,24 @@ button {
   .icon-btn { min-width: 68px; min-height: 60px; }
   .manual-head { flex-wrap: wrap; }
 }
+
+.find-tap { border: 3px solid transparent; cursor: pointer; font: inherit; min-height: 96px; width: 100%; }
+.find-tap.counted { border-color: #1f9d63; }
+.tap-dots { display: inline-flex; gap: 10px; }
+.tap-dot { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #1b2430; background: white; }
+.puzzle-page { max-width: 960px; margin: 0 auto; padding: 24px; min-height: 92dvh; display: flex; flex-direction: column; gap: 24px; justify-content: space-between; }
+.pz-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.pz-choices { display: flex; gap: 24px; justify-content: center; align-items: stretch; flex: 1; }
+.pz-choice { flex: 1; border: 6px solid #d7dee8; border-radius: 28px; background: white; cursor: pointer; display: flex; gap: 10px; align-items: center; justify-content: center; align-content: center; flex-wrap: wrap; padding: 16px; }
+.pz-choice:disabled { opacity: 0.35; }
+.pz-choice.glow { border-color: #1f9d63; background: #eafaf1; }
+
+.pz-choice svg { width: 100%; height: min(46vh, 340px); }
+.pz-one { width: 104px; height: 92px; }
+.pz-one svg { width: 100%; height: 100%; }
+.pz-gap { border: 4px dashed #8a94a3; border-radius: 16px; background: white; }
+
+.kit-badge { background: white; border-radius: 18px; padding: 6px 12px; border: 3px solid #f0d7a2; }
+.kit-badge svg { width: 100%; height: 100%; }
+.build-card { min-height: 0; }
+.cover-fallback, .cover-fallback svg { height: 178px; }

@@ -1,3 +1,4 @@
+import { BRICK_HEX } from '../../../shared/draw'
 import type { ColorId, InventoryColor, KitId, KitInfo, PartDef } from './types'
 
 export const KITS: KitInfo[] = [
@@ -28,26 +29,28 @@ export const KITS: KitInfo[] = [
 ]
 
 export const COLORS: Record<ColorId, InventoryColor> = {
-  red: { id: 'red', name: 'Red', hex: '#d01012', letter: 'R' },
-  orange: { id: 'orange', name: 'Orange', hex: '#f07d12', letter: 'O' },
-  yellow: { id: 'yellow', name: 'Yellow', hex: '#f2cd37', letter: 'Y' },
-  green: { id: 'green', name: 'Green', hex: '#1f8a3b', letter: 'G' },
-  lime: { id: 'lime', name: 'Lime', hex: '#b6e01a', letter: 'L' },
-  teal: { id: 'teal', name: 'Teal', hex: '#0f9aa8', letter: 'T' },
-  blue: { id: 'blue', name: 'Blue', hex: '#0d5bd6', letter: 'B' },
-  darkBlue: { id: 'darkBlue', name: 'Dark Blue', hex: '#163a7a', letter: 'D' },
-  cyan: { id: 'cyan', name: 'Light Blue', hex: '#5ec4e6', letter: 'L' },
-  purple: { id: 'purple', name: 'Purple', hex: '#7a2d8f', letter: 'P' },
-  pink: { id: 'pink', name: 'Pink', hex: '#f48fb1', letter: 'P' },
-  white: { id: 'white', name: 'White', hex: '#f4f1ea', letter: 'W' },
-  black: { id: 'black', name: 'Black', hex: '#1c1c1c', letter: 'B' },
-  brown: { id: 'brown', name: 'Brown', hex: '#6b3f24', letter: 'B' },
-  tan: { id: 'tan', name: 'Tan', hex: '#e0c48a', letter: 'T' },
-  darkGray: { id: 'darkGray', name: 'Dark Gray', hex: '#5c6166', letter: 'G' },
-  lightGray: { id: 'lightGray', name: 'Light Gray', hex: '#b7bcc2', letter: 'G' },
-  clear: { id: 'clear', name: 'Clear', hex: '#e7f4ff', letter: 'C' },
-  transBlue: { id: 'transBlue', name: 'Ice Blue', hex: '#6eb6e8', letter: 'B' },
-  transClear: { id: 'transClear', name: 'Clear', hex: '#eef7ff', letter: 'C' },
+  red: { id: 'red', name: 'Red', hex: BRICK_HEX.red, letter: 'R' },
+  orange: { id: 'orange', name: 'Orange', hex: BRICK_HEX.orange, letter: 'O' },
+  yellow: { id: 'yellow', name: 'Yellow', hex: BRICK_HEX.yellow, letter: 'Y' },
+  green: { id: 'green', name: 'Green', hex: BRICK_HEX.green, letter: 'G' },
+  lime: { id: 'lime', name: 'Lime', hex: BRICK_HEX.lime, letter: 'L' },
+  teal: { id: 'teal', name: 'Teal', hex: BRICK_HEX.teal, letter: 'T' },
+  blue: { id: 'blue', name: 'Blue', hex: BRICK_HEX.blue, letter: 'B' },
+  darkBlue: { id: 'darkBlue', name: 'Dark Blue', hex: BRICK_HEX.dark_blue, letter: 'D' },
+  cyan: { id: 'cyan', name: 'Light Blue', hex: BRICK_HEX.light_blue, letter: 'L' },
+  purple: { id: 'purple', name: 'Purple', hex: BRICK_HEX.purple, letter: 'P' },
+  pink: { id: 'pink', name: 'Pink', hex: BRICK_HEX.pink, letter: 'P' },
+  white: { id: 'white', name: 'White', hex: BRICK_HEX.white, letter: 'W' },
+  black: { id: 'black', name: 'Black', hex: BRICK_HEX.black, letter: 'B' },
+  brown: { id: 'brown', name: 'Brown', hex: BRICK_HEX.brown, letter: 'B' },
+  tan: { id: 'tan', name: 'Tan', hex: BRICK_HEX.tan, letter: 'T' },
+  darkGray: { id: 'darkGray', name: 'Dark Gray', hex: BRICK_HEX.dark_gray, letter: 'G' },
+  lightGray: { id: 'lightGray', name: 'Light Gray', hex: BRICK_HEX.light_gray, letter: 'G' },
+  lightYellow: { id: 'lightYellow', name: 'Light Yellow', hex: BRICK_HEX.light_yellow, letter: 'Y' },
+  coral: { id: 'coral', name: 'Orange Red', hex: BRICK_HEX.coral, letter: 'O' },
+  clear: { id: 'clear', name: 'Clear', hex: BRICK_HEX.trans_clear, letter: 'C' },
+  transBlue: { id: 'transBlue', name: 'Ice Blue', hex: BRICK_HEX.trans_blue, letter: 'B' },
+  transClear: { id: 'transClear', name: 'Clear', hex: BRICK_HEX.trans_clear, letter: 'C' },
 }
 
 const LITTLE_COLORS: ColorId[] = [
@@ -69,9 +72,11 @@ const LITTLE_COLORS: ColorId[] = [
   'darkBlue',
 ]
 
-const MEGA_COLORS: ColorId[] = ['red', 'orange', 'yellow', 'teal', 'blue', 'green', 'pink']
+const MEGA_COLORS: ColorId[] = ['red', 'orange', 'yellow', 'teal', 'blue', 'lime']
 
 const DUPLO_COLORS: ColorId[] = [
+  'lightYellow',
+  'coral',
   'red',
   'orange',
   'yellow',
@@ -213,10 +218,10 @@ export const PARTS: PartDef[] = [
     kit: 'duplo',
     name: 'DUPLO roof slope',
     shape: 'slope',
-    w: 2,
-    d: 4,
+    w: 4,
+    d: 2,
     h: 1,
-    colors: ['orange', 'red', 'yellow', 'blue'],
+    colors: ['orange'],
   },
   {
     id: 'duplo-window',
@@ -224,9 +229,9 @@ export const PARTS: PartDef[] = [
     name: 'DUPLO window wall',
     shape: 'window',
     w: 4,
-    d: 1,
-    h: 2,
-    colors: ['yellow', 'blue', 'white', 'orange'],
+    d: 2,
+    h: 3,
+    colors: ['yellow'],
   },
   {
     id: 'duplo-door',
@@ -234,17 +239,17 @@ export const PARTS: PartDef[] = [
     name: 'DUPLO door wall',
     shape: 'door',
     w: 4,
-    d: 1,
-    h: 2,
-    colors: ['yellow', 'white', 'blue'],
+    d: 2,
+    h: 3,
+    colors: ['yellow'],
   },
   {
     id: 'duplo-gear',
     kit: 'duplo',
     name: 'spinning gear',
     shape: 'gear',
-    w: 3,
-    d: 3,
+    w: 2,
+    d: 2,
     h: 1,
     colors: ['blue', 'green', 'orange', 'red'],
   },
@@ -253,10 +258,10 @@ export const PARTS: PartDef[] = [
     kit: 'duplo',
     name: 'DUPLO car with yellow wheels',
     shape: 'car',
-    w: 4,
+    w: 2,
     d: 6,
     h: 1,
-    colors: ['blue', 'red', 'green'],
+    colors: ['red'],
   },
   {
     id: 'duplo-base-grey',

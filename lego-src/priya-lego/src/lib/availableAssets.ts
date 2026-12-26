@@ -1,6 +1,7 @@
 import { publicUrl } from './publicUrl'
 
 let cache: Promise<Set<string>> | null = null
+let known = new Set<string>()
 
 function assetKey(path: string): string {
   const clean = path.split('?')[0] ?? path
@@ -15,7 +16,10 @@ export function loadAvailableAssets(): Promise<Set<string>> {
   if (!cache) {
     cache = fetch(publicUrl('available-assets.json'))
       .then((response) => (response.ok ? response.json() : { files: [] }))
-      .then((data: { files?: string[] }) => new Set(data.files ?? []))
+      .then((data: { files?: string[] }) => {
+        known = new Set(data.files ?? [])
+        return known
+      })
       .catch(() => new Set<string>())
   }
   return cache
@@ -25,3 +29,10 @@ export async function hasPublicAsset(path: string): Promise<boolean> {
   const files = await loadAvailableAssets()
   return files.has(assetKey(path))
 }
+
+/** No waiting: iPad Safari only lets sound start inside the tap itself. */
+export function knownAsset(path: string): boolean {
+  return known.has(assetKey(path))
+}
+
+if (typeof window !== 'undefined' && typeof fetch === 'function') void loadAvailableAssets()

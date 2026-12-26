@@ -1,6 +1,6 @@
-import { COLORS } from '../data/inventory'
 import type { Manual } from '../data/types'
-import { BrickSvg, PartIcon } from '../components/BrickSvg'
+import { BrickSvg } from '../components/BrickSvg'
+import { FindItem } from '../components/FindItem'
 import { KitBadge } from '../components/KitBadge'
 
 interface ManualScreenProps {
@@ -10,6 +10,7 @@ interface ManualScreenProps {
   onBack: () => void
   onNext: () => void
   onHear: () => void
+  onSay: (text: string) => void
   onHome: () => void
   onToggleMute: () => void
 }
@@ -21,6 +22,7 @@ export function ManualScreen({
   onBack,
   onNext,
   onHear,
+  onSay,
   onHome,
   onToggleMute,
 }: ManualScreenProps) {
@@ -51,13 +53,7 @@ export function ManualScreen({
           <p className="find-title" aria-label="Find these blocks">🔎</p>
           <div className="find-row">
             {step.find.map((item) => (
-              <div className="find-item" key={`${item.partId}-${item.color}`}>
-                <div className="part-icon">
-                  <PartIcon partId={item.partId} color={item.color} />
-                </div>
-                <span className="color-dot" style={{ background: COLORS[item.color].hex }} />
-                <span className="find-count">{'● '.repeat(item.count).trim()}</span>
-              </div>
+              <FindItem key={`${step.id}-${item.partId}-${item.color}`} item={item} onSay={onSay} />
             ))}
           </div>
         </aside>

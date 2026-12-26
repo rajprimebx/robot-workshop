@@ -13,9 +13,8 @@ export const COLLECTION_KITS = [
   { id: 'shapes', title: 'MANNIDOO 18 shapes', caption: 'Standard bricks, plates, slopes, and corner pieces.' },
   { id: 'specialized', title: 'Wheels, axles, crystal bricks, baseplates', caption: 'Wheels, axle plates, translucent 2×4 and 2×2 bricks, green and grey 24×24 plates.' },
   { id: 'colors', title: '1,600-piece color mix', caption: 'Sixteen opaque colors plus the specialized translucent bricks.' },
-  { id: 'duplo', title: 'DUPLO table and spinning gears', caption: 'Large grey baseplates, house walls, car base, and interlocking gears.' },
+  { id: 'duplo', title: 'DUPLO table and spinning gears', caption: 'Grey table, yellow window walls, red car, and flat gears.' },
   { id: 'megabloks', title: 'Mega Bloks First Builders', caption: '150 large toddler blocks. Priya can use these; they stay out of the expert manuals.' },
-  { id: 'love', title: 'LOVE sculpture challenge', caption: 'The manuals in this app match an advanced builder who already finished this kind of set.' },
 ] as const
 
 export function currentInventory(): InventoryItem[] {
