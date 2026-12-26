@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { unlockSpeech } from './lib/speech'
+import { publicUrl } from './lib/publicUrl'
 import { HOME_SPEAK, MANUAL_BY_ID, STICKER_SPEAK } from './data/manuals'
 import { useNarration } from './hooks/useNarration'
 import { loadStickers, saveSticker } from './lib/storage'
@@ -136,7 +137,7 @@ export default function App() {
             unlockSpeech()
           }}
         >
-          ▶
+          <img src={publicUrl('art/daisy-bunny.webp')} alt="" style={{ width: '78%', height: '78%', objectFit: 'cover', borderRadius: 28 }} />
         </button>
       </div>
     )

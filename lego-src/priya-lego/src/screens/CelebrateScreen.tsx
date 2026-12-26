@@ -1,5 +1,6 @@
 import type { Manual } from '../data/types'
 import { BrickSvg } from '../components/BrickSvg'
+import { publicUrl } from '../lib/publicUrl'
 
 const COLORS = ['#e23b2f', '#f2cd37', '#1f9d63', '#2f6fed', '#f48fb1', '#f07d12']
 
@@ -30,6 +31,10 @@ export function CelebrateScreen({
         ))}
       </div>
       <section className="celebrate-card">
+        <figure className="hero-banner celebration-banner">
+          <img src={publicUrl('art/celebration-banner.webp')} alt="Daisy celebrating with plastic building bricks" />
+        </figure>
+        <img className="mascot-avatar large" src={publicUrl('art/daisy-bunny.webp')} alt="Daisy the Bunny" />
         <div className="star-row" aria-hidden="true">★ ★ ★</div>
         <h2>You did it!</h2>
         <div className="manual-stage">

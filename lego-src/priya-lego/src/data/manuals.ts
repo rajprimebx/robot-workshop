@@ -257,6 +257,49 @@ export const MANUALS: Manual[] = [
     ]),
   },
   {
+    id: 'heeler-window-playhouse',
+    kit: 'duplo',
+    title: 'Heeler Window Playhouse',
+    subtitle: 'A house with openable windows',
+    coverPrompt: 'DUPLO playhouse from plastic building bricks with openable windows, no text, no logos',
+    scenePrompt: 'DUPLO play table with a window playhouse, no text',
+    celebrateSpeak: 'Your window playhouse is ready!',
+    steps: finish([
+      step('s1', 'Set the big grey plate.', [{ partId: 'duplo-base-grey', color: 'lightGray', count: 1 }], [], house1),
+      step('s2', 'Stand 2 yellow window walls.', [{ partId: 'duplo-window', color: 'yellow', count: 2 }], house1, [
+        ...house1,
+        piece('hw-win-a', 'duplo-window', 'yellow', 2, 4, 1),
+        piece('hw-win-b', 'duplo-window', 'yellow', 6, 4, 1),
+      ].slice(1)),
+      step('s3', 'Stand 2 orange window walls.', [{ partId: 'duplo-window', color: 'orange', count: 2 }], [
+        ...house1,
+        piece('hw-win-a', 'duplo-window', 'yellow', 2, 4, 1),
+        piece('hw-win-b', 'duplo-window', 'yellow', 6, 4, 1),
+      ], [
+        piece('hw-win-c', 'duplo-window', 'orange', 2, 8, 1),
+        piece('hw-win-d', 'duplo-window', 'orange', 6, 8, 1),
+      ]),
+      step('s4', 'Put the yellow door in front.', [{ partId: 'duplo-door', color: 'yellow', count: 1 }], [
+        ...house1,
+        piece('hw-win-a', 'duplo-window', 'yellow', 2, 4, 1),
+        piece('hw-win-b', 'duplo-window', 'yellow', 6, 4, 1),
+        piece('hw-win-c', 'duplo-window', 'orange', 2, 8, 1),
+        piece('hw-win-d', 'duplo-window', 'orange', 6, 8, 1),
+      ], [piece('hw-door', 'duplo-door', 'yellow', 4, 1, 1)]),
+      step('s5', 'Put 2 orange roof slopes on top.', [{ partId: 'duplo-slope', color: 'orange', count: 2 }], [
+        ...house1,
+        piece('hw-win-a', 'duplo-window', 'yellow', 2, 4, 1),
+        piece('hw-win-b', 'duplo-window', 'yellow', 6, 4, 1),
+        piece('hw-win-c', 'duplo-window', 'orange', 2, 8, 1),
+        piece('hw-win-d', 'duplo-window', 'orange', 6, 8, 1),
+        piece('hw-door', 'duplo-door', 'yellow', 4, 1, 1),
+      ], [
+        piece('hw-roof-a', 'duplo-slope', 'orange', 2, 4, 3),
+        piece('hw-roof-b', 'duplo-slope', 'orange', 6, 4, 3),
+      ]),
+    ]),
+  },
+  {
     id: 'birthday-cake',
     kit: 'mega',
     title: 'Birthday Cake',

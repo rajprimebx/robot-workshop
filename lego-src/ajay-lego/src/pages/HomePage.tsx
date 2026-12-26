@@ -5,6 +5,7 @@ import { completedScene } from '../engine/scene'
 import type { KitId, Tier } from '../engine/types'
 import { BrickScene } from '../render/BrickScene'
 import { loadProgress } from '../state/progress'
+import { publicUrl } from '../publicUrl'
 
 export function HomePage() {
   const [tier, setTier] = useState<Tier | 'all'>('all')
@@ -21,12 +22,18 @@ export function HomePage() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="brand">Ajay <span>Master Builder</span></div>
+        <div className="brand-lockup">
+          <img className="mascot-avatar" src={publicUrl('art/dragon-mascot.webp')} alt="Dragon mascot" />
+          <div className="brand">Ajay <span>Master Builder</span></div>
+        </div>
         <nav className="nav">
           <Link to="/trophies">Trophy shelf · {progress.completed.length}</Link>
           <Link to="/collection">Collection</Link>
         </nav>
       </header>
+      <figure className="hero-banner">
+        <img src={publicUrl('art/hero-banner.webp')} alt="Workshop table with plastic building bricks" />
+      </figure>
       {resume && (
         <div className="hero">
           <Link className="primary" to={`/manual/${resume.id}?step=${progress.lastStep}`}>
@@ -37,7 +44,7 @@ export function HomePage() {
       <section className="hero">
         <h1>Icons-grade manuals for a builder who already finished LOVE.</h1>
         <p>
-          Ten expert booklets, built only from the family collection. Advanced, Master, and Architect
+          Eleven expert booklets, built only from the family collection. Advanced, Master, and Architect
           challenges with sub-assemblies, crystal bricks, axles, and DUPLO gear trains.
         </p>
       </section>

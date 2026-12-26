@@ -56,6 +56,12 @@ button {
   gap: 10px;
 }
 
+.mascot-avatar { width: 58px; height: 58px; object-fit: cover; border-radius: 16px; box-shadow: var(--shadow); }
+.mascot-avatar.large { width: 120px; height: 120px; display: block; margin: 0 auto 8px; }
+.hero-banner { margin: 0 0 12px; }
+.hero-banner img { width: 100%; height: auto; border-radius: 18px; box-shadow: var(--shadow); display: block; }
+.celebration-banner { margin: 0 0 8px; }
+.celebration-banner img { width: 100%; height: 148px; max-height: 148px; object-fit: cover; object-position: center 38%; background: #fff8ec; }
 .brand-mark {
   width: 58px;
   height: 58px;
@@ -325,9 +331,48 @@ button {
   text-align: center;
 }
 
+.celebrate-card {
+  max-height: calc(100dvh - 30px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.celebrate-card .mascot-avatar.large {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 4px;
+}
+
+.celebrate-card h2 {
+  margin: 4px 0;
+}
+
+.celebrate-card .manual-stage {
+  min-height: 120px;
+  flex: 1;
+}
+
+.celebrate-card .manual-stage svg {
+  height: min(20vh, 160px);
+}
+
+.celebrate-card .nav-row {
+  margin-top: 8px;
+}
+
+.celebrate-card .giant-btn {
+  min-height: 68px;
+}
+
 .celebrate-card h2, .sticker-page h2 {
   font-size: clamp(2rem, 6vw, 3.2rem);
   margin: 8px 0;
+}
+
+.celebrate-card h2 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  margin: 4px 0;
 }
 
 .confetti {

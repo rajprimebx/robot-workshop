@@ -62,6 +62,15 @@ export function combinedPool(owned: OwnedSetQty[] = defaultOwnedSets()): Map<Par
       } else {
         current.count += add
         current.perColorCap += cap
+        if (current.colors !== 'any-opaque' && stock.colors !== 'any-opaque') {
+          if (current.colors === 'translucent' || stock.colors === 'translucent') {
+            current.colors = 'translucent'
+          } else {
+            current.colors = [...new Set([...current.colors, ...stock.colors])]
+          }
+        } else if (stock.colors === 'any-opaque') {
+          current.colors = 'any-opaque'
+        }
       }
     }
   }

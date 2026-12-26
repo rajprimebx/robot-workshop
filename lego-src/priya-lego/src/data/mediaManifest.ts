@@ -8,6 +8,24 @@ export const MEDIA_MANIFEST: MediaManifest = {
   audioRoot: 'audio/steps',
   assets: [
     {
+      id: 'hero-banner',
+      kind: 'background',
+      path: 'art/hero-banner.webp',
+      prompt: 'Studio playroom banner with plastic building bricks and Daisy the Bunny, no text, no logos',
+    },
+    {
+      id: 'daisy-bunny',
+      kind: 'scene',
+      path: 'art/daisy-bunny.webp',
+      prompt: 'Studio portrait of Daisy the Bunny beside pastel plastic building bricks, no text, no logos',
+    },
+    {
+      id: 'celebration-banner',
+      kind: 'celebration',
+      path: 'art/celebration-banner.webp',
+      prompt: 'Celebration banner of Daisy the Bunny cheering beside plastic building bricks, no text, no logos',
+    },
+    {
       id: 'home-hero',
       kind: 'background',
       path: 'art/home-hero.png',

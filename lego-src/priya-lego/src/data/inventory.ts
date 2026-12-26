@@ -226,7 +226,7 @@ export const PARTS: PartDef[] = [
     w: 4,
     d: 1,
     h: 2,
-    colors: ['yellow', 'blue', 'white'],
+    colors: ['yellow', 'blue', 'white', 'orange'],
   },
   {
     id: 'duplo-door',

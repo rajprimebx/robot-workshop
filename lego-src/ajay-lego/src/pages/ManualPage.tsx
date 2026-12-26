@@ -5,6 +5,7 @@ import { partDef } from '../data/parts'
 import { completedScene, sceneForStep } from '../engine/scene'
 import type { ViewAngle } from '../engine/types'
 import { BrickScene, PartIcon } from '../render/BrickScene'
+import { publicUrl } from '../publicUrl'
 import { markComplete, rememberStep } from '../state/progress'
 import { setMuted, speakStep, stopSpeaking, unlockNarration } from '../voice/narrator'
 
@@ -72,7 +73,7 @@ export function ManualPage() {
           <span>{page === 'build' ? `${stepIndex + 1} / ${manual.steps.length}` : TIER_LABEL[manual.tier]}</span>
         </div>
       </div>
-      <div className="page">
+      <div className={page === 'done' ? 'page celebrate-page' : 'page'}>
         {page === 'cover' && (
           <>
             <div className="kicker" style={{ color: '#9a3412' }}>{TIER_LABEL[manual.tier]}</div>
@@ -114,9 +115,12 @@ export function ManualPage() {
               <BrickScene pieces={scene} view={view} maxLayer={layer} showArrows frame="model" />
             </div>
             {breath && (
-              <div className="checkpoint">
-                Breathe in… breathe out… breathe in… breathe out…
-                <button onClick={() => setBreath(false)}>Back to this step</button>
+              <div className="checkpoint breath-modal">
+                <img className="mascot-avatar large" src={publicUrl('art/dragon-mascot.webp')} alt="Dragon mascot" />
+                <div>
+                  Breathe in… breathe out… breathe in… breathe out…
+                  <button onClick={() => setBreath(false)}>Back to this step</button>
+                </div>
               </div>
             )}
             <div className="toolbar">
@@ -156,6 +160,10 @@ export function ManualPage() {
 
         {page === 'done' && (
           <>
+            <figure className="hero-banner celebration-banner">
+              <img src={publicUrl('art/celebration-banner.webp')} alt="Celebration trophy with plastic building bricks" />
+            </figure>
+            <img className="mascot-avatar large" src={publicUrl('art/dragon-mascot.webp')} alt="Dragon mascot" />
             <div className="kicker" style={{ color: '#9a3412' }}>Trophy unlocked</div>
             <h1>{manual.trophy.name}</h1>
             <p>{manual.trophy.blurb}</p>

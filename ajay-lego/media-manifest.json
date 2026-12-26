@@ -1,6 +1,11 @@
 {
   "version": 1,
   "artRoot": "art",
+  "studio": [
+    {"id": "hero-banner", "file": "art/hero-banner.webp"},
+    {"id": "dragon-mascot", "file": "art/dragon-mascot.webp"},
+    {"id": "celebration-banner", "file": "art/celebration-banner.webp"}
+  ],
   "manuals": [
     {
       "id": "turbo-race-car",
