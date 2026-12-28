@@ -162,6 +162,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 .drum:active{transform:scale(.93)}
 .beats{min-height:clamp(70px,10vmin,110px);font-size:clamp(60px,9vmin,96px);display:flex;gap:12px}
 .beats span{animation:pop .4s}
+.pots{display:flex;gap:26px;font-size:clamp(60px,9vmin,96px);margin-bottom:10px}.pots i{font-style:normal;display:block}.pots i.up{animation:pop .4s}.pattern .chunk{display:flex;gap:10px;padding:4px 10px;border-radius:22px;background:rgba(255,224,130,.55)}
+.carrots.many{gap:6px}.carrots.many .carrot{width:clamp(76px,10vmin,92px);height:clamp(76px,10vmin,92px);font-size:clamp(50px,7.4vmin,70px)}
 .pattern{display:flex;gap:10px;font-size:clamp(56px,9vmin,96px);background:rgba(255,255,255,.75);padding:14px 20px;border-radius:30px;align-items:center}
 .pattern .q{width:1.2em;height:1.2em;border-radius:20px;border:5px dashed #ffb300;display:flex;align-items:center;justify-content:center;font-size:.7em}
 .dotcard{display:grid;grid-template-columns:repeat(3,auto);gap:8px;justify-content:center}
@@ -1231,7 +1233,7 @@ function namesList(words, els){ // speak option names while lighting each card
 /* =====================================================================
    ACTIVITIES (each one is a garden spot on the home map)
    ===================================================================== */
-const NUMS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const NUMS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
 function esLine(en, es){ return (S.set.spanish && ES_VOICE && es) ? [`In Spanish, ${en} is`, {t:es, es:true}] : []; }
 const esAnimal = w=>esLine(w, SPANISH.animals[w]);
 const esNum = n=>(S.set.spanish && ES_VOICE && SPANISH.numbers[n-1]) ? ['In Spanish,', {t:SPANISH.numbers[n-1], es:true}] : [];
@@ -1306,13 +1308,15 @@ function drumItem(c, R, w, lvl, demo){
   return new Promise((resolve, reject)=>{
     c.onKill(()=>reject(ABORT));
     const n = w.syl.length;
-    R.stage.innerHTML = `<div class="row"><div class="card big">${w.e}</div></div><div class="beats" id="beats"></div><button class="drum" id="drum" aria-label="drum">🥁</button>`;
+    R.stage.innerHTML = `<div class="row"><div class="card big">${w.e}</div></div><div class="beats" id="beats"></div>${lvl===1?`<div class="pots" id="pots">${w.syl.map(()=>'<i>🪴</i>').join('')}</div>`:''}<button class="drum" id="drum" aria-label="drum">🥁</button>`;
     const drum = $('#drum'), beats = $('#beats');
     let count=0, misses=0, hand=false, revealed=false, busy=true, ready=false, evalT=null, idle=[];
     const yourTurn=()=>{ ready=true; drum.style.opacity=''; };
-    const flower = ()=>beats.insertAdjacentHTML('beforeend', `<span>${rnd(['🌼','🌸','🌷','🌻','🌺'])}</span>`);
+    // Level 1 shows one pot for each beat; a flower grows in it with each tap.
+    const flower = ()=>{ const f=rnd(['🌼','🌸','🌷','🌻','🌺']), pot=lvl===1 && $('#pots i:not(.up)'); if(pot){ pot.classList.add('up'); pot.textContent=f; } else beats.insertAdjacentHTML('beforeend', `<span>${f}</span>`); };
+    const clearFl = ()=>{ beats.innerHTML=''; $$('#pots i').forEach(p=>{ p.classList.remove('up'); p.textContent='🪴'; }); };
     const model = async (withHand)=>{
-      beats.innerHTML='';
+      clearFl();
       for(const s of w.syl){ if(withHand){ pointAt(drum); } SFX.drum(); flower(); drum.classList.add('pop'); await c.say([{t:s, r:0.8}]); drum.classList.remove('pop'); await c.wait(300); }
       hideHand();
     };
@@ -1333,7 +1337,7 @@ function drumItem(c, R, w, lvl, demo){
     const evaluate = async ()=>{
       busy=true;
       try{
-        if(count > n+3){ count=0; beats.innerHTML=''; await c.say(['Whoa, so many taps! Let\'s tap slowly, one tap for each part.']); busy=false; armIdle(); return; }
+        if(count > n+3){ count=0; clearFl(); await c.say(['Whoa, so many taps! Let\'s tap slowly, one tap for each part.']); busy=false; armIdle(); return; }
         if(count===n){
           SFX.ok(); await c.say([w.syl.join('... ')+'!', `${n} ${n===1?'tap':'taps'}! You got it!`]); finish(true);
         }else{
@@ -1341,7 +1345,7 @@ function drumItem(c, R, w, lvl, demo){
           if(misses>=2){ await doReveal(); return; }
           await c.say([rnd(['Good tapping! Let\'s listen again.','Ooh, close! Let\'s tap it together.'])]);
           await model(false); await c.say(['Now you!']);
-          count=0; beats.innerHTML=''; busy=false; armIdle();
+          count=0; clearFl(); busy=false; armIdle();
         }
       }catch(e){}
     };
@@ -1375,7 +1379,8 @@ ACTS.clap = { name:'Clap Garden', e:'🥁', cat:'read',
     const bySyl = n=>pool.filter(w=>w.syl.length===n);
     for(let k = R.demo?-1:0; k < R.n; k++){
       const demo = k<0;
-      const want = lvl===1 ? rnd([1,2]) : (lvl===3 && k%2===0) ? 3 : rnd([1,2,3]);
+      const want = lvl===1 ? (k<2 ? 2 : 1) :   // Level 1: two-beat words first (snow-man), then one short word
+         (lvl===3 && k%2===0) ? 3 : rnd([1,2,3]);
       const w = rnd(bySyl(want).length ? bySyl(want) : pool);
       const res = await drumItem(c, R, w, lvl, demo);
       if(demo){ demoDone('clap'); continue; }
@@ -1543,7 +1548,11 @@ async function soundQuiz(c, R, id, lvl, demo){
 }
 async function nameItem(c, R, lvl, demo){
   const pool = letterPool(lvl);
-  const tgt = rnd(pool);
+  // Level 1 is her own name's letters. Two new ones at a time: the two she is closest to knowing, plus the ones she knows for review.
+  const seen = x=>{ const it=S.items['letter:'+x.l.ch]; return it ? it.first : 0; };
+  const fresh = lvl===1 ? pool.filter(x=>!letterKnown(x.l.ch)).sort((a,b)=>seen(b)-seen(a)).slice(0,2) : [];
+  const known = lvl===1 ? pool.filter(x=>letterKnown(x.l.ch)) : [];
+  const tgt = fresh.length ? ((known.length && Math.random()<0.25) ? rnd(known) : rnd(fresh)) : rnd(pool);
   const chOf = x=>x.up ? x.l.ch : x.l.ch.toLowerCase();
   const others = pickN(pool.filter(x=>x.l.ch!==tgt.l.ch), lvl===1?1:2);
   const opts = shuffle([tgt, ...others]);
@@ -1664,9 +1673,9 @@ function dotsHTML(n){ return `<div class="dotcard">${'<b></b>'.repeat(n)}</div>`
 function feedItem(c, R, n, demo){
   return new Promise((resolve, reject)=>{
     c.onKill(()=>reject(ABORT));
-    const total = Math.min(12, n+2);
+    const total = n>10 ? n+2 : Math.min(12, n+2);
     R.stage.innerHTML = `<div class="row">${bunnyHTML('idle')}<div class="counted" id="cnt"></div></div>
-      <div class="carrots" id="cr">${Array.from({length:total},(_,i)=>`<button class="carrot" data-i="${i}">🥕</button>`).join('')}</div>`;
+      <div class="carrots${n>10?' many':''}" id="cr">${Array.from({length:total},(_,i)=>`<button class="carrot" data-i="${i}">🥕</button>`).join('')}</div>`;
     const cnt = $('#cnt'), bun = $('.bunny'); let count=0, hand=false, revealed=false, busy=false, idle=[];
     const prompt = [`Feed ${petName()} ${NUMS[n]} ${n===1?'carrot':'carrots'}! Tap each carrot.`];
     const nextCarrot = ()=>$$('.carrot:not(.used)')[0];
@@ -1745,15 +1754,32 @@ async function countThenNumeral(c, R){
     reveal:()=>[...Array.from({length:n},(_,i)=>({t:NUMS[i+1], r:1.1})), `${cap(NUMS[n])} carrots!`],
     onStep:async()=>{ await c.say([`${cap(NUMS[n])} carrots!`, ...esNum(n)]); } });
 }
+// One more: the carrots are there, one more hops in, how many now?
+async function plusOneItem(c, R){
+  const n = 2+Math.floor(Math.random()*8), a = n+1;
+  const opts = shuffle([a, n, a+1>10 ? n-1 : a+1]);
+  R.stage.innerHTML = `<div class="carrots many" id="cr">${Array.from({length:a},(_,i)=>`<span class="carrot"${i===n?' id="xtra" style="visibility:hidden"':''}>🥕</span>`).join('')}</div>
+     <div class="row" id="ch">${opts.map(k=>card(String(k), `<span class="letter">${k}</span>`)).join('')}</div>`;
+  const pop = {fn:()=>{ const x=$('#xtra'); if(!x) return; x.style.visibility=''; x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); SFX.pop(); }};
+  return choose(c, { els:cardsIn($('#ch')), order:[String(a)],
+    prompt:[`${cap(NUMS[n])} carrots.`, pop, 'One more hops in! How many now?'],
+    hint:()=>[`${cap(NUMS[n])}, and one more. What number comes after ${NUMS[n]}?`],
+    reveal:()=>[`${cap(NUMS[n])}, and one more is ${NUMS[a]}!`],
+    onStep:async()=>{ await c.say([`${cap(NUMS[n])}, and one more is ${NUMS[a]}!`]); } });
+}
 ACTS.carrots = { name:'Counting Carrots', e:'🥕', cat:'math',
   intro:() => `Welcome to Counting Carrots! ${petName()} is hungry. Let's count!`,
   async run(c, lvl, R){
     const plans = { 1:['feed3','look3','feed5'], 2:['feed7','look5','more2','look5'], 3:['countnum','more1','numeral','looknum','feed10'] };
-    const plan = plans[lvl]; R.setN(plan.length);
+    // Level 3, every other round: bigger counts (up to 12 first, growing to 20 as she gets them) and "one more".
+    S.carrotAlt = !S.carrotAlt; const big = lvl===3 && S.carrotAlt, top = Math.min(20, S.bigCount||12);
+    const plan = big ? ['countnum','plus1','numeral','plus1','big'] : plans[lvl]; R.setN(plan.length);
     if(R.demo){ await feedItem(c, R, 2, true); demoDone('carrots'); }
     for(const kind of plan){
       let res, key;
       if(kind.startsWith('feed')){ const mx=+kind.slice(4); const lo = mx===10?6:mx===7?3:1; const n = lo+Math.floor(Math.random()*(mx-lo+1)); res = await feedItem(c, R, n, false); key='count:'+n; }
+      else if(kind==='big'){ const n=11+Math.floor(Math.random()*(top-10)); res = await feedItem(c, R, n, false); key='count:'+n; if(res.first){ S.bigCount=Math.min(20, top+1); save(); } }
+      else if(kind==='plus1'){ res = await plusOneItem(c, R); key='onemore'; }
       else if(kind==='look3'){ res = await lookItem(c, R, 3, false); key='look'; }
       else if(kind==='look5'){ res = await lookItem(c, R, 5, false); key='look'; }
       else if(kind==='looknum'){ res = await lookItem(c, R, 5, true); key='look'; }
@@ -1791,13 +1817,15 @@ async function patternItem(c, R, abb, nOpts){
   const ans = abb ? B : A;
   const extra = pairs(rnd(PATTERNS)).find(x=>x.e!==A.e && x.e!==B.e);
   const opts = shuffle([A, B, ...(nOpts>2 && extra ? [extra] : [])]);
-  R.stage.innerHTML = `<div class="pattern">${seq.map((x,i)=>`<span id="pt${i}">${x.e}</span>`).join('')}<span class="q" id="pq">?</span></div>
+  R.stage.innerHTML = `<div class="pattern">${abb ? `<span class="chunk">${seq.slice(0,3).map((x,i)=>`<span id="pt${i}">${x.e}</span>`).join('')}</span><span class="chunk">${seq.slice(3).map((x,i)=>`<span id="pt${i+3}">${x.e}</span>`).join('')}<span class="q" id="pq">?</span></span>` : seq.map((x,i)=>`<span id="pt${i}">${x.e}</span>`).join('')+'<span class="q" id="pq">?</span>'}</div>
      <div class="row" id="ch">${opts.map(o=>card(o.w, o.e)).join('')}</div>`;
   const els = cardsIn($('#ch'));
-  const sayPat = seq.map((x,i)=>({t:x.w, hl:$('#pt'+i), r:0.95}));
+  // ABB patterns: the two groups are boxed, and the hand walks along each one while the bunny says it.
+  const walk = i=>({fn:()=>pointAt($(i<0?'#pq':'#pt'+i))}), off = {fn:()=>hideHand()};
+  const sayPat = seq.flatMap((x,i)=>[...(abb?[walk(i)]:[]), ...(abb&&i===3?[{pause:350}]:[]), {t:x.w, hl:$('#pt'+i), r:0.95}]).concat(abb?[walk(-1)]:[]);
   return choose(c, { els, order:[ans.w],
-    prompt:['Look at the pattern!', ...sayPat, 'What comes next?'],
-    hint:()=>['Let\'s say it again.', ...sayPat, 'What comes next?'],
+    prompt:['Look at the pattern!', ...sayPat, 'What comes next?', ...(abb?[off]:[])],
+    hint:()=>['Let\'s say it again.', ...sayPat, 'What comes next?', ...(abb?[off]:[])],
     reveal:()=>[`${ans.w} comes next!`],
     onStep:async()=>{ $('#pq').textContent=ans.e; $('#pq').classList.remove('q'); await c.say([...seq.map(x=>x.w).join(', ').split('|'), ans.w+'!', 'You finished the pattern!']); } });
 }
@@ -1917,7 +1945,8 @@ ACTS.freeze = { name:'Freeze Dance', e:'🛑', cat:'control',
       await c.wait(Math.min(S.fzHold,holdMax));
       phase='go'; sign.classList.remove('pop'); sign.textContent='🟢';
       sign.style.transform='';
-      const held = stopTaps===0; S.fzHold=Math.max(1500,Math.min(4500,S.fzHold+(held?400:-400))); save();
+      const held = stopTaps<=(lvl===1?1:0);   // Level 1: one stray tap is fine
+      S.fzHold=Math.max(1500,Math.min(4500,S.fzHold+(held?400:-400))); save();
       R.add({first:held, misses:held?0:1, hand:false, revealed:false}, 'freeze:hold');
       await c.say([held ? rnd(['Great freezing, Priya!','You were a perfect statue!','Wow, so still!']) : 'Green! Good waiting. Next time, freeze until green!']);
     }
@@ -2982,7 +3011,7 @@ function itemLabel(k){
   const [a,b] = k.split(':');
   return ({ rhyme:`Rhymes: -${b}`, sound:`First sound “${b}”`, letter:`Letter ${b}`, say:`Saying “${b}”`, count:`Counting ${b}`, syll:`Clapping ${b}-beat words`,
     shape:'Finding shapes', pattern:`${b} patterns`, sort:`Sorting by ${b}`, listen:`Listen & Do (${b})`, freeze:'Freezing on stop', gng:b==='bee'?'Not tapping bees':'Tapping butterflies',
-    feel:`Feeling: ${b}`, story:b==='order'?'Story order':'Story questions', look:'Quick-look dots', more:'Which has more', numeral:'Numbers 1–10', name:'Building PRIYA' }[a]) || k;
+    feel:`Feeling: ${b}`, story:b==='order'?'Story order':'Story questions', look:'Quick-look dots', more:'Which has more', onemore:'One more', numeral:'Numbers 1–10', name:'Building PRIYA' }[a]) || k;
 }
 function mastered(prefix){ return Object.entries(S.items).filter(([k,v])=>k.startsWith(prefix) && v.first>=2 && v.first/v.seen>=0.75).map(([k])=>k.slice(prefix.length)); }
 function struggles(){ return Object.entries(S.items).filter(([k,v])=>v.seen>=3 && v.first/v.seen<0.5).sort((a,b)=>a[1].first/a[1].seen-b[1].first/b[1].seen).slice(0,12).map(([k,v])=>`${itemLabel(k)} (${v.first}/${v.seen} first try)`); }
@@ -3182,7 +3211,7 @@ function gardenReport(){
   return L.join('\n');
 }
 window.REPORT_SYNC={app:'garden',report:gardenReport};
-window.APP_BUILD={v:'2026-12-22i',idle:()=>SCREEN==='start'};
+window.APP_BUILD={v:'2026-12-28a',idle:()=>SCREEN==='start'};
 window.PG = { endRound, CLIPS, saveClip, sndState, newSoundDue, get S(){ return S; }, set S(v){ S=v; }, go, ACTS, ERRORS, Coach, judge, coachWord, newCtx, wordInfo, coachLogText, openGate, save, load, fresh, today, isLocked, goalMet, get SCREEN(){ return SCREEN; }, get CTX(){ return CTX; } };
 go('start');
 </script>

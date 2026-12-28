@@ -71,6 +71,18 @@ header h1{font-size:clamp(25px,4.4vw,36px);flex:1 1 auto;text-shadow:0 2px 0 rgb
 .wherebox{display:flex;gap:6px;justify-content:center;align-items:center;margin:4px 0 12px;font-family:var(--title);font-size:20px}
 .wherebox i{width:52px;height:40px;border:3px solid #9bb7d4;border-radius:10px;display:flex;align-items:center;justify-content:center;font-style:normal;background:#fff}
 .wherebox i.on{background:#ffcc33;border-color:#e08a00}
+.wherebox.go i.on{animation:endglow 1s ease-in-out infinite}
+@keyframes endglow{50%{transform:scale(1.25);box-shadow:0 0 16px 6px rgba(255,204,51,.8)}}
+.choices.waitsay{visibility:hidden}
+.brick.team{width:132px;flex-direction:column;line-height:1}
+.brick.team small{font:700 15px var(--title);opacity:.95;margin-top:3px}
+.teamtip{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0 12px;font-family:var(--title);font-size:20px}
+.teamtip .bricks{margin:0;min-height:0;padding:14px 6px 6px;background:none;box-shadow:none}
+.retell{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+.retell .choice{position:relative}
+.retell .ord{display:block;min-height:26px;font-family:var(--title);font-size:20px;color:var(--blue)}
+.retell .choice .lb{font-size:clamp(16px,2.4vw,21px)}
+.cue.starter.hot{background:#ffcc33;font-size:26px;box-shadow:inset 0 0 0 3px #e08a00}
 .overlay{position:fixed;inset:0;z-index:20;background:rgba(10,20,45,.74);display:flex;align-items:center;justify-content:center;padding:16px}
 .charged{background:linear-gradient(165deg,#1d4f9c 0%,#2666c9 55%,#193f80 100%);color:#fff;border-radius:28px;padding:24px 20px;text-align:center;max-width:540px;width:100%;box-shadow:0 16px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25)}
 .charged h2{font-size:clamp(32px,6.5vw,46px);margin:6px 0;color:#ffd23f;text-shadow:0 3px 0 rgba(0,0,0,.22)}
@@ -512,6 +524,9 @@ const DESCRIBE = [
  ['🚂','a train'],['🤖','a robot'],['🐶','a dog'],['🍕','pizza'],['🚀','a rocket'],['🧱','a Lego brick'],['🍎','an apple'],
  ['🚒','a fire truck'],['☃️','a snowman'],['🏖️','the beach'],['🎂','a birthday cake'],['🚌','a school bus'],['🐘','an elephant'],['🌧️','rain'],['🏞️','a park']
 ];
+// One true "has" sentence for each thing, so he always hears the word "has" right after his own turn.
+const HASFACT={'a train':'wheels','a robot':'buttons','a dog':'a tail','pizza':'cheese','a rocket':'a pointy top','a Lego brick':'bumps on top','an apple':'seeds','a fire truck':'a ladder','a snowman':'a round tummy','the beach':'sand','a birthday cake':'candles','a school bus':'big windows','an elephant':'a long trunk','rain':'big drops','a park':'swings'};
+const hasLine=n=>`${cap(n.replace(/^an? /,'the '))} has ${HASFACT[n]}.`;
 const CUES = ['🎨 Color','📏 Size','🧩 Parts','⚙️ What it does','📍 Where it is','👂 Sound','✋ How it feels'];
 
 // Memory Train pictures
@@ -1587,6 +1602,18 @@ function listenFirst(btns,say){
     bubble(`🗣️ Say “${say}” out loud!`); setTimeout(open,4500);
     listenFor({min:200,maxMs:3000,endSilence:0,levelOnly:true}).then(x=>{ if(x&&x.spoke){ setSaid(1); } open(); },open); });
 }
+// Ending and middle sounds: he says just that sound first. Only then do the pictures appear and get named, so there is nothing to tap early.
+function soundFirst(btns,where,word,names){
+  const g=G, r=G.round, st=$('#stage'), box=st.querySelector('.choices'), wb=st.querySelector('.wherebox'); let shown=false;
+  G.wait=true; box.classList.add('waitsay'); wb&&wb.classList.add('go');
+  const open=()=>{ if(shown||G!==g||G.round!==r||!G.wait) return; shown=true; stopEars(); wb&&wb.classList.remove('go'); box.classList.remove('waitsay'); btns.forEach(b=>b.classList.add('sleepy'));
+    bubble(`Which one has the same ${where} sound as the big picture?`);
+    talk([`Which one has the same ${where} sound?`, `${names[0]}, ${names[1]}, or ${names[2]}?`]).then(()=>{ if(G!==g||G.round!==r) return; G.wait=false; btns.forEach(b=>b.classList.remove('sleepy')); tone(660,.1,'sine',0,.08); }); };
+  startWhenQuiet(st.firstElementChild,()=>{ if(G!==g||G.round!==r) return;
+    if(!earsOn()) return setTimeout(open,2500);
+    bubble(`🗣️ Say just the ${where} sound!`); setTimeout(open,5500);
+    listenFor({min:110,maxMs:4500,endSilence:250,levelOnly:true}).then(x=>{ if(x&&x.spoke) setSaid(1); open(); },open); });
+}
 // True while he should be listening, not tapping.
 function notYet(){ if(!G.wait && botTalk===0) return false; if(!G.wait && !G.stepMiss) { hush(); return false; } toast('👂 Listen first, then pick!'); return true; }
 function nextRound(){
@@ -1697,14 +1724,22 @@ const BUILDERS = {};
 let G_trainSpan=2;
 
 /* 1. SOUND BRICKS */
+// Dec 28 2026: teaches sounds, not letters.
+// A letter team (th, ck...) is one wide glued brick. A blend (fr, lk) is two bricks, taught by taking one sound away: "rog... frog".
+const isTeam=t=>t.length>1;
+const teamSay=t=>t[0]===t[1]?`Double ${t[0].toUpperCase()} makes just one sound.`:`${t[0].toUpperCase()} and ${t[1].toUpperCase()} work as a team. They make just one sound.`;
+const LESS={gift:'giff',milk:'mill',hand:'han',tent:'ten',stop:'top',brick:'rick',truck:'ruck',clock:'lock'};
+function blendAt(w){ if(w.s.length<4) return null; const v=w.s.findIndex(x=>VOW.has(x)); return v>=2?'start':'end'; }
+function lessOne(w){ return LESS[w.w]||(blendAt(w)==='start'?w.w.slice(1):w.w.slice(0,-1)); }
+const brickHTML=(t,cls)=>`<div class="brick${isTeam(t)?' team':''}${cls||''}">${esc(t)}${isTeam(t)?'<small>1 sound</small>':''}</div>`;
 BUILDERS.bricks = {
   deck:lv=>pick(WORDS.filter(w=>w.l===lv),6),
   round(w){
-    let n=0;
+    let n=0; const team=w.s.find(isTeam);
     const st=$('#stage');
     st.innerHTML=`<div class="big" aria-label="${esc(w.w)}">${w.e}</div>
       <div class="bricks" id="bricks"><span class="bempty">Tap “Drop a brick” for each sound.</span></div>
-      <div id="saybox"></div>
+      <div id="tipbox"></div><div id="saybox"></div>
       <div class="row"><button class="btn go" id="drop">🧱 Drop a brick</button><button class="btn" id="undo">↩ Take one off</button><button class="btn blue" id="chk" disabled>✅ Check</button></div>`;
     recSet(w.w,{n:w.s.length,k:w.l});
     G.sayOk=!earsOn(); if(!G.sayOk) setSaid(0);
@@ -1715,7 +1750,8 @@ BUILDERS.bricks = {
     const bricks=$('#bricks');
     const draw=(letters,anim)=>{
       if(!n){ bricks.innerHTML='<span class="bempty">Tap “Drop a brick” for each sound.</span>'; }
-      else bricks.innerHTML=Array.from({length:n},(_,i)=>`<div class="brick${anim&&i===n-1?' drop':''}">${letters?esc(letters[i]||''):''}</div>`).join('');
+      else if(letters) bricks.innerHTML=letters.map(t=>brickHTML(t)).join('');
+      else bricks.innerHTML=Array.from({length:n},(_,i)=>`<div class="brick${anim&&i===n-1?' drop':''}"></div>`).join('');
       $('#chk').disabled = !n || G.locked;
     };
     $('#drop').onclick=()=>{ if(G.locked||n>=6) return; if(!G.sayOk){ toast('🎤 Say the word slowly first!'); const e=$('#saybox .ears'); if(e){ e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); } return; } n++; SFX.brick(); draw(null,true); };
@@ -1729,13 +1765,27 @@ BUILDERS.bricks = {
       const len=w.s.length;
       if(n===len){
         stepGood(); draw(w.s); lightUp(); $('#drop').disabled=$('#undo').disabled=true;
-        roundDone([[w.w,slow], `${w.w} has ${len} sounds!`]);
+        $('#tipbox').innerHTML='';
+        roundDone([[w.w,slow], `${w.w} has ${len} sounds!`].concat(team?[teamSay(team)]:[]));
       } else {
-        recMiss({got:n,want:len});
-        const tip = n<len ? 'Listen for more sounds. Try the turtle and tap your arm for each sound.' : 'That is a few too many. Say it slowly and tap your arm for each sound.';
-        stepMiss(tip, [n<len?'I hear more sounds.':'I hear fewer sounds.', 'Say it slowly with me.', [w.w,slow]], ()=>{
-          n=len; draw(w.s); lightUp(); $('#drop').disabled=$('#undo').disabled=true;
-          roundDone([[w.w,slow], `${w.w} has ${len} sounds.`],{note:`${w.w} has ${len} sounds: ${w.s.join(' | ')}`});
+        const letters=n>len&&n===w.w.length, bl=n<len?blendAt(w):null;
+        recMiss(Object.assign({got:n,want:len},letters?{lt:1}:{}));
+        let tip=n<len?'Listen for more sounds. Try the turtle and tap your arm for each sound.':'That is a few too many. Say it slowly and tap your arm for each sound.';
+        let sayTip=[n<len?'I hear more sounds.':'I hear fewer sounds.', 'Say it slowly with me.', [w.w,slow]];
+        if(n>len&&team){
+          tip=letters?'You counted letters. Now count sounds!':'Some letters work as a team and make one sound.';
+          sayTip=[letters?'You counted the letters. Now count the sounds!':'I hear fewer sounds.', teamSay(team), 'So a team gets just one brick.', [w.w,slow]];
+          if(G.stepMiss<1) $('#tipbox').innerHTML=`<div class="teamtip"><div class="bricks">${brickHTML(team)}</div><span>${team.length} letters, 1 sound, 1 brick</span></div>`;
+        } else if(bl){
+          const two=bl==='start'?w.s.slice(0,2):w.s.slice(-2);
+          tip=`Two sounds are side by side at the ${bl==='start'?'beginning':'end'}. Each one gets a brick.`;
+          sayTip=[`Two sounds are side by side at the ${bl==='start'?'beginning':'end'}. Listen.`, [lessOne(w),slow], [w.w,slow], 'Hear the extra sound? It gets its own brick.'];
+          if(G.stepMiss<1) $('#tipbox').innerHTML=`<div class="teamtip"><div class="bricks">${two.map(t=>brickHTML(t)).join('')}</div><span>2 sounds, 2 bricks</span></div>`;
+        }
+        if($('#tipbox').innerHTML) $('#saybox').innerHTML='';   // he already said it: make room so Check stays on the screen
+        stepMiss(tip, sayTip, ()=>{
+          $('#tipbox').innerHTML=''; n=len; draw(w.s); lightUp(); $('#drop').disabled=$('#undo').disabled=true;
+          roundDone([[w.w,slow], `${w.w} has ${len} sounds.`].concat(team?[teamSay(team)]:[]),{note:`${w.w} has ${len} sounds: ${w.s.join(' | ')}`});
         });
       }
     };
@@ -1796,7 +1846,10 @@ BUILDERS.match = {
     const showWords=()=>st.querySelectorAll('.lb.hide').forEach(l=>l.classList.remove('hide'));
     recSet(q.t.w,{p:q.pos,ok:q.ok.w});
     const pa=posAcc(q.pos), help=q.pos!=='first'&&pa.n>=4&&pa.a<0.7;   // a weak place gets the word said slowly, up front
-    const speak=()=>talk([`Which one ${phr} ${q.t.w}?`, ...(help?[`Listen to the ${q.pos==='last'?'end':'middle'}.`,[q.t.w,slow]]:[]), `${names[0]}, ${names[1]}, or ${names[2]}?`, `Say ${q.t.w}.`]);
+    const deep=q.pos!=='first', whr=q.pos==='last'?'end':'middle';
+    if(deep) bubble(`Listen for the ${whr} sound.`);
+    const speak=()=>deep&&G.wait!==false ? talk([`${q.t.w}.`, `Listen to the ${whr}.`, [q.t.w,slow], `What is the ${whr} sound? Say just that sound.`])
+      : talk([`Which one ${phr} ${q.t.w}?`, ...(help?[`Listen to the ${q.pos==='last'?'end':'middle'}.`,[q.t.w,slow]]:[]), `${names[0]}, ${names[1]}, or ${names[2]}?`, `Say ${q.t.w}.`]);
     G.prompt=speak;
     extraBtn('turtle','🐢 Slow',()=>talk([[q.t.w,slow]]));
     const btns=[...st.querySelectorAll('.choice')];
@@ -1817,7 +1870,8 @@ BUILDERS.match = {
         });
       }
     });
-    speak(); listenFirst(btns,q.t.w);
+    if(deep){ if(earsOn()) setSaid(0); G.wait=true; speak(); soundFirst(btns,whr,q.t.w,names); }
+    else { speak(); listenFirst(btns,q.t.w); }
   }
 };
 
@@ -2152,16 +2206,40 @@ function bookQuestion(b){
   const speak=()=>talk([q,...opts.map((o,i)=>(i===opts.length-1?'or ':'')+o.t+'?')]);
   G.prompt=speak; speak();
   const btns=[...st.querySelectorAll('.choice')];
-  const end=shown=>{ S.books=S.books||{}; S.books[b.id]=(S.books[b.id]||0)+1; save();
-    if(shown) roundDone([`It was ${right}.`],{note:`It was ${right}.`}); else roundDone([`Yes! ${right}.`]);
-    $('#next').textContent='Finish the book ▶';
-    sayBonus('Tell the robot your favorite part of the story!'); };
+  const end=shown=>{ G.locked=true; S.books=S.books||{}; S.books[b.id]=(S.books[b.id]||0)+1; save(); const g=G;
+    fb(shown?`It was ${right}.`:`Yes! ${cap(right)}`,shown?'try':'good'); if(!shown) SFX.ok();
+    talk([shown?`It was ${right}.`:`Yes! ${cap(right)}.`]).then(()=>setTimeout(()=>{ if(G===g&&G.locked&&!$('#retell')) retell(b,()=>{ roundDone(['You told the whole story!']); $('#next').textContent='Finish the book ▶'; }); },500)); };
   btns.forEach(btn=>btn.onclick=()=>{
     if(G.locked) return; const o=opts[+btn.dataset.i];
     if(o.ok){ stepGood(); btn.classList.add('glowok'); end(false); return; }
     btn.classList.add('shake','dim'); setTimeout(()=>btn.classList.remove('shake'),500); recMiss({p:o.t});
     stepMiss('Think about the story.',['Think about the story.',q],()=>{ btns.forEach((bb,k)=>bb.classList.add(opts[k].ok?'glowok':'dim')); end(true); });
   });
+}
+
+// Retell (Dec 28 2026): put 3 pictures in order, then say First, Then, Last. Practice only: it never changes his score.
+function retell(b,done){
+  const st=$('#stage'), g=G, W=['First','Then','Last'], ix=[0,Math.floor(b.pages.length/2),b.pages.length-1];
+  const cards=shuffle(ix.map((p,i)=>({i,pic:b.pages[p][0],t:b.pages[p][1]}))); let at=0, miss=0, said=0; const rec=G.rec;
+  st.innerHTML=`<div class="bkhead" id="retell">📖 ${esc(b.t)} · Tell the story</div><div class="retell">${cards.map((c,k)=>`<button class="choice" data-k="${k}"><span class="ord"></span><span class="em">${c.pic}</span><span class="lb">${esc(c.t)}</span></button>`).join('')}</div><div id="saybox"></div><div class="row"><button class="btn" id="rtskip" hidden>All done ▶</button></div>`;
+  fb(''); const bs=[...st.querySelectorAll('.retell .choice')], ASK=['What happened first?','Then what happened?','What happened last?'];
+  const ask=()=>{ bubble(ASK[at]); talk([(at===0?'Let\'s tell the story! ':'')+ASK[at]]); }; G.prompt=ask;
+  let over=false; const finish=()=>{ if(over||G!==g) return; over=true; stopEars(); if(rec){ rec.x.rt=said; } done(); };
+  bs.forEach(x=>x.onclick=()=>{ if(at>2||G!==g) return; const c=cards[+x.dataset.k]; if(c.i<at) return;
+    if(c.i!==at){ miss++; x.classList.add('shake'); setTimeout(()=>x.classList.remove('shake'),500); SFX.try(); talk([c.t,ASK[at]]); if(miss>=2) bs.forEach((y,k)=>y.classList.toggle('glowok',cards[k].i===at)); return; }
+    miss=0; bs.forEach(y=>y.classList.remove('glowok')); x.querySelector('.ord').textContent=`${at+1}. ${W[at]}`; x.style.order=at; SFX.brick(); at++;
+    if(at<3) ask(); else tell(0); });
+  function tell(k){ if(G!==g||over) return; if(k>2) return finish();
+    if(k===0){ $('#rtskip').hidden=false; $('#rtskip').onclick=finish; }
+    bs.forEach((y,j)=>y.classList.toggle('glowok',cards[j].i===k));
+    const line=k===0?'Now you tell it! Start with: First…':`${W[k]}…`; bubble(`${W[k]}…  Say this part in your own words!`); G.prompt=()=>talk([line]); talk([line]);
+    if(!earsOn()){ setTimeout(()=>tell(k+1),6000); return; }
+    let tries=0; const bx=earsBox($('#saybox'),{say:`${W[k]}…`,min:450,maxMs:8000,noRetry:true,
+      onHeard:t=>{ if(over) return; said++; setSaid(1,t); talkBonus(); setTimeout(()=>tell(k+1),700); },
+      onSkip:()=>{ if(over) return; said++; setSaid('gu'); talkBonus(); setTimeout(()=>tell(k+1),400); },
+      onMiss:()=>{ if(++tries<2) setTimeout(()=>{ if(!over&&G===g) bx.start(); },500); else setTimeout(()=>tell(k+1),900); }});
+    startWhenQuiet($('#saybox'),()=>{ if(!over) bx.start(); }); }
+  if(earsOn()) setSaid(0); ask();
 }
 
 /* 7. TALK TIME */
@@ -2214,7 +2292,7 @@ function talkDescribe(d,lv){
   const st=$('#stage');
   st.innerHTML=`<div class="big">${d[0]}</div><p class="scene">Tell me ${need} things about ${esc(d[1])}.</p>
     <div class="cues">${CUES.map(c=>`<span class="cue">${c}</span>`).join('')}</div>
-    <div class="cues"><span class="cuelab">Sentence starters:</span>${['It is ___.','It has ___.','It can ___.','It goes ___.'].map(f=>`<span class="cue starter">${f}</span>`).join('')}</div>
+    <div class="cues"><span class="cuelab">Sentence starters:</span>${['It is ___.','It has ___.','It can ___.','It goes ___.'].map((f,i)=>`<span class="cue starter${i===1?' hasf':''}">${f}</span>`).join('')}</div>
     <div class="grownup">${earsOn()?'🎤 The robot fills a star each time it hears him say something. 👪 Grown-up: if it misses him, press and hold the button.':'👪 Grown-up: tap a star each time he tells you something.'}${lv===3?' Ask for whole sentences, like “It is red.”':''} Wait 5 seconds before helping. Point to a picture card if he gets stuck.</div>
     <div id="saybox"></div>
     <div class="stars">${Array.from({length:need},(_,i)=>`<button class="star" data-i="${i}" aria-label="Star ${i+1}">⭐</button>`).join('')}</div>
@@ -2239,12 +2317,14 @@ function talkDescribe(d,lv){
     $('#done').disabled=true;
     const full = count>=need;
     if(G.rec) G.rec.x.stars=count;
-    roundDone([full?`You told me ${need} things!`:'Good talking!'],{first:full,gain:full?2:1});
+    roundDone([full?`You told me ${need} things!`:'Good talking!', hasLine(d[1])],{first:full,gain:full?2:1});
   };
-  let fails=0;
+  let fails=0, hasAsked=false;
   const addStar=()=>{ const off=st.querySelector('.star:not(.on)'); if(off) off.click(); };
   const loop=()=>{ if(!G||G.locked||!earsOn()) return; if(st.querySelectorAll('.star.on').length>=need) return;
-    earsBox($('#saybox'),{say:'Tell me one thing!',min:450,maxMs:15000,noRetry:true,skipLabel:'👪 Grown-up: hold for a star',
+    const lastOne=st.querySelectorAll('.star.on').length===need-1;   // the last star uses the "It has" sentence
+    if(lastOne&&!hasAsked){ hasAsked=true; st.querySelector('.hasf').classList.add('hot'); bubble('Now start with: It has…'); talk(['Now start with these words.', 'It has…']); startWhenQuiet($('#saybox'),loop); return; }
+    earsBox($('#saybox'),{say:lastOne?'Start with “It has…”':'Tell me one thing!',min:450,maxMs:15000,noRetry:true,skipLabel:'👪 Grown-up: hold for a star',
       onHeard:t=>{ setSaid(1,t); talkBonus(); addStar(); setTimeout(loop,700); },
       onSkip:()=>{ setSaid('gu'); addStar(); setTimeout(loop,300); },
       onMiss:()=>{ if(++fails<3) setTimeout(loop,500); }}).start(); };
@@ -2312,7 +2392,9 @@ function buildReport(days){
     [3,4].forEach(n=>{ const g=R.filter(r=>r.x.n===n); if(g.length) P(`  ${n}-sound words: ${ffr(g)}`); });
     const dg=R.filter(r=>r.x.k===2); if(dg.length) P(`  Words with sh, ch, th, ck, ng and similar: ${ffr(dg)}`);
     const ms=R.flatMap(r=>r.mi); const few=ms.filter(x=>x.got<x.want).length, many=ms.filter(x=>x.got>x.want).length;
-    if(ms.length) P(`  Wrong counts: too few bricks ${few} times, too many ${many} times.`);
+    if(ms.length) P(`  Wrong counts: too few bricks ${few} times, too many ${many} times.${ms.some(x=>x.lt)?` Counted the letters instead of the sounds: ${ms.filter(x=>x.lt).length}.`:''}`);
+    const tm=R.filter(r=>(WORDS.find(w=>w.w===r.it)||{s:[]}).s.some(t=>t.length>1)), bd=R.filter(r=>r.x.n>=4);
+    if(tm.length) P(`  Any word with a letter team (th, ck, ss...): ${ffr(tm)}`); if(bd.length) P(`  Words with two sounds side by side (frog, milk): ${ffr(bd)}`);
     const mm=missed(R); if(mm.length) P(`  Not first try: ${list(mm.map(r=>`${r.it} (${r.x.n} sounds; he dropped ${r.mi.map(x=>x.got).join(', then ')||'?'})${r.r==='x'?' [shown]':''}`))}`); }
   // 2 match
   R=L.filter(r=>r.m==='match');
@@ -2365,6 +2447,7 @@ function buildReport(days){
     if(words) P(`  Words read: ${words}; robot helped with ${helps} (${pct(helps,words)}). About ${(secs/words).toFixed(1)} seconds per word.`);
     const byBook={}; qs.forEach(r=>{ const t=(BKBYID[r.x.bk]||{}).t||r.x.bk; byBook[t]=(byBook[t]||0)+1; }); if(qs.length) P(`  Books: ${Object.entries(byBook).map(([t,n])=>`${t} (${n}x)`).join('; ')}`);
     if(qs.length) P(`  Story questions right on the first try: ${ffr(qs)}.`);
+    const rt=qs.filter(r=>r.x.rt!=null); if(rt.length) P(`  Retells (First, Then, Last): ${rt.length}. Told all 3 parts: ${rt.filter(r=>r.x.rt>=3).length} of ${rt.length}.`);
     const mm=missed(qs); if(mm.length) P(`  Story questions missed first: ${list(mm.map(r=>`${r.it} He chose "${r.mi.map(x=>x.p).join('", then "')}"`),8)}`);
     const hard=pg.filter(r=>r.x.read&&r.x.read.helps>=2); if(hard.length) P(`  Pages that needed the most help: ${list(hard.map(r=>r.it),6)}`); }
   // 7 talk
@@ -2374,6 +2457,7 @@ function buildReport(days){
     if(so.length){ P(`  Social choices: ${ffr(so)}`); const mm=missed(so); if(mm.length) P(`  Chose another answer first: ${list(mm.map(r=>`${r.it} He chose "${r.mi.map(x=>x.p.replace(/^"|"$/g,'')).join('", then "')}"`),8)}`); }
     if(de.length){ const st=de.reduce((a,r)=>a+(r.x.stars||0),0), nd=de.reduce((a,r)=>a+(r.x.need||0),0);
       P(`  Describing: told ${st} of ${nd} things asked for (${pct(st,nd)}); reached the goal in ${de.filter(r=>(r.x.stars||0)>=r.x.need).length} of ${de.length} rounds.`);
+      const hd=de.map(r=>r.x.heard||'').join(' | ').toLowerCase(), hs=(hd.match(/\bhas\b/g)||[]).length, gt=(hd.match(/\bgot\b/g)||[]).length; if(hs||gt) P(`  Said "has" ${hs} time${hs===1?'':'s'}, "got" ${gt} time${gt===1?'':'s'} while describing (as the robot heard it).`);
       const low=de.filter(r=>(r.x.stars||0)<r.x.need); if(low.length) P(`  Fewer things than asked: ${list(low.map(r=>`${r.it} (${r.x.stars||0} of ${r.x.need})`),8)}`); } }
   { const asked=L.filter(r=>r.x&&r.x.said!==undefined);
     if(asked.length){ P(''); P('TALKING (robot ears)');
@@ -2503,7 +2587,7 @@ load();
 openGame();
 /* Self-update: iPads keep an old copy of the page for up to 10 minutes. On opening (and waking), ask the site for the current version;
    if this copy is older, fetch the new one and reload, but never in the middle of play. Saved progress is not touched. */
-const BUILD='2026-12-22i';
+const BUILD='2026-12-28a';
 async function checkUpdate(){ try{
   const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
   if(!v||v.length>30||v===BUILD||sessionStorage.getItem('upd')===v) return;

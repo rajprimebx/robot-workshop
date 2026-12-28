@@ -870,7 +870,7 @@ GAMES.quickPeek = { name: 'Quick Peek', icon: '👀',
 
 /* 3. Fill the Plate: give-N, making a set of a given size (cardinality) */
 GAMES.fillPlate = { name: 'Fill the Plate', icon: '🍽️',
- levels: ['Put 1 to 3 on the plate (Bear counts along)', '3 to 5 (Bear counts along)', '4 to 7, she counts', '6 to 10, she counts', 'One more than a number, up to 10'],
+ levels: ['Put 1 to 3 on the plate (Bear counts along)', '3 to 5 (Bear counts along)', '4 to 7, Bear counts the first two, then she counts', '6 to 10, Bear counts the first one, then she counts', 'One more than a number, up to 10'],
  play: async function(c, L, demo){
   var t = pick(TREATS), N, base = 0;
   if (L === 5){ base = rnd(2, 8); N = base + 1; } else { var r = [[1,3],[3,5],[4,7],[6,10]][L - 1]; N = rnd(r[0], r[1]); }
@@ -893,7 +893,7 @@ GAMES.fillPlate = { name: 'Fill the Plate', icon: '🍽️',
    else bell.setAttribute('data-need', '1');
   }
   var bellEls = answers(['<span class="emo">🔔</span>']); var bell = bellEls[0]; bell.setAttribute('data-bell', '1');
-  var countAlong = L <= 2, fixing = false;
+  var countAlong = L <= 2 || (L === 3 && cur.qi < 2) || (L === 4 && cur.qi < 1), fixing = false; /* in-between step: Bear counts the first ones with her */
   function toggle(it){
    var k = onPlate.indexOf(it);
    if (k >= 0) onPlate.splice(k, 1); else onPlate.push(it);
@@ -942,6 +942,7 @@ GAMES.fillPlate = { name: 'Fill the Plate', icon: '🍽️',
 GAMES.whichMore = { name: 'Which Has More?', icon: '⚖️',
  levels: ['Big difference: which plate has more?', 'Close amounts: more, fewer, or the same?', 'Trick plates: spread out vs bunched up; same or not', 'Which number is more, 1 to 10', 'Which number is more, 1 to 20'],
  play: async function(c, L, demo){
+  if ((L === 2 && cur.qi < 3) || (L === 3 && cur.qi < 1)) return await pairQ(c, L, demo); /* in-between step: treats lined up in pairs, then the scattered plates */
   if ((L === 2 || L === 3) && Math.random() < 0.3) return await sameQ(c, L, demo);
   clearStage();
   var t = pick(TREATS), a, b, ask = 'more';
@@ -986,6 +987,24 @@ GAMES.whichMore = { name: 'Which Has More?', icon: '⚖️',
   return res;
  } };
 
+/* Lined up in pairs (one-to-one matching): two long plates, one above the other. The treats with no partner show which has more. */
+async function pairQ(c, L, demo){
+ clearStage(); var t = pick(TREATS), a = rnd(2, 6), b = a + rnd(1, 2), swap = Math.random() < 0.5;
+ var ns = swap ? [b, a] : [a, b], okIdx = swap ? 0 : 1, els = [], sets = [];
+ var box = el('div', 'answers'); box.style.cssText = 'top:3%;height:auto;bottom:4%;flex-direction:column;justify-content:space-evenly'; stage().appendChild(box);
+ ns.forEach(function(n){ var ch = el('div', 'choice pairrow'); ch.style.cssText = 'width:100%;max-width:108vmin;height:24vmin;margin:0;padding:0;position:relative'; box.appendChild(ch); els.push(ch);
+  var its = []; for (var i = 0; i < n; i++) its.push(item(ch, t.e, 8 + i * 12, 50, true)); sets.push(its); });
+ var res = await choose(c, { els: els, ok: okIdx, demo: demo, prompt: ['Which plate has more?'],
+  model: async function(c2){
+   await c2.say(["Let's match them up."]);
+   for (var i = 0; i < a; i++){ sets[0][i].classList.add('counted'); sets[1][i].classList.add('counted'); SND.pop(); await c2.wait(450); }
+   sets[okIdx].slice(a).forEach(function(x){ x.classList.add('need'); });
+   await c2.say([b - a === 1 ? 'This one has no partner!' : 'These have no partner!', cap(nword(b)) + ' is more than ' + nword(a) + '.']);
+   sets[okIdx].slice(a).forEach(function(x){ x.classList.remove('need'); });
+  } });
+ if (res) await c.say(['Yes! That plate has more.']);
+ return res;
+}
 async function sameQ(c, L, demo){
  clearStage(); var t = pick(TREATS), a = rnd(2, 6), b = Math.random() < 0.55 ? a : Math.max(1, a + pick([-1, 1]));
  var ar = area(), sets = [];
@@ -1206,7 +1225,8 @@ GAMES.countTrain = { name: 'Counting Train', icon: '🚂',
  levels: ['What comes next, 1 to 10', 'What comes next, 10 to 20', 'Decade changes like 29 to 30, up to 50', 'Next number up to 100', 'Counting by tens'],
  play: async function(c, L, demo){
   clearStage(); var a = area(); var s, step = 1, ans, opts, cross = false;
-  if (L === 1) s = rnd(1, 7);
+  var easy = L === 1 && cur.young; /* her first 3 rounds: smaller numbers, a slower count and two choices */
+  if (L === 1) s = easy ? rnd(1, cur.qi < 2 ? 2 : 4) : rnd(1, 7);
   else if (L === 2) s = rnd(9, 16);
   else if (L === 3){ var d = rnd(1, 4); s = d * 10 + (Math.random() < 0.7 ? 7 : 8); }
   else if (L === 4){ if (Math.random() < 0.5){ var d4 = rnd(2, 9); s = d4 * 10 + 7; } else s = rnd(20, 96); }
@@ -1215,13 +1235,13 @@ GAMES.countTrain = { name: 'Counting Train', icon: '🚂',
   cross = step === 1 && ans % 10 === 0;
   if (step === 10) opts = [ans, ans + 10, ans - 9];
   else if (cross) opts = [ans, ans - 10, ans + 10];
-  else opts = [ans, ans + 1, ans + 2];
+  else opts = easy ? [ans, seq[0]] : [ans, ans + 1, ans + 2];
   opts = shuffle(opts);
   var train = el('div', 'rowpat'); train.style.cssText = 'position:absolute;left:0;right:0;top:28%';
   train.appendChild(el('span', 'emo', '🚂'));
   var cars = seq.map(function(n, i){ var cr = el('div', 'car', String(n)); cr.style.background = CARCOL[i]; train.appendChild(cr); return cr; });
   var q = el('div', 'car q', '?'); train.appendChild(q); a.appendChild(train);
-  var prompt = [seq.join(', ') + '.', 'What comes next?'];
+  var prompt = easy ? seq.map(function(n, i){ return { t: cap(nword(n)) + (i === 2 ? '.' : ','), r: 0.85 }; }).concat(['What comes next?']) : [seq.join(', ') + '.', 'What comes next?'];
   var res = await choose(c, { els: answers(opts.map(String)), ok: opts.indexOf(ans), demo: demo, prompt: prompt,
    sayPick: function(i){ return [{ t: String(opts[i]), r: 1 }]; },
    model: async function(c2){
@@ -1607,6 +1627,7 @@ async function runRound(g){
   await c.say(["Let's play " + G.name + '!']);
   if ((S.demo[g] || 0) < L){
    await c.say([L === 1 ? 'Watch me first.' : 'New level! Watch me first.']);
+   cur.qi = 0; cur.young = S.st[g].rounds < 3;
    await G.play(c, L, true);
    S.demo[g] = L; save();
    await c.wait(500);
@@ -1619,6 +1640,7 @@ async function runRound(g){
   for (var v = 0; v < due.length; v++){
    var it = due[v], rv;
    await c.say(["Let's try one from before!"]);
+   cur.qi = it.qi == null ? 9 : it.qi; cur.young = !!it.yg;
    seedRand(it.seed); try { rv = await G.play(c, it.L, false); } finally { unseed(); }
    it.day = dayKey();
    if (rv){ it.step++; if (it.step >= 3) S.rev[g] = S.rev[g].filter(function(x){ return x !== it; }); else it.due = S.st[g].rounds + [1, 2, 4][it.step]; }
@@ -1632,9 +1654,10 @@ async function runRound(g){
   var nq = 5 - due.length; /* a round is always 5 questions: 1 review + 4 new, or 5 new */
   for (var q = 0; q < nq; q++){
    var seed = Math.floor(_rand() * 4294967296), r;
+   cur.qi = q; cur.young = S.st[g].rounds < 3;
    seedRand(seed); try { r = await G.play(c, soft && q === 0 ? L - 1 : L, false); } finally { unseed(); }
    record(g, soft && q === 0 ? L - 1 : L, r); if (r && !(soft && q === 0)) first++; /* the easier one isn't scored */
-   if (r === false && g !== 'numberPath'){ var list = S.rev[g] || (S.rev[g] = []); list.push({ seed: seed, L: soft && q === 0 ? L - 1 : L, due: S.st[g].rounds + 1, step: 0 }); if (list.length > 12) list.shift(); }
+   if (r === false && g !== 'numberPath'){ var list = S.rev[g] || (S.rev[g] = []); list.push({ seed: seed, L: soft && q === 0 ? L - 1 : L, due: S.st[g].rounds + 1, step: 0, qi: q, yg: cur.young }); if (list.length > 12) list.shift(); }
    renderDots(due.length + q + 1); save();
    await c.wait(700);
   }
@@ -2111,7 +2134,7 @@ async function earsCheck(){
 }
 showStart();
 window.REPORT_SYNC = { app: 'bakery', report: buildReport };
-window.APP_BUILD = { v: '2026-12-22i', idle: function(){ return cur.screen === 'start'; } };
+window.APP_BUILD = { v: '2026-12-28a', idle: function(){ return cur.screen === 'start'; } };
 window.__NB = { earsCheck: earsCheck, showStart: showStart, seedRand: seedRand, unseed: unseed, listenForVoice: listenForVoice, newCtx: newCtx, S: function(){ return S; }, setS: function(x){ S = x; save(); }, GAMES: GAMES, cur: cur, runRound: runRound, goHome: goHome, route: route, D: D, save: save, openGate: openGate, openGrown: openGrown, buildReport: buildReport, killCtx: killCtx, goStoryOffer: goStoryOffer, runStory: runStory };
 </script>
 <script src="../sync.js"></script>
